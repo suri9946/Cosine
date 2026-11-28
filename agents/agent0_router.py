@@ -39,7 +39,7 @@ FORMULATION_CUES = (
 )
 
 MECHANISM_CUES = (
-    "mechanism of action", "how does ", "how do ", "pathway", "receptor",
+    "mechanism of action", "mechanism of", "how does ", "how do ", "pathway", "receptor",
     "enzyme", "cox-1", "cox-2", "cyp", "pharmacokinetic", "pharmacodynamic",
     "metabolis", "metaboliz", "binding", "target", "signaling",
 )
@@ -51,7 +51,7 @@ SAFETY_CUES = (
 )
 
 LOOKUP_PATTERNS = (
-    r"^\s*what\s+is\s+(?:the\s+)?(?:molecular\s+formula|formula|molecular\s+weight|smiles|iupac|structure|cid)\s+of\s+",
+    r"^\s*what\s+is\s+(?:the\s+)?(?:molecular\s+formula(?:\s+and\s+(?:basic\s+)?structure)?|formula|molecular\s+weight|smiles|iupac|structure|cid)\s+of\s+",
     r"^\s*what\s+does\s+.+?\s+look\s+like\s*\??\s*$",
     r"^\s*(?:show|display|give|find|get)\s+(?:me\s+)?(?:the\s+)?(?:2d\s+)?(?:structure|formula|properties|smiles|summary|label)\s+(?:of|for)\s+",
     r"^\s*what\s+is\s+[a-z0-9\-\s]{2,40}\??\s*$",
@@ -71,6 +71,7 @@ NON_COMPOUND_WORDS = {
     "increases", "decreases", "causes", "liver", "damage", "activity",
     "anti", "inflammatory", "pain", "reliever", "are", "there", "can", "could",
     "this", "that", "it", "its", "primary", "basic", "summary", "label",
+    "question", "topic", "absent", "outcomes", "something", "interesting",
 }
 
 COMMON_KNOWN_DRUGS = {

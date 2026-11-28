@@ -1,4 +1,4 @@
-﻿# COSIN v2.0 Architecture
+# COSIN v2.0 Architecture
 
 Status: **COSIN v2.0 implemented and verified.** Multi-drug, live-API, source-grounded architecture with Workflow A (Research Assistant) and Workflow B (Research Investigation).
 
