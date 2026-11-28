@@ -24,8 +24,7 @@ _STOP = {"about", "after", "against", "among", "because", "been", "being", "does
          "these", "this", "those", "through", "under", "using", "what", "when", "which", "while", "with",
          "the", "and", "for", "how", "is", "are", "of", "a", "an", "to", "in", "on", "at", "by",
          "it", "its", "local", "record", "records", "corpus", "listed", "describe", "described",
-         "report", "reports", "review", "available", "about", "related", "paracetamol",
-         "acetaminophen", "apap"}
+         "report", "reports", "review", "available", "related"}
 
 
 @dataclass(frozen=True)
@@ -52,6 +51,8 @@ class ClaimVerification:
     query: str
     records: list[dict[str, Any]]
     provider_errors: dict[str, str]
+    attempt_count: int = 1
+    query_history: list[str] = ()  # type: ignore[assignment]
 
 
 @dataclass(frozen=True)
@@ -73,26 +74,59 @@ class LiteratureVerificationAgent:
         self.max_results = max_results_per_provider
         self.api_key = os.getenv("NCBI_API_KEY", "").strip()
         self.email = os.getenv("NCBI_EMAIL", "").strip()
-        self.tool = os.getenv("NCBI_TOOL", "BestLifeAI").strip() or "BestLifeAI"
+        self.tool = os.getenv("NCBI_TOOL", "COSIN").strip() or "COSIN"
         self.min_interval = min_interval if min_interval is not None else (0.34 if self.api_key else 0.5)
         self._last_request = 0.0
         self._lock = threading.Lock()
-        self.session.headers.update({"User-Agent": f"BestLifeAI/1.0 (literature search; tool={self.tool})"})
+        self.session.headers.update({"User-Agent": f"COSIN/2.0 (literature search; tool={self.tool})"})
 
     @staticmethod
-    def _query(text: str) -> str:
+    def _query(
+        text: str,
+        compound_name: str = "",
+        compound_aliases: Sequence[str] = (),
+        attempt: int = 1,
+    ) -> str:
+        comp = (compound_name or "").strip().lower()
+        aliases: list[str] = [comp] if comp else []
+        for alias in compound_aliases:
+            a = str(alias).strip()
+            if a and a.lower() not in {x.lower() for x in aliases} and len(a) <= 32 and a.isascii():
+                aliases.append(a)
+            if len(aliases) >= 3:
+                break
+
         words = re.findall(r"[A-Za-z][A-Za-z0-9-]{2,}", text.lower())
         terms: list[str] = []
+        alias_lowers = {a.lower() for a in aliases}
         for word in words:
-            if word not in _STOP and word not in terms:
+            if word not in _STOP and word not in alias_lowers and word not in terms:
                 terms.append(word)
             if len(terms) >= 5:
                 break
-        drug = '(paracetamol OR acetaminophen)'
-        if not terms:
-            return drug
-        # A small number of representative terms avoids an unbounded query.
-        return drug + " AND " + " AND ".join(f'"{term}"' for term in terms)
+
+        drug_expr = "(" + " OR ".join(f'"{a}"' for a in aliases) + ")" if aliases else ""
+
+        if attempt == 1:
+            if drug_expr and terms:
+                return drug_expr + " AND " + " AND ".join(f'"{t}"' for t in terms[:4])
+            if drug_expr:
+                return drug_expr
+            return " AND ".join(f'"{t}"' for t in terms[:5])
+        if attempt == 2:
+            if drug_expr and terms:
+                return drug_expr + " AND " + " AND ".join(f'"{t}"' for t in terms[:2])
+            return drug_expr or " AND ".join(f'"{t}"' for t in terms[:3])
+        if attempt == 3:
+            if comp and terms:
+                return f'"{comp}" AND "{terms[0]}"'
+            return drug_expr or " OR ".join(f'"{t}"' for t in terms[:3])
+        if attempt == 4:
+            if drug_expr:
+                return drug_expr
+            return " OR ".join(f'"{t}"' for t in terms[:3])
+        # Attempt 5: broadest keyword fallback
+        return " OR ".join(f'"{t}"' for t in terms[:3]) if terms else (drug_expr or text[:80])
 
     def _get_json(self, url: str, params: Mapping[str, Any]) -> dict[str, Any]:
         with self._lock:
@@ -162,37 +196,72 @@ class LiteratureVerificationAgent:
             ))
         return records
 
-    def verify(self, claims: Sequence[Mapping[str, Any]]) -> LiteratureVerificationResult:
+    def verify(
+        self,
+        claims: Sequence[Mapping[str, Any]],
+        *,
+        compound_name: str = "",
+        compound_aliases: Sequence[str] = (),
+        max_attempts: int | None = None,
+    ) -> LiteratureVerificationResult:
+        attempts_limit = max_attempts or int(os.getenv("MAX_VERIFICATION_ATTEMPTS", "5"))
+        attempts_limit = max(1, min(attempts_limit, 5))
         results: list[ClaimVerification] = []
         for index, claim in enumerate(claims, start=1):
             claim_id = str(claim.get("claim_id") or f"claim-{index}")
             claim_text = claim.get("text")
             if not isinstance(claim_text, str) or not claim_text.strip():
-                results.append(ClaimVerification(claim_id, "INVALID_CLAIM", "", [], {"input": "claim text missing"}))
+                results.append(ClaimVerification(claim_id, "INVALID_CLAIM", "", [], {"input": "claim text missing"}, 0, []))
                 continue
-            query = self._query(claim_text)
-            records: list[LiteratureRecord] = []
-            errors: dict[str, str] = {}
-            for provider, search in (("PubMed", self._search_pubmed), ("Europe PMC", self._search_europe_pmc)):
-                try:
-                    records.extend(search(query))
-                except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
-                    # Never log request URLs here because API keys are query parameters.
-                    errors[provider] = type(exc).__name__
+
             unique: dict[tuple[str, str, str], LiteratureRecord] = {}
-            # Prefer Europe PMC on duplicate PMID because it commonly supplies
-            # abstract and license metadata absent from ESummary.
-            records.sort(key=lambda record: record.provider != "Europe PMC")
-            for record in records:
-                key = (("pmid", record.pmid, "") if record.pmid else
-                       ("doi", record.doi.lower(), "") if record.doi else
-                       (record.provider, "", record.title.lower()))
-                unique.setdefault(key, record)
+            errors: dict[str, str] = {}
+            query_history: list[str] = []
+            final_query = ""
+
+            for attempt in range(1, attempts_limit + 1):
+                query = self._query(
+                    claim_text,
+                    compound_name=compound_name,
+                    compound_aliases=compound_aliases,
+                    attempt=attempt,
+                )
+                if query in query_history and attempt > 1:
+                    continue
+                query_history.append(query)
+                final_query = query
+                records: list[LiteratureRecord] = []
+                errors = {}
+                for provider, search in (("PubMed", self._search_pubmed), ("Europe PMC", self._search_europe_pmc)):
+                    try:
+                        records.extend(search(query))
+                    except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
+                        # Never log request URLs here because API keys are query parameters.
+                        errors[provider] = type(exc).__name__
+
+                # Prefer Europe PMC on duplicate PMID because it commonly supplies
+                # abstract and license metadata absent from ESummary.
+                records.sort(key=lambda record: record.provider != "Europe PMC")
+                for record in records:
+                    key = (("pmid", record.pmid, "") if record.pmid else
+                           ("doi", record.doi.lower(), "") if record.doi else
+                           (record.provider, "", record.title.lower()))
+                    unique.setdefault(key, record)
+                if unique:
+                    break
+
             status = ("PARTIAL" if unique and errors else "RECORDS_FOUND" if unique
                       else "PARTIAL" if errors and len(errors) < 2
                       else "UNAVAILABLE" if errors else "NO_RECORDS")
-            results.append(ClaimVerification(claim_id, status, query,
-                                             [asdict(r) for r in unique.values()], errors))
+            results.append(ClaimVerification(
+                claim_id,
+                status,
+                final_query,
+                [asdict(r) for r in unique.values()],
+                errors,
+                len(query_history),
+                query_history,
+            ))
         overall = "COMPLETED" if results and all(not r.provider_errors for r in results) else "PARTIAL"
         return LiteratureVerificationResult(overall, results,
             ["Search results are candidate literature records; retrieval alone does not establish support or contradiction.",

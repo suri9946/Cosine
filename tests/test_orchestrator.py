@@ -44,7 +44,7 @@ class OrchestratorTests(unittest.TestCase):
         orchestrator, _, interpreter, verifier, judge = self.setup_pipeline(AUDIT_DIR)
         result = orchestrator.run("question")
         self.assertEqual(result.status, "APPROVED")
-        self.assertEqual(set(result.stage_timings_ms), {"agent1", "agent2", "agent3", "agent4", "total"})
+        self.assertEqual(set(result.stage_timings_ms), {"agent0", "agent1", "agent2", "agent3", "agent4", "total"})
         self.assertTrue(Path(result.audit_path).is_file())
         payload = json.loads(Path(result.audit_path).read_text(encoding="utf-8"))
         self.assertEqual(payload["question"], "question")

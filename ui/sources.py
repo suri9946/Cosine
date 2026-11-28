@@ -1,66 +1,64 @@
-"""COSIN Scientific Sources & Corpus Viewer.
+"""COSIN Dynamic Scientific Sources & Provenance Viewer.
 
-Displays:
-- Preserved research corpus files (PDF, JATS XML, TXT, SDF, JSON).
-- Source manifest metadata, SHA-256 hashes, and license/reuse conditions.
-- Evidence graph and extraction statistics.
+Displays normalized SourceRecord items and per-adapter status from the active
+or selected ResearchRun, with provider filtering and provenance metadata.
 """
 
-import csv
-from pathlib import Path
+from __future__ import annotations
+
+from typing import Any
 import streamlit as st
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-MANIFEST_PATH = PROJECT_ROOT / "SOURCE_MANIFEST.csv"
+def _val(obj: Any, key: str, default: Any = None) -> Any:
+    if isinstance(obj, dict):
+        return obj.get(key, default)
+    return getattr(obj, key, default)
 
 
-def load_manifest() -> list[dict[str, str]]:
-    """Read the source manifest CSV."""
-    if not MANIFEST_PATH.exists():
-        return []
-    records = []
-    with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            records.append(row)
-    return records
+def render_sources_page(current_run: Any = None) -> None:
+    """Render dynamic SourceRecord items and adapter status for the active run."""
+    st.markdown("### Live Scientific Sources & Provenance")
+    st.caption("Normalized multi-source records retrieved dynamically from PubChem, DailyMed, PubMed, Europe PMC, and FDA IID.")
 
-
-def render_sources_page() -> None:
-    """Render the scientific sources inventory."""
-    st.markdown("### Scientific Corpus & Source Manifest")
-    st.caption("Immutable local literature and molecular data records with cryptographic SHA-256 provenance.")
-
-    manifest = load_manifest()
-    if not manifest:
-        st.warning("No `SOURCE_MANIFEST.csv` found in project root.")
+    if not current_run:
+        st.info("No active research run selected. Submit a query in **New Research** or open a run from **Research History** to inspect its retrieved sources.")
         return
 
-    st.markdown(f"**Total Tracked Scientific Sources:** {len(manifest)}")
+    source_status = _val(current_run, "source_status", {}) or {}
+    if source_status:
+        st.markdown("#### Adapter Status")
+        cols = st.columns(len(source_status))
+        for col, (provider, status) in zip(cols, source_status.items()):
+            with col:
+                st.metric(label=provider.upper(), value=status)
 
-    search = st.text_input("Filter sources by title, author, or identifier:", placeholder="e.g. PubChem, FDA, MedlinePlus...")
-    filtered = manifest
-    if search:
-        s_lower = search.lower()
-        filtered = [
-            m for m in manifest
-            if any(s_lower in str(v).lower() for v in m.values())
-        ]
+    records = _val(current_run, "source_records", []) or _val(current_run, "evidence", []) or []
+    if not records:
+        st.warning("No SourceRecord items were retrieved for this query.")
+        return
 
-    for idx, item in enumerate(filtered, 1):
-        source_id = item.get("source_id", "N/A")
-        title = item.get("source_title", "Untitled Source")
-        filename = item.get("filename", "")
-        file_hash = item.get("sha256", "")
-        url = item.get("source_url", "")
-        license_terms = item.get("license_reuse", "Unspecified")
-        doc_type = item.get("document_type", "document")
+    providers = sorted({str(_val(r, "provider", "unknown")) for r in records})
+    selected_provider = st.selectbox("Filter by provider:", options=["All"] + providers, index=0)
 
-        with st.expander(f"{idx}. [{source_id}] {title or filename}"):
-            st.markdown(f"**File:** `{filename}` | **Type:** `{doc_type}`")
+    filtered = records if selected_provider == "All" else [
+        r for r in records if str(_val(r, "provider", "")) == selected_provider
+    ]
+    st.markdown(f"**Showing {len(filtered)} of {len(records)} SourceRecord(s)**")
+
+    for idx, rec in enumerate(filtered, 1):
+        provider = str(_val(rec, "provider", "unknown")).upper()
+        title = _val(rec, "title") or _val(rec, "source_title") or _val(rec, "source") or "Untitled Record"
+        url = _val(rec, "source_url", "")
+        content = _val(rec, "content") or _val(rec, "text") or ""
+        content_hash = _val(rec, "content_hash", "")
+        retrieved_at = _val(rec, "retrieved_at", "")
+        score = _val(rec, "relevance_score", 0.0)
+
+        with st.expander(f"{idx}. [{provider}] {title}", expanded=(idx == 1)):
             if url:
                 st.markdown(f"**Source URL:** [{url}]({url})")
-            st.markdown(f"**SHA-256 Checksum:** `{file_hash}`")
-            st.markdown(f"**License & Reuse:** *{license_terms}*")
-
+            st.markdown(f"**Relevance Score:** `{score}` | **Retrieved At:** `{retrieved_at or 'N/A'}`")
+            if content_hash:
+                st.markdown(f"**SHA-256 Content Hash:** `{content_hash}`")
+            st.markdown(f"> {content}")

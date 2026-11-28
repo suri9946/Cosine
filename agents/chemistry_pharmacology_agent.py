@@ -36,11 +36,11 @@ _SCHEMA: dict[str, Any] = {
     "properties": {
         "claims": {
             "type": "array",
-            "maxItems": 2,
+            "maxItems": 5,
             "items": {
                 "type": "object",
                 "properties": {
-                    "text": {"type": "string", "maxLength": 240},
+                    "text": {"type": "string", "maxLength": 400},
                     "claim_type": {"type": "string", "enum": ["finding", "interpretation", "hypothesis", "unknown"]},
                     "evidence_refs": {"type": "array", "items": {"type": "string"}},
                     "uncertainty": {"type": "string", "maxLength": 140},
@@ -59,7 +59,7 @@ class ChemistryPharmacologyAgent:
 
     def __init__(self, client: OllamaClient | None = None, *, model: str = CHEMLLM_MODEL,
                  max_evidence: int = 5, max_passage_chars: int = 1200,
-                 max_tokens: int = 450) -> None:
+                 max_tokens: int = 900) -> None:
         if max_evidence < 1 or max_passage_chars < 1 or max_tokens < 1:
             raise ValueError("evidence and output limits must be positive")
         self.client = client or OllamaClient()
@@ -68,7 +68,14 @@ class ChemistryPharmacologyAgent:
         self.max_passage_chars = max_passage_chars
         self.max_tokens = max_tokens
 
-    def interpret(self, question: str, evidence: Sequence[Mapping[str, Any]]) -> InterpretationResult:
+    def interpret(
+        self,
+        question: str,
+        evidence: Sequence[Mapping[str, Any]],
+        *,
+        compound_name: str = "",
+        compound_smiles: str | None = None,
+    ) -> InterpretationResult:
         if not question.strip():
             raise ValueError("question must not be empty")
         selected = [dict(item) for item in evidence[:self.max_evidence]
@@ -89,13 +96,20 @@ class ChemistryPharmacologyAgent:
             "provided evidence refs (E1, E2, etc.) exactly. Never construct a reference. If passages do not answer the question, say so and return no claim "
             "or an unknown claim with no evidence IDs. Distinguish a source statement from your interpretation; "
             "mark uncertain or mechanistic claims for independent verification. Return only a claims array; do not "
-            "write a summary answer. Return at most two claims, each with one sentence of at most 25 words. Focus strictly on the requested question; "
+            "write a summary answer. Return at most five claims, each concise (at most 50 words). Focus strictly on the requested question; "
             "do not add generic drug background, side effects, interactions, or medical advice unless the supplied "
             "passage directly answers that request. "
             "Do not give dosing or treatment advice. "
             "Return only the requested JSON object."
         )
-        user = json.dumps({"question": question, "drug_scope": "paracetamol", "evidence": context}, ensure_ascii=False)
+        user_payload: dict[str, Any] = {
+            "question": question,
+            "drug_scope": compound_name.strip() or "unspecified",
+            "evidence": context,
+        }
+        if compound_smiles:
+            user_payload["compound_smiles"] = compound_smiles
+        user = json.dumps(user_payload, ensure_ascii=False)
         output_schema = deepcopy(_SCHEMA)
         output_schema["properties"]["claims"]["items"]["properties"]["evidence_refs"]["items"]["enum"] = list(ref_to_id)
         response = self.client.chat(self.model, [

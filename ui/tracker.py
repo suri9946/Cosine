@@ -1,10 +1,6 @@
 """COSIN Stage Execution Progress Tracker.
 
-Renders real execution progress across the four scientific stages:
-Stage 1: Scientific Knowledge Retrieval
-Stage 2: Chemistry & Pharmacology Analysis
-Stage 3: Scientific Literature Verification
-Stage 4: Scientific Quality Review
+Renders real execution progress across Agent 0 (Routing) and Stages 1-4.
 """
 
 from typing import Any
@@ -13,51 +9,44 @@ from ui.theme import render_status_pill
 
 
 STAGE_METADATA = {
+    "agent0": {
+        "title": "Stage 0: Intent Detection & Query Routing",
+        "description": "Deterministic rule-based routing to Workflow A (Assistant) or Workflow B (Investigation)",
+    },
     "agent1": {
-        "title": "Stage 1: Scientific Knowledge Retrieval",
-        "description": "Local corpus hybrid search (BM25 + Dense Embeddings) & evidence extraction",
-        "icon": "1",
+        "title": "Stage 1: Multi-Source Retrieval Orchestrator",
+        "description": "Live retrieval, normalization, deduplication & ranking (PubChem, DailyMed, PubMed, Europe PMC, FDA IID)",
     },
     "agent2": {
         "title": "Stage 2: Chemistry & Pharmacology Analysis",
         "description": "Evidence-grounded claim formulation using ChemLLM (7B Q4_K_M)",
-        "icon": "2",
     },
     "agent3": {
         "title": "Stage 3: Scientific Literature Verification",
-        "description": "Cross-verification against NCBI PubMed and Europe PMC repositories",
-        "icon": "3",
+        "description": "Cross-verification against NCBI PubMed and Europe PMC (up to 5 query attempts)",
     },
     "agent4": {
         "title": "Stage 4: Scientific Quality Review",
-        "description": "Independent judgment, claim contradiction check & fail-closed rule audit",
-        "icon": "4",
+        "description": "Independent judgment, claim-level EVS/ARS scoring & fail-closed rule audit",
     },
 }
 
 
 def render_progress_tracker(stage_states: dict[str, dict[str, Any]]) -> None:
-    """Render the four-stage vertical progress tracker.
-
-    Args:
-        stage_states: dict mapping stage id ("agent1", "agent2", "agent3", "agent4")
-                      to dict with "status", "timing_ms", "details", and "error".
-    """
+    """Render the vertical progress tracker across Stage 0 and Stages 1-4."""
     st.markdown("### Research Pipeline Execution")
-    st.caption("Real-time telemetry from the four scientific pipeline stages.")
+    st.caption("Real-time telemetry from COSIN routing and scientific validation stages.")
 
     for stage_id, meta in STAGE_METADATA.items():
         state = stage_states.get(stage_id, {"status": "WAITING", "timing_ms": 0, "details": {}})
-        status = state.get("status", "WAITING").upper()
+        status = str(state.get("status", "WAITING")).upper()
         timing_ms = state.get("timing_ms")
         details = state.get("details", {}) or {}
         error = state.get("error")
 
         css_class = status.lower()
-
-        # Build status card
+        timing_str = f" • {timing_ms} ms" if timing_ms else ""
         with st.container():
-            timing_str = f" • {timing_ms} ms" if timing_ms else ""
             st.markdown(
                 f"""
                 <div class="stage-box {css_class}">
@@ -79,32 +68,50 @@ def render_progress_tracker(stage_states: dict[str, dict[str, Any]]) -> None:
                 unsafe_allow_html=True,
             )
 
-            # Details expansion when active or completed
-            if status in {"RUNNING", "COMPLETED", "NEEDS_ATTENTION", "FAILED"}:
+            if status in {"RUNNING", "COMPLETED", "NEEDS_ATTENTION", "FAILED", "SKIPPED"}:
                 _render_stage_subdetails(stage_id, status, details, error)
 
 
 def _render_stage_subdetails(stage_id: str, status: str, details: dict[str, Any], error: str | None) -> None:
-    """Render specific stage metrics and outputs."""
     if error:
         st.error(f"Stage Exception: {error}")
         return
 
-    if stage_id == "agent1":
+    if status == "SKIPPED":
+        msg = details.get("message", "Bypassed for Workflow A (Research Assistant).")
+        st.caption(f"↳ {msg}")
+        return
+
+    if stage_id == "agent0" and details:
+        wf = details.get("workflow", "B")
+        comp = details.get("compound_name") or "unspecified"
+        intent = details.get("intent_type") or "UNKNOWN"
+        ambig = details.get("is_ambiguous", False)
+        ambig_badge = " | <strong>Ambiguous:</strong> Yes (conservative Workflow B)" if ambig else ""
+        st.markdown(
+            f"""
+            <div style="font-size: 0.8125rem; color: #2D3748; margin-left: 0.75rem; margin-bottom: 0.75rem;">
+                <strong>Workflow:</strong> <code>{wf}</code> &nbsp;|&nbsp;
+                <strong>Compound:</strong> <code>{comp}</code> &nbsp;|&nbsp;
+                <strong>Intent:</strong> <code>{intent}</code>{ambig_badge}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    elif stage_id == "agent1":
         candidates = details.get("candidates_count") or len(details.get("evidence", []))
-        assessment = details.get("assessment", {})
-        if candidates:
-            topic = assessment.get("topic", "unclassified")
-            st.markdown(
-                f"""
-                <div style="font-size: 0.8125rem; color: #2D3748; margin-left: 0.75rem; margin-bottom: 0.75rem;">
-                    <strong>Retrieved Chunks:</strong> {candidates} &nbsp;|&nbsp;
-                    <strong>Inferred Topic:</strong> <code>{topic}</code> &nbsp;|&nbsp;
-                    <strong>Assessment:</strong> {assessment.get('status', 'Retrieved')}
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+        src_status = details.get("source_status") or {}
+        status_str = ", ".join(f"{k}: {v}" for k, v in src_status.items()) if src_status else "Retrieved"
+        st.markdown(
+            f"""
+            <div style="font-size: 0.8125rem; color: #2D3748; margin-left: 0.75rem; margin-bottom: 0.75rem;">
+                <strong>Ranked SourceRecords:</strong> {candidates} &nbsp;|&nbsp;
+                <strong>Adapters:</strong> {status_str}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
     elif stage_id == "agent2":
         claims = details.get("claims", [])
@@ -112,7 +119,7 @@ def _render_stage_subdetails(stage_id: str, status: str, details: dict[str, Any]
             st.markdown(
                 f"""
                 <div style="font-size: 0.8125rem; color: #2D3748; margin-left: 0.75rem; margin-bottom: 0.75rem;">
-                    <strong>Formulated Scientific Claims:</strong> {len(claims)} claim(s) mapped to local evidence IDs.
+                    <strong>Formulated Scientific Claims:</strong> {len(claims)} claim(s) mapped to SourceRecord IDs.
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -143,4 +150,3 @@ def _render_stage_subdetails(stage_id: str, status: str, details: dict[str, Any]
                 """,
                 unsafe_allow_html=True,
             )
-

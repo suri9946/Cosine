@@ -5,7 +5,8 @@ from unittest.mock import MagicMock
 from agents.orchestrator import ResearchOrchestrator, ResearchRun
 from ui.theme import render_status_pill
 from ui.history import load_research_history
-from ui.sources import load_manifest
+from ui.sources import render_sources_page
+from ui.structure_view import validate_smiles
 
 
 class CosinFrontendTests(unittest.TestCase):
@@ -112,12 +113,14 @@ class CosinFrontendTests(unittest.TestCase):
             self.assertIn("request_id", history[0])
             self.assertIn("question", history[0])
 
-    def test_load_manifest(self):
-        """Verify manifest loader parses SOURCE_MANIFEST.csv."""
-        manifest = load_manifest()
-        self.assertIsInstance(manifest, list)
-        self.assertGreater(len(manifest), 0)
-        self.assertIn("source_id", manifest[0])
+    def test_smiles_validation_helper(self):
+        """Verify RDKit SMILES validation helper works for valid and invalid inputs."""
+        valid, canonical = validate_smiles("CC(=O)OC1=CC=CC=C1C(=O)O")
+        self.assertTrue(valid)
+        self.assertIsNotNone(canonical)
+        invalid, _ = validate_smiles("not-a-valid-smiles-%%%")
+        self.assertFalse(invalid)
+        self.assertTrue(callable(render_sources_page))
 
 
 if __name__ == "__main__":

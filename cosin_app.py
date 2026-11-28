@@ -41,6 +41,7 @@ def init_session_state() -> None:
     """Initialize application session state keys."""
     if "stage_states" not in st.session_state:
         st.session_state["stage_states"] = {
+            "agent0": {"status": "WAITING", "timing_ms": 0, "details": {}},
             "agent1": {"status": "WAITING", "timing_ms": 0, "details": {}},
             "agent2": {"status": "WAITING", "timing_ms": 0, "details": {}},
             "agent3": {"status": "WAITING", "timing_ms": 0, "details": {}},
@@ -59,11 +60,20 @@ def init_session_state() -> None:
 def reset_stage_states() -> None:
     """Reset stages to waiting state before execution."""
     st.session_state["stage_states"] = {
+        "agent0": {"status": "WAITING", "timing_ms": 0, "details": {}},
         "agent1": {"status": "WAITING", "timing_ms": 0, "details": {}},
         "agent2": {"status": "WAITING", "timing_ms": 0, "details": {}},
         "agent3": {"status": "WAITING", "timing_ms": 0, "details": {}},
         "agent4": {"status": "WAITING", "timing_ms": 0, "details": {}},
     }
+
+
+def _run_attr(run: Any, key: str, default: Any = None) -> Any:
+    if run is None:
+        return default
+    if isinstance(run, dict):
+        return run.get(key, default)
+    return getattr(run, key, default)
 
 
 def render_sidebar() -> str:
@@ -97,15 +107,30 @@ def render_sidebar() -> str:
 
         st.divider()
 
-        # Scope card
+        run = st.session_state.get("current_run")
+        if run:
+            comp = _run_attr(run, "compound_name") or "Unresolved"
+            cid = _run_attr(run, "compound_cid") or "N/A"
+            formula = _run_attr(run, "compound_formula") or "N/A"
+            wf = _run_attr(run, "workflow") or "B"
+            scope_html = (
+                f'<strong style="color: #1A202C;">Active Target Scope</strong><br/>'
+                f'Compound: <strong style="text-transform:capitalize;">{comp}</strong><br/>'
+                f'PubChem CID: <code>{cid}</code><br/>'
+                f'Formula: <code>{formula}</code><br/>'
+                f'Workflow: <strong>{wf}</strong>'
+            )
+        else:
+            scope_html = (
+                '<strong style="color: #1A202C;">Multi-Drug Live Scope</strong><br/>'
+                'Submit a research query to begin.<br/>'
+                'Sources: PubChem, DailyMed, PubMed, Europe PMC, FDA IID'
+            )
+
         st.markdown(
-            """
+            f"""
             <div style="font-size: 0.8125rem; color: #5A6A80; background-color: #F8F9FA; border: 1px solid #E2E8F0; border-radius: 6px; padding: 0.75rem;">
-                <strong style="color: #1A202C;">Active Target Scope</strong><br/>
-                Compound: <strong>Paracetamol</strong><br/>
-                SMILES: <code>CC(=O)Nc1ccc(O)cc1</code><br/>
-                Corpus Chunks: <strong>589 indexed</strong><br/>
-                Traceability Standard: <strong>1.00</strong>
+                {scope_html}
             </div>
             """,
             unsafe_allow_html=True,
@@ -167,16 +192,16 @@ def render_new_research_page() -> None:
     )
     s_col1, s_col2, s_col3 = st.columns([1, 1, 1.2])
     with s_col1:
-        if st.button("🧪 Formula & Structure", use_container_width=True):
-            st.session_state["question_input_text"] = "What is the molecular formula and basic structure of paracetamol?"
+        if st.button("🧪 Compound Lookup (Workflow A)", use_container_width=True):
+            st.session_state["question_input_text"] = "What is aspirin?"
             st.rerun()
     with s_col2:
-        if st.button("⚙️ Mechanism of Action", use_container_width=True):
-            st.session_state["question_input_text"] = "What is the primary mechanism of action of paracetamol?"
+        if st.button("⚙️ Mechanism Investigation (Workflow B)", use_container_width=True):
+            st.session_state["question_input_text"] = "What is the mechanism of action of ibuprofen?"
             st.rerun()
     with s_col3:
-        if st.button("⚠️ Liver Toxicity in Overdose", use_container_width=True):
-            st.session_state["question_input_text"] = "How does paracetamol cause liver toxicity in overdose?"
+        if st.button("🧬 Hypothesis Verification (Workflow B)", use_container_width=True):
+            st.session_state["question_input_text"] = "Adding a fluorine group to aspirin improves anti-inflammatory activity."
             st.rerun()
 
     # Question Input
@@ -240,13 +265,18 @@ def render_new_research_page() -> None:
                             if "timing_ms" in details:
                                 st.session_state["stage_states"][stage]["timing_ms"] = details["timing_ms"]
 
-                    if stage == "agent1":
+                    if stage == "agent0":
+                        if status == "completed":
+                            wf = details.get("workflow", "B") if details else "B"
+                            comp = details.get("compound_name", "") if details else ""
+                            st.write(f"🧭 **Stage 0 Complete:** Routed to Workflow **{wf}** (Compound: `{comp or 'unspecified'}`).")
+                    elif stage == "agent1":
                         if status == "running":
-                            st.write("🔍 **Stage 1 (Retrieval):** Searching local scientific corpus & embeddings...")
+                            st.write("🔍 **Stage 1 (Retrieval Orchestrator):** Querying PubChem, DailyMed, PubMed & Europe PMC...")
                         elif status == "completed":
-                            cnt = details.get("candidates_count", 5) if details else 5
+                            cnt = details.get("candidates_count", 0) if details else 0
                             t_ms = details.get("timing_ms", 0) if details else 0
-                            st.write(f"✅ **Stage 1 Complete:** Retrieved {cnt} relevant evidence passages in {t_ms}ms.")
+                            st.write(f"✅ **Stage 1 Complete:** Retrieved {cnt} ranked SourceRecord(s) in {t_ms}ms.")
                     elif stage == "agent2":
                         if status == "running":
                             st.write("🧪 **Stage 2 (Chemistry & Pharmacology):** ChemLLM formulating evidence-grounded claims...")
@@ -324,7 +354,7 @@ def main() -> None:
     elif nav_page == "Research History":
         render_research_history_page(on_select_run=on_select_historical_run)
     elif nav_page == "Scientific Sources":
-        render_sources_page()
+        render_sources_page(st.session_state.get("current_run"))
     elif nav_page == "System Status":
         render_system_status_page()
     elif nav_page == "Settings":

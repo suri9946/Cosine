@@ -20,7 +20,8 @@ class Response:
 class Agent3Tests(unittest.TestCase):
     def test_query_drops_question_and_corpus_stopwords(self):
         query = LiteratureVerificationAgent._query(
-            "What is the molecular formula listed in the local chemical record for paracetamol?"
+            "What is the molecular formula listed in the local chemical record for paracetamol?",
+            compound_name="paracetamol",
         )
         self.assertIn('"molecular"', query)
         self.assertIn('"formula"', query)
@@ -43,7 +44,10 @@ class Agent3Tests(unittest.TestCase):
                 "license": "CC BY"}]}}),
         ]
         agent = LiteratureVerificationAgent(session=session, min_interval=0)
-        result = agent.verify([{"claim_id": "a2-1", "text": "paracetamol liver metabolism"}])
+        result = agent.verify(
+            [{"claim_id": "a2-1", "text": "paracetamol liver metabolism"}],
+            compound_name="paracetamol",
+        )
         self.assertEqual(result.status, "COMPLETED")
         check = result.claims[0]
         self.assertEqual(check.status, "RECORDS_FOUND")
@@ -61,8 +65,11 @@ class Agent3Tests(unittest.TestCase):
         session.headers = {}
         session.get.side_effect = [Response({"esearchresult": {"idlist": []}}),
                                   Response({"resultList": {"result": []}})]
-        result = LiteratureVerificationAgent(session=session, min_interval=0).verify([
-            {"claim_id": "c1", "text": "unusual paracetamol formulation"}])
+        result = LiteratureVerificationAgent(session=session, min_interval=0).verify(
+            [{"claim_id": "c1", "text": "unusual paracetamol formulation"}],
+            compound_name="paracetamol",
+            max_attempts=1,
+        )
         self.assertEqual(result.claims[0].status, "NO_RECORDS")
         self.assertEqual(result.status, "COMPLETED")
 
@@ -71,11 +78,32 @@ class Agent3Tests(unittest.TestCase):
         session.headers = {}
         session.get.side_effect = [requests.Timeout("secret-url-with-api-key"),
                                   Response({"resultList": {"result": []}})]
-        result = LiteratureVerificationAgent(session=session, min_interval=0).verify([
-            {"claim_id": "c1", "text": "paracetamol mechanism"}])
+        result = LiteratureVerificationAgent(session=session, min_interval=0).verify(
+            [{"claim_id": "c1", "text": "paracetamol mechanism"}],
+            compound_name="paracetamol",
+            max_attempts=1,
+        )
         self.assertEqual(result.claims[0].status, "PARTIAL")
         self.assertIn("PubMed", result.claims[0].provider_errors)
         self.assertNotIn("secret-url", str(result))
+
+    def test_five_attempt_retry_loop_exhausts_gracefully(self):
+        session = Mock()
+        session.headers = {}
+        session.get.side_effect = [
+            Response({"esearchresult": {"idlist": []}}), Response({"resultList": {"result": []}}),
+            Response({"esearchresult": {"idlist": []}}), Response({"resultList": {"result": []}}),
+            Response({"esearchresult": {"idlist": []}}), Response({"resultList": {"result": []}}),
+            Response({"esearchresult": {"idlist": []}}), Response({"resultList": {"result": []}}),
+            Response({"esearchresult": {"idlist": []}}), Response({"resultList": {"result": []}}),
+        ]
+        result = LiteratureVerificationAgent(session=session, min_interval=0).verify(
+            [{"claim_id": "c1", "text": "novel derivative inhibits cox pathway selectively"}],
+            compound_name="aspirin",
+            max_attempts=5,
+        )
+        self.assertEqual(result.claims[0].status, "NO_RECORDS")
+        self.assertEqual(result.claims[0].attempt_count, 5)
 
     def test_invalid_claim_is_reported_and_not_requested(self):
         session = Mock()
