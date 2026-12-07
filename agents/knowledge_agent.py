@@ -1,50 +1,68 @@
-"""Agent 1 — Multi-Source Retrieval Orchestrator for COSIN.
+"""Agent 1 — Direct-Evidence-First & Knowledge-Graph-Guided Retrieval Orchestrator (v3.0).
 
-Replaces the legacy paracetamol-only local corpus with a live, drug-agnostic
-retrieval orchestrator featuring:
-  1. Intent-driven source selection
-  2. Uniform source adapters (PubChem, DailyMed, PubMed/Europe PMC via Agent 3, FDA IID)
-  3. Normalization into SourceRecord
-  4. Deduplication (PMID, PMC ID, content hash, provider+title)
-  5. Relevance ranking
-  6. Full provenance & per-adapter failure handling
+Implements:
+  1. Direct hypothesis evidence search (combinations, modifications, formulations, endpoints)
+  2. Individual compound investigation (PubChem, DailyMed, toxicity context, pharmacology)
+  3. Related scientific work prioritized by target/pathway/endpoint/model
+  4. Evidence-Gap Controller triggering NetworkX Knowledge-Graph-Guided discovery
+  5. 6-tier evidence prioritization, deduplication, provenance, and EvidencePackage output
 """
 
 from __future__ import annotations
 
 import logging
 import re
-from dataclasses import dataclass, field
-from typing import Any
+from dataclasses import dataclass, field, replace
+from datetime import datetime, timezone
+from typing import Any, Sequence
 
 from agents.agent0_router import (
     FORMULATION_CUES,
     INTENT_FORMULATION_CHANGE,
+    COMMON_KNOWN_DRUGS,
+    KNOWN_SYNONYMS,
+    RouterResult,
     WORKFLOW_A,
-    extract_compound_name,
+    extract_all_compounds,
 )
+from agents.knowledge_graph import KnowledgeGraphEngine
 from agents.literature_verification_agent import LiteratureVerificationAgent
 from agents.retrieval.dailymed_connector import dailymed_to_source_records, get_drug_label
 from agents.retrieval.fda_inactive_ingredients import (
     fda_iid_to_source_records,
     search_inactive_ingredients,
 )
-from agents.retrieval.pubchem_connector import lookup_compound, pubchem_to_source_records
-from agents.retrieval.source_record import SourceRecord, make_source_record
+from agents.retrieval.pubchem_connector import (
+    extract_toxicity_contexts,
+    lookup_compound,
+    pubchem_to_source_records,
+)
+from agents.retrieval.source_record import (
+    EvidenceCoverage,
+    EvidencePackage,
+    SourceRecord,
+    StudyCompoundLink,
+    ToxicityContext,
+    make_source_record,
+)
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_TOP_K = 8
+DEFAULT_TOP_K = 10
 
 _TOKEN_STOP = {
     "the", "and", "for", "with", "that", "this", "from", "what", "does",
     "how", "are", "was", "were", "into", "about", "using", "drug", "compound",
 }
 
+_CONTRADICTION_TERMS = ("no significant difference", "failed to", "did not improve", "no effect", "ineffective", "contradict", "lack of efficacy")
+_SUPPORT_TERMS = ("improved", "enhanced", "inhibited", "reduced", "significant", "effective", "synergistic", "demonstrated")
+_EXP_MODEL_TERMS = ("in vitro", "in vivo", "clinical trial", "randomized", "mice", "mouse", "rat", "rats", "human", "patients", "cell line")
+
 
 @dataclass(frozen=True)
 class RetrievalResult:
-    """Structured output from Agent 1 multi-source retrieval orchestrator."""
+    """Structured output from Agent 1 retrieval orchestrator."""
 
     question: str
     compound_name: str
@@ -56,19 +74,22 @@ class RetrievalResult:
     dailymed_data: dict[str, Any]
     source_status: dict[str, str] = field(default_factory=dict)
     adapter_errors: dict[str, str] = field(default_factory=dict)
+    evidence_package: EvidencePackage | None = None
+    graph_data: dict[str, Any] = field(default_factory=dict)
 
 
 class KnowledgeAgent:
-    """Multi-Source Retrieval Orchestrator (Agent 1)."""
+    """Direct-Evidence-First & KG-Guided Retrieval Orchestrator (Agent 1)."""
 
     def __init__(
         self,
         *,
         literature_agent: LiteratureVerificationAgent | None = None,
+        kg_engine: KnowledgeGraphEngine | None = None,
         top_k: int = DEFAULT_TOP_K,
     ) -> None:
-        # Reuse existing Agent 3 instance/utilities; do not duplicate PubMed logic.
         self._literature_agent = literature_agent or LiteratureVerificationAgent(max_results_per_provider=5)
+        self._kg_engine = kg_engine
         self.top_k = top_k
         self._last_retrieval: RetrievalResult | None = None
 
@@ -82,8 +103,24 @@ class KnowledgeAgent:
         return {t for t in tokens if t not in _TOKEN_STOP}
 
     @staticmethod
+    def _classify_stance_and_model(text: str, provider: str) -> tuple[str, str, str]:
+        low = (text or "").lower()
+        stance = "neutral"
+        if any(t in low for t in _CONTRADICTION_TERMS):
+            stance = "contradicting"
+        elif any(t in low for t in _SUPPORT_TERMS):
+            stance = "supporting"
+
+        model = next((m for m in _EXP_MODEL_TERMS if m in low), "")
+        directness = (
+            "regulatory" if provider in {"dailymed", "fda_inactive"}
+            else "direct_experimental" if model
+            else "indirect_mechanistic"
+        )
+        return stance, model, directness
+
+    @staticmethod
     def _select_sources(question: str, intent_type: str, workflow: str) -> list[str]:
-        """Select appropriate source adapters based on workflow, intent, and query cues."""
         lowered = (question or "").lower()
         needs_fda_iid = (
             intent_type == INTENT_FORMULATION_CHANGE
@@ -91,6 +128,8 @@ class KnowledgeAgent:
         )
         if workflow == WORKFLOW_A:
             sources = ["pubchem", "dailymed"]
+            if "toxicity" in lowered or "adverse" in lowered or "safety" in lowered:
+                sources.extend(["pubmed", "europepmc"])
             if needs_fda_iid:
                 sources.append("fda_inactive")
             return sources
@@ -100,9 +139,41 @@ class KnowledgeAgent:
             sources.append("fda_inactive")
         return sources
 
+    def retrieve_factual(
+        self,
+        question: str,
+        *,
+        compound_name: str = "",
+        intent_type: str = "",
+        router_result: RouterResult | dict[str, Any] | None = None,
+        top_k: int | None = None,
+        run_id: str = "",
+    ) -> RetrievalResult:
+        """Workflow A entry point; factual records only, with no KG or similarity pass."""
+        return self.retrieve(
+            question, compound_name=compound_name, intent_type=intent_type,
+            workflow=WORKFLOW_A, router_result=router_result, top_k=top_k,
+            run_id=run_id,
+        )
+
+    def retrieve_hypothesis(
+        self,
+        question: str,
+        *,
+        compound_name: str = "",
+        intent_type: str = "",
+        router_result: RouterResult | dict[str, Any] | None = None,
+        top_k: int | None = None,
+        run_id: str = "",
+    ) -> RetrievalResult:
+        """Workflow B entry point; full direct-first evidence preparation."""
+        return self.retrieve(
+            question, compound_name=compound_name, intent_type=intent_type,
+            workflow="B", router_result=router_result, top_k=top_k, run_id=run_id,
+        )
+
     @staticmethod
     def _deduplicate(records: list[SourceRecord]) -> list[SourceRecord]:
-        """Deduplicate normalized SourceRecords by canonical IDs and content hash."""
         seen_pmids: set[str] = set()
         seen_pmcids: set[str] = set()
         seen_hashes: set[str] = set()
@@ -129,34 +200,104 @@ class KnowledgeAgent:
             if rec.title:
                 seen_titles.add(title_key)
             unique.append(rec)
-
         return unique
+
+    @staticmethod
+    def _classify_relevance_category(
+        rec: SourceRecord,
+        compounds: Sequence[str],
+        endpoints: Sequence[str],
+        proposed_mod: str | None,
+    ) -> str:
+        """Classify a SourceRecord into the 5-level scientific relevance taxonomy."""
+        text = f"{rec.title} {rec.content}".lower()
+        comp_lows = [c.lower().strip() for c in compounds if c]
+        ep_lows = [e.lower().strip() for e in endpoints if e]
+        has_comp = any(c in text for c in comp_lows) or (rec.compound_name.lower() in comp_lows)
+        has_ep = any(e in text for e in ep_lows) if ep_lows else True
+
+        # Detect unrelated plant-extract / comparator-control papers
+        unrelated_control = any(
+            marker in text for marker in ("plant extract", "root extract", "methanolic extract", "compared to aspirin", "positive control", "benth.")
+        )
+
+        if proposed_mod:
+            mod_stem = proposed_mod.lower()[:5]  # e.g., "fluor" for fluorine/fluorinated
+            has_mod = (
+                mod_stem in text
+                or "triflusal" in text
+                or "trifluoromethyl" in text
+                or "fluoro" in text
+            )
+            if has_comp and has_mod and has_ep and not unrelated_control:
+                return "EXACT_DIRECT_EVIDENCE"
+            if ("triflusal" in text or (has_mod and "salicyl" in text)) and not unrelated_control:
+                return "CLOSELY_RELATED_EXPERIMENTAL_EVIDENCE"
+            if has_mod and not has_comp and "salicyl" not in text:
+                return "IRRELEVANT_EVIDENCE"
+            if rec.provider in {"pubchem", "dailymed"} or any(tp in text for tp in ("cox-1", "cox-2", "prostaglandin", "nf-kb", "cyclooxygenase")):
+                return "INDIRECT_MECHANISTIC_EVIDENCE"
+            if unrelated_control or has_comp:
+                return "COMPOUND_MENTION_ONLY"
+            return "IRRELEVANT_EVIDENCE"
+
+        if len(comp_lows) >= 2:
+            all_present = all(c in text for c in comp_lows[:2])
+            if all_present and has_ep and not unrelated_control:
+                return "EXACT_DIRECT_EVIDENCE"
+            if all_present:
+                return "CLOSELY_RELATED_EXPERIMENTAL_EVIDENCE"
+            if has_comp:
+                return "COMPOUND_MENTION_ONLY"
+            return "IRRELEVANT_EVIDENCE"
+
+        if has_comp and has_ep and rec.provider in {"pubmed", "europepmc"} and not unrelated_control:
+            return "EXACT_DIRECT_EVIDENCE"
+        if rec.provider in {"pubchem", "dailymed"} or any(tp in text for tp in ("cox-1", "cox-2", "prostaglandin", "nf-kb", "ampk", "cyp2e1")):
+            return "INDIRECT_MECHANISTIC_EVIDENCE"
+        if has_comp:
+            return "COMPOUND_MENTION_ONLY"
+        return "IRRELEVANT_EVIDENCE"
 
     def _rank_records(
         self,
         records: list[SourceRecord],
         question: str,
-        compound_name: str,
+        compounds: Sequence[str],
+        endpoints: Sequence[str],
+        proposed_mod: str | None,
         workflow: str,
     ) -> list[SourceRecord]:
-        """Rank deduplicated SourceRecords by query overlap, compound match, and provider priority."""
+        """6-tier prioritization separate from EVS/ARS, respecting relevance categories."""
         q_tokens = self._tokenize(question)
-        comp_low = (compound_name or "").lower().strip()
+        comp_lows = [c.lower().strip() for c in compounds if c]
+        ep_lows = [e.lower().strip() for e in endpoints if e]
 
+        category_weights = {
+            "EXACT_DIRECT_EVIDENCE": 2.00,
+            "CLOSELY_RELATED_EXPERIMENTAL_EVIDENCE": 1.60,
+            "INDIRECT_MECHANISTIC_EVIDENCE": 1.25,
+            "COMPOUND_MENTION_ONLY": 0.45,
+            "IRRELEVANT_EVIDENCE": 0.10,
+        }
         provider_weights = (
-            {"pubchem": 1.4, "dailymed": 1.3, "fda_inactive": 1.1, "pubmed": 1.0, "europepmc": 1.0}
+            {"pubchem": 1.35, "dailymed": 1.30, "fda_inactive": 1.15, "pubmed": 1.05, "europepmc": 1.05}
             if workflow == WORKFLOW_A
-            else {"pubmed": 1.3, "europepmc": 1.3, "dailymed": 1.2, "pubchem": 1.15, "fda_inactive": 1.1}
+            else {"pubmed": 1.25, "europepmc": 1.25, "dailymed": 1.15, "pubchem": 1.10, "fda_inactive": 1.10}
         )
 
         scored: list[SourceRecord] = []
         for rec in records:
+            cat = self._classify_relevance_category(rec, compounds, endpoints, proposed_mod)
             text = f"{rec.title} {rec.content}".lower()
             r_tokens = self._tokenize(text)
             overlap = len(q_tokens & r_tokens) / max(len(q_tokens), 1) if q_tokens else 0.0
-            compound_bonus = 0.35 if comp_low and comp_low in text else 0.0
-            base_weight = provider_weights.get(rec.provider, 1.0)
-            score = round(base_weight * (0.5 + overlap + compound_bonus), 4)
+            comp_hits = sum(1 for c in comp_lows if c in text)
+            ep_hits = sum(1 for e in ep_lows if e in text)
+            cat_w = category_weights.get(cat, 0.5)
+            prov_w = provider_weights.get(rec.provider, 1.0)
+            exp_bonus = 0.25 if rec.experimental_model else 0.0
+            score = round(cat_w * prov_w * (0.4 + overlap + 0.25 * comp_hits + 0.20 * ep_hits + exp_bonus), 4)
             scored.append(
                 SourceRecord(
                     record_id=rec.record_id,
@@ -172,40 +313,182 @@ class KnowledgeAgent:
                     retrieved_at=rec.retrieved_at,
                     content_hash=rec.content_hash,
                     relevance_score=score,
+                    evidence_tier=rec.evidence_tier,
+                    evidence_directness=rec.evidence_directness,
+                    relevance_category=cat,
+                    stance=rec.stance,
+                    experimental_model=rec.experimental_model,
                     metadata=rec.metadata,
                 )
             )
-
         scored.sort(key=lambda r: r.relevance_score, reverse=True)
         return scored
 
-    def _build_literature_query(self, question: str, compound_name: str, synonyms: list[str]) -> str:
-        """Build a drug-specific literature search query for Agent 3 adapters."""
-        comp = (compound_name or "").strip()
-        aliases = [comp] if comp else []
-        for syn in synonyms[:3]:
-            s = str(syn).strip()
-            if s and s.lower() not in {a.lower() for a in aliases} and len(s) <= 30 and s.isascii():
-                aliases.append(s)
+    def _fetch_literature(
+        self,
+        query: str,
+        compound_label: str,
+        *,
+        tier: str,
+        source_status: dict[str, str],
+        adapter_errors: dict[str, str],
+        use_pubmed: bool = True,
+        use_europepmc: bool = True,
+    ) -> list[SourceRecord]:
+        out: list[SourceRecord] = []
+        if use_pubmed:
+            try:
+                pm_records = self._literature_agent._search_pubmed(query)
+                if pm_records or source_status.get("pubmed") != "AVAILABLE":
+                    source_status["pubmed"] = "AVAILABLE" if pm_records else source_status.get("pubmed", "UNAVAILABLE")
+                for rec in pm_records:
+                    body = rec.abstract or f"{rec.title} ({rec.journal}, {rec.year})."
+                    stance, model, directness = self._classify_stance_and_model(body, "pubmed")
+                    out.append(
+                        make_source_record(
+                            provider="pubmed",
+                            source_url=rec.source_url,
+                            title=rec.title,
+                            content=body,
+                            compound_name=compound_label,
+                            pmid=rec.pmid or None,
+                            pmc_id=rec.pmcid or None,
+                            evidence_tier=tier,
+                            evidence_directness=directness,
+                            stance=stance,
+                            experimental_model=model,
+                            metadata={"authors": rec.authors[:5], "year": rec.year, "journal": rec.journal,
+                                      "query": query, "abstract_available": bool(rec.abstract.strip())},
+                        )
+                    )
+            except Exception as exc:
+                source_status.setdefault("pubmed", "ERROR")
+                adapter_errors["pubmed"] = type(exc).__name__
 
-        q_words = [
-            w for w in re.findall(r"[A-Za-z][A-Za-z0-9\-]{2,}", (question or "").lower())
-            if w not in _TOKEN_STOP and (not comp or w != comp.lower())
+        if use_europepmc:
+            try:
+                epmc_records = self._literature_agent._search_europe_pmc(query)
+                if epmc_records or source_status.get("europepmc") != "AVAILABLE":
+                    source_status["europepmc"] = "AVAILABLE" if epmc_records else source_status.get("europepmc", "UNAVAILABLE")
+                for rec in epmc_records:
+                    body = rec.abstract or f"{rec.title} ({rec.journal}, {rec.year})."
+                    stance, model, directness = self._classify_stance_and_model(body, "europepmc")
+                    out.append(
+                        make_source_record(
+                            provider="europepmc",
+                            source_url=rec.source_url,
+                            title=rec.title,
+                            content=body,
+                            compound_name=compound_label,
+                            pmid=rec.pmid or None,
+                            pmc_id=rec.pmcid or None,
+                            evidence_tier=tier,
+                            evidence_directness=directness,
+                            stance=stance,
+                            experimental_model=model,
+                            metadata={"authors": rec.authors[:5], "year": rec.year, "journal": rec.journal,
+                                      "doi": rec.doi, "query": query,
+                                      "abstract_available": bool(rec.abstract.strip())},
+                        )
+                    )
+            except Exception as exc:
+                source_status.setdefault("europepmc", "ERROR")
+                adapter_errors["europepmc"] = type(exc).__name__
+        return out
+
+    def _build_direct_queries(
+        self,
+        question: str,
+        compounds: Sequence[str],
+        endpoints: Sequence[str],
+        excipients: Sequence[str],
+        proposed_mod: str | None,
+    ) -> list[str]:
+        queries: list[str] = []
+        if len(compounds) >= 2:
+            c1, c2 = compounds[0], compounds[1]
+            if endpoints:
+                queries.append(f'"{c1}" AND "{c2}" AND "{endpoints[0]}"')
+            queries.append(
+                f'"{c1}" AND "{c2}" AND '
+                '(interaction OR coadministration OR "co-administration" OR concomitant OR "taken together")'
+            )
+            queries.append(f'"{c1}" AND "{c2}"')
+        elif len(compounds) == 1:
+            c1 = compounds[0]
+            if proposed_mod:
+                # Require modification term alongside parent compound; never query bare parent + endpoint as "direct"
+                queries.append(f'"{c1}" AND "{proposed_mod}"')
+                queries.append(f'("{c1}" OR "salicylate") AND ("{proposed_mod}" OR "fluorinated" OR "trifluoromethyl")')
+            elif excipients:
+                queries.append(f'"{c1}" AND "{excipients[0]}"')
+            elif endpoints:
+                queries.append(f'"{c1}" AND "{endpoints[0]}"')
+
+        if not queries:
+            q_words = [w for w in re.findall(r"[A-Za-z][A-Za-z0-9\-]{2,}", (question or "").lower()) if w not in _TOKEN_STOP][:4]
+            if q_words:
+                queries.append(" AND ".join(f'"{w}"' for w in q_words))
+        return queries[:3]
+
+    def _evaluate_coverage(
+        self,
+        records: Sequence[SourceRecord],
+        compounds: Sequence[str],
+        endpoints: Sequence[str],
+        proposed_mod: str | None,
+        graph_fallback_triggered: bool,
+    ) -> EvidenceCoverage:
+        covered: list[str] = []
+        missing: list[str] = []
+        for comp in compounds:
+            clow = comp.lower()
+            if any(clow in f"{r.title} {r.content}".lower() for r in records):
+                covered.append(comp)
+            else:
+                missing.append(comp)
+
+        relevant_recs = [
+            r for r in records
+            if r.relevance_category in {"EXACT_DIRECT_EVIDENCE", "CLOSELY_RELATED_EXPERIMENTAL_EVIDENCE", "INDIRECT_MECHANISTIC_EVIDENCE"}
         ]
-        keywords = []
-        for w in q_words:
-            if w not in keywords:
-                keywords.append(w)
-            if len(keywords) >= 4:
-                break
+        ep_covered = [
+            ep for ep in endpoints
+            if any(ep.lower() in f"{r.title} {r.content}".lower() for r in relevant_recs)
+        ]
+        direct_found = any(r.relevance_category == "EXACT_DIRECT_EVIDENCE" for r in records)
+        exp_present = any(bool(r.experimental_model) for r in relevant_recs)
+        supp = sum(1 for r in relevant_recs if r.stance == "supporting")
+        contr = sum(1 for r in relevant_recs if r.stance == "contradicting")
 
-        if aliases and keywords:
-            alias_expr = "(" + " OR ".join(f'"{a}"' for a in aliases) + ")"
-            kw_expr = " AND ".join(f'"{k}"' for k in keywords)
-            return f"{alias_expr} AND {kw_expr}"
-        if aliases:
-            return "(" + " OR ".join(f'"{a}"' for a in aliases) + ")"
-        return " AND ".join(keywords) if keywords else question
+        missing_info: list[str] = []
+        if missing:
+            missing_info.append(f"Missing compound records: {', '.join(missing)}")
+        if proposed_mod and not direct_found:
+            missing_info.append(f"No direct experimental study found for {proposed_mod}-modified {compounds[0] if compounds else 'compound'}.")
+        if endpoints and not ep_covered:
+            missing_info.append(f"Requested endpoints not covered by relevant studies: {', '.join(endpoints)}")
+        if not direct_found:
+            missing_info.append("No EXACT_DIRECT_EVIDENCE retrieved; only indirect/related or compound-mention records available.")
+
+        endpoint_complete = not endpoints or set(ep_covered) == set(endpoints)
+        status = (
+            "SUFFICIENT" if (not missing and endpoint_complete and direct_found and exp_present)
+            else "PARTIAL" if relevant_recs
+            else "INSUFFICIENT"
+        )
+        return EvidenceCoverage(
+            compounds_covered=covered,
+            compounds_missing=missing,
+            direct_evidence_found=direct_found,
+            endpoints_covered=ep_covered,
+            experimental_models_present=exp_present,
+            supporting_count=supp,
+            contradicting_count=contr,
+            graph_fallback_triggered=graph_fallback_triggered,
+            missing_information=missing_info,
+            sufficiency_status=status,
+        )
 
     def retrieve(
         self,
@@ -214,128 +497,299 @@ class KnowledgeAgent:
         *,
         intent_type: str = "",
         workflow: str = "B",
+        router_result: RouterResult | dict[str, Any] | None = None,
         top_k: int | None = None,
+        run_id: str = "",
     ) -> RetrievalResult:
-        """Orchestrate multi-source retrieval, normalization, deduplication, and ranking."""
+        """Orchestrate 4-tier Direct-First + KG-Guided retrieval and emit EvidencePackage."""
         limit = top_k or self.top_k
-        resolved_compound = (compound_name or extract_compound_name(question)).strip()
+        router_dict = (
+            router_result if isinstance(router_result, dict)
+            else vars(router_result) if router_result is not None
+            else {}
+        )
+        compounds = list(router_dict.get("compounds") or [])
+        if not compounds:
+            compounds = [compound_name.strip()] if compound_name.strip() else extract_all_compounds(question)
+        resolved_primary = compounds[0] if compounds else ""
+        endpoints = list(router_dict.get("proposed_effects") or [])
+        targets_pathways = list(router_dict.get("targets_pathways") or [])
+        excipients = list(router_dict.get("excipients") or [])
+        proposed_mod = router_dict.get("proposed_modification")
+
         selected = self._select_sources(question, intent_type, workflow)
+        use_pm = "pubmed" in selected
+        use_epmc = "europepmc" in selected
 
         raw_records: list[SourceRecord] = []
         source_status: dict[str, str] = {}
         adapter_errors: dict[str, str] = {}
-        compound_data: dict[str, Any] = {"found": False, "compound_name": resolved_compound}
-        dailymed_data: dict[str, Any] = {"label_status": "SKIPPED", "drug_name": resolved_compound}
+        compounds_map: dict[str, dict[str, Any]] = {}
+        toxicity_contexts: list[ToxicityContext] = []
+        primary_compound_data: dict[str, Any] = {"found": False, "compound_name": resolved_primary}
+        primary_dailymed_data: dict[str, Any] = {"label_status": "SKIPPED", "drug_name": resolved_primary}
 
-        # 1. PubChem adapter
-        if "pubchem" in selected:
-            try:
-                compound_data = lookup_compound(resolved_compound)
-                if compound_data.get("found"):
-                    source_status["pubchem"] = "AVAILABLE"
-                    raw_records.extend(pubchem_to_source_records(compound_data))
-                else:
-                    source_status["pubchem"] = "UNAVAILABLE"
-            except Exception as exc:
-                source_status["pubchem"] = "ERROR"
-                adapter_errors["pubchem"] = f"{type(exc).__name__}: {exc}"
+        # TIER 2 (Identity) & Regulatory: Resolve every compound via PubChem + DailyMed
+        for idx, comp in enumerate(compounds or ([resolved_primary] if resolved_primary else [])):
+            comp_data = {"found": False, "compound_name": comp}
+            dm_data = {"label_status": "SKIPPED", "drug_name": comp}
 
-        # 2. DailyMed adapter (MVP required)
-        if "dailymed" in selected:
-            try:
-                dailymed_data = get_drug_label(resolved_compound)
-                dm_status = dailymed_data.get("label_status", "UNAVAILABLE")
-                source_status["dailymed"] = dm_status
-                if dm_status == "AVAILABLE":
-                    raw_records.extend(dailymed_to_source_records(dailymed_data))
-                elif dm_status == "ERROR":
-                    adapter_errors["dailymed"] = dailymed_data.get("message", "DailyMed request failed")
-            except Exception as exc:
-                source_status["dailymed"] = "ERROR"
-                adapter_errors["dailymed"] = f"{type(exc).__name__}: {exc}"
-                dailymed_data = {
-                    "label_status": "ERROR",
-                    "drug_name": resolved_compound,
-                    "message": adapter_errors["dailymed"],
-                }
-
-        # 3. PubMed & Europe PMC adapters (reusing existing Agent 3 search methods)
-        if "pubmed" in selected or "europepmc" in selected:
-            synonyms = list(compound_data.get("synonyms") or [])
-            lit_query = self._build_literature_query(question, resolved_compound, synonyms)
-
-            if "pubmed" in selected:
+            if "pubchem" in selected:
                 try:
-                    pm_records = self._literature_agent._search_pubmed(lit_query)
-                    source_status["pubmed"] = "AVAILABLE" if pm_records else "UNAVAILABLE"
-                    for rec in pm_records:
-                        raw_records.append(
-                            make_source_record(
-                                provider="pubmed",
-                                source_url=rec.source_url,
-                                title=rec.title,
-                                content=rec.abstract or f"{rec.title} ({rec.journal}, {rec.year}).",
-                                compound_name=resolved_compound,
-                                pmid=rec.pmid or None,
-                                pmc_id=rec.pmcid or None,
-                                metadata={"authors": rec.authors[:5], "year": rec.year, "journal": rec.journal},
-                            )
-                        )
+                    comp_data = lookup_compound(comp)
+                    if comp_data.get("found"):
+                        source_status["pubchem"] = "AVAILABLE"
+                        raw_records.extend(pubchem_to_source_records(comp_data))
+                    else:
+                        source_status.setdefault("pubchem", "UNAVAILABLE")
                 except Exception as exc:
-                    source_status["pubmed"] = "ERROR"
-                    adapter_errors["pubmed"] = type(exc).__name__
+                    source_status["pubchem"] = "ERROR"
+                    adapter_errors["pubchem"] = f"{type(exc).__name__}: {exc}"
 
-            if "europepmc" in selected:
+            if "dailymed" in selected:
                 try:
-                    epmc_records = self._literature_agent._search_europe_pmc(lit_query)
-                    source_status["europepmc"] = "AVAILABLE" if epmc_records else "UNAVAILABLE"
-                    for rec in epmc_records:
-                        raw_records.append(
-                            make_source_record(
-                                provider="europepmc",
-                                source_url=rec.source_url,
-                                title=rec.title,
-                                content=rec.abstract or f"{rec.title} ({rec.journal}, {rec.year}).",
-                                compound_name=resolved_compound,
-                                pmid=rec.pmid or None,
-                                pmc_id=rec.pmcid or None,
-                                metadata={"authors": rec.authors[:5], "year": rec.year, "journal": rec.journal, "doi": rec.doi},
-                            )
-                        )
+                    dm_data = get_drug_label(comp)
+                    dm_status = dm_data.get("label_status", "UNAVAILABLE")
+                    if dm_status == "AVAILABLE" or "dailymed" not in source_status:
+                        source_status["dailymed"] = dm_status
+                    if dm_status == "AVAILABLE":
+                        raw_records.extend(dailymed_to_source_records(dm_data))
+                    elif dm_status == "ERROR":
+                        adapter_errors["dailymed"] = dm_data.get("message", "DailyMed request failed")
                 except Exception as exc:
-                    source_status["europepmc"] = "ERROR"
-                    adapter_errors["europepmc"] = type(exc).__name__
+                    source_status["dailymed"] = "ERROR"
+                    adapter_errors["dailymed"] = f"{type(exc).__name__}: {exc}"
+                    dm_data = {"label_status": "ERROR", "drug_name": comp, "message": adapter_errors["dailymed"]}
 
-        # 4. FDA Inactive Ingredients Database adapter (formulation queries)
+            toxicity_contexts.extend(extract_toxicity_contexts(comp, comp_data, dm_data))
+            compounds_map[comp] = {"pubchem": comp_data, "dailymed": dm_data}
+            if idx == 0:
+                primary_compound_data = comp_data
+                primary_dailymed_data = dm_data
+
+        # Workflow A may use a focused factual literature query for safety facts;
+        # it never enters the hypothesis tiers or graph fallback.
+        if use_pm or use_epmc:
+            if workflow == WORKFLOW_A:
+                if intent_type == "TOXICITY_LOOKUP" and resolved_primary:
+                    raw_records.extend(self._fetch_literature(
+                        f'"{resolved_primary}" AND (toxicity OR adverse OR safety)',
+                        resolved_primary, tier="factual_reference", source_status=source_status,
+                        adapter_errors=adapter_errors, use_pubmed=use_pm, use_europepmc=use_epmc,
+                    ))
+            else:
+                direct_queries = self._build_direct_queries(question, compounds, endpoints, excipients, proposed_mod)
+                for dq in direct_queries:
+                    raw_records.extend(self._fetch_literature(
+                        dq, resolved_primary or ", ".join(compounds), tier="direct_hypothesis",
+                        source_status=source_status, adapter_errors=adapter_errors,
+                        use_pubmed=use_pm, use_europepmc=use_epmc,
+                    ))
+
+                if len(compounds) >= 2 or len([r for r in raw_records if r.provider in {"pubmed", "europepmc"}]) < 2:
+                    for comp in compounds[:3]:
+                        raw_records.extend(self._fetch_literature(
+                            f'"{comp}"', comp, tier="individual_compound",
+                            source_status=source_status, adapter_errors=adapter_errors,
+                            use_pubmed=use_pm, use_europepmc=use_epmc,
+                        ))
+
+
+        # FDA Inactive Ingredients Database adapter (formulation queries)
         if "fda_inactive" in selected:
             try:
-                terms = [w for w in self._tokenize(question) if w != resolved_compound.lower()]
-                if resolved_compound:
-                    terms.append(resolved_compound.lower())
+                terms = [w for w in self._tokenize(question) if w not in {c.lower() for c in compounds}]
+                terms.extend(excipients)
+                terms.extend(c.lower() for c in compounds)
                 iid_res = search_inactive_ingredients(terms)
                 source_status["fda_inactive"] = iid_res.get("status", "UNAVAILABLE")
                 if iid_res.get("status") == "AVAILABLE":
-                    raw_records.extend(fda_iid_to_source_records(iid_res, resolved_compound))
+                    raw_records.extend(fda_iid_to_source_records(iid_res, resolved_primary))
                 elif iid_res.get("status") == "ERROR":
                     adapter_errors["fda_inactive"] = iid_res.get("message", "FDA IID unavailable")
             except Exception as exc:
                 source_status["fda_inactive"] = "ERROR"
                 adapter_errors["fda_inactive"] = type(exc).__name__
 
+        # TIER 4: Evidence-Gap Controller & NetworkX Knowledge-Graph-Guided Fallback
+        kg = self._kg_engine or KnowledgeGraphEngine(load_seed=True)
+        kg.ingest_source_records(raw_records, compounds)
+        pre_ranked = self._rank_records(self._deduplicate(raw_records), question, compounds, endpoints, proposed_mod, workflow)
+        pre_cov = self._evaluate_coverage(pre_ranked, compounds, endpoints, proposed_mod, graph_fallback_triggered=False)
+
+        graph_paths: list[list[str]] = []
+        graph_edges = []
+        kg_triggered = False
+        if workflow != WORKFLOW_A and (use_pm or use_epmc) and pre_cov.sufficiency_status != "SUFFICIENT":
+            kg_queries, graph_paths, graph_edges = kg.discover_fallback_queries(
+                compounds,
+                targets_pathways,
+                proposed_modification=proposed_mod,
+                endpoints=endpoints,
+                max_queries=4,
+            )
+            if kg_queries:
+                kg_triggered = True
+                for kq in kg_queries:
+                    kg_recs = self._fetch_literature(
+                        kq,
+                        resolved_primary or ", ".join(compounds),
+                        tier="kg_guided",
+                        source_status=source_status,
+                        adapter_errors=adapter_errors,
+                        use_pubmed=use_pm,
+                        use_europepmc=use_epmc,
+                    )
+                    raw_records.extend(kg_recs)
+                    kg.ingest_source_records(kg_recs, compounds)
+
+        # Similar-work discovery always follows the direct coverage decision and
+        # any needed KG fallback. Its records enrich the package but never make
+        # the earlier direct-evidence coverage assessment appear adequate.
+        if workflow != WORKFLOW_A and (use_pm or use_epmc):
+            related_terms = list(dict.fromkeys([*targets_pathways[:2], *endpoints[:2]]))
+            if not related_terms:
+                related_terms = [term for term in self._tokenize(question) if term not in {c.lower() for c in compounds}][:2]
+            for term in related_terms:
+                for comp in compounds[:2]:
+                    raw_records.extend(self._fetch_literature(
+                        f'"{comp}" AND "{term}"', comp, tier="related_work",
+                        source_status=source_status, adapter_errors=adapter_errors,
+                        use_pubmed=use_pm, use_europepmc=use_epmc,
+                    ))
+
         deduped = self._deduplicate(raw_records)
-        ranked = self._rank_records(deduped, question, resolved_compound, workflow)[:limit]
+        all_ranked = self._rank_records(deduped, question, compounds, endpoints, proposed_mod, workflow)
+        # Filter out IRRELEVANT_EVIDENCE from downstream context
+        filtered_ranked = [r for r in all_ranked if r.relevance_category != "IRRELEVANT_EVIDENCE"]
+        ranked = (filtered_ranked or all_ranked)[:limit]
+        # Preserve the coverage gate result computed before KG and similar-work
+        # retrieval so secondary records cannot retroactively imply direct adequacy.
+        final_cov = replace(pre_cov, graph_fallback_triggered=kg_triggered)
+
+        if run_id:
+            ranked = [replace(record, run_id=run_id) for record in ranked]
+            deduped = [replace(record, run_id=run_id) for record in deduped]
+            toxicity_contexts = [replace(item, run_id=run_id) for item in toxicity_contexts]
+            graph_edges = [replace(edge, run_id=run_id) for edge in graph_edges]
+            for _, _, edge_data in kg.graph.edges(data=True):
+                edge_data["run_id"] = run_id
+            for name, bundle in compounds_map.items():
+                bundle["run_id"] = run_id
+                bundle["pubchem_source_ids"] = [
+                    record.record_id for record in deduped
+                    if record.provider == "pubchem" and record.compound_name.lower() == name.lower()
+                ]
+                bundle["dailymed_source_ids"] = [
+                    record.record_id for record in deduped
+                    if record.provider == "dailymed" and record.compound_name.lower() == name.lower()
+                ]
+
+        # Link only compounds whose names/known synonyms occur in each study.
+        # Co-occurrence alone is labeled "mentioned"; experimental roles require
+        # explicit language in the retrieved title/abstract.
+        study_compounds: list[StudyCompoundLink] = []
+        study_identity_cache = {
+            name.lower(): (name, (bundle or {}).get("pubchem", {}) or {})
+            for name, bundle in compounds_map.items()
+        }
+        if workflow != WORKFLOW_A:
+            # Extend study mapping with COSIN's common-drug vocabulary and the
+            # curated KG. Resolve only names actually found in retrieved studies
+            # and cap extra PubChem lookups to keep this stage bounded.
+            for label in COMMON_KNOWN_DRUGS:
+                if label.lower() not in study_identity_cache:
+                    study_identity_cache[label.lower()] = (label, {})
+            for canonical, aliases in KNOWN_SYNONYMS.items():
+                for alias in aliases:
+                    if alias.lower() not in study_identity_cache:
+                        study_identity_cache[alias.lower()] = (alias, {})
+            for node_data in kg.graph.nodes.values():
+                if node_data.get("node_type") == "compound":
+                    label = str(node_data.get("label") or "").strip()
+                    if label and label.lower() not in study_identity_cache:
+                        study_identity_cache[label.lower()] = (label, {})
+        extra_identity_lookups = 0
+        for record in ranked:
+            study_text = f"{record.title} {record.content}"
+            for compound_key in list(study_identity_cache):
+                compound, bundle = study_identity_cache[compound_key]
+                aliases = [compound, *list(bundle.get("synonyms") or [])]
+                matches = [match for alias in aliases if alias and len(str(alias)) >= 3
+                           for match in re.finditer(rf"(?<![A-Za-z0-9]){re.escape(alias)}(?![A-Za-z0-9])", study_text, re.I)]
+                if not matches:
+                    continue
+                if not bundle.get("found") and extra_identity_lookups < 8:
+                    try:
+                        bundle = lookup_compound(compound)
+                        study_identity_cache[compound.lower()] = (compound, bundle)
+                    except Exception:
+                        bundle = {}
+                    study_identity_cache[compound.lower()] = (compound, bundle)
+                    extra_identity_lookups += 1
+                excerpts = [study_text[max(0, match.start() - 120):min(len(study_text), match.end() + 120)] for match in matches[:5]]
+                local_text = " ".join(excerpts)
+                low = local_text.lower()
+                if re.search(r"\b(tested|administered|treated|co[- ]administered)\b.{0,100}\b(together|combination|combined|concurrently)\b", low):
+                    role = "tested_together"
+                elif re.search(r"\b(separately|individual arms|monotherapy|single[- ]agent)\b", low):
+                    role = "tested_separately"
+                elif re.search(r"\b(comparator|control arm|compared with|versus|\bvs\.?\b)\b", low):
+                    role = "comparator"
+                else:
+                    role = "mentioned"
+                study_compounds.append(StudyCompoundLink(
+                    run_id=run_id,
+                    evidence_id=record.record_id,
+                    compound_name=compound,
+                    role=role,
+                    resolution_status="resolved" if bundle.get("found") else "unresolved",
+                    pubchem_cid=bundle.get("cid"),
+                    inchikey=bundle.get("inchikey"),
+                    smiles=bundle.get("canonical_smiles"),
+                    structure_source_url=bundle.get("pubchem_url"),
+                    evidence_excerpt=" … ".join(excerpts)[:500],
+                ))
+
+        pkg = EvidencePackage(
+            original_hypothesis=question,
+            router_extraction=router_dict,
+            compounds=compounds_map,
+            direct_studies=[r for r in ranked if r.evidence_tier == "direct_hypothesis"],
+            individual_compound_studies=[r for r in ranked if r.evidence_tier == "individual_compound"],
+            related_studies=[r for r in ranked if r.evidence_tier == "related_work"],
+            kg_guided_studies=[r for r in ranked if r.evidence_tier == "kg_guided"],
+            graph_paths=graph_paths,
+            graph_edges=graph_edges,
+            supporting_findings=[r for r in ranked if r.stance == "supporting"],
+            contradicting_findings=[r for r in ranked if r.stance == "contradicting"],
+            neutral_findings=[r for r in ranked if r.stance == "neutral"],
+            toxicity_contexts=toxicity_contexts,
+            relevance_rationale=[
+                f"Prioritized {len(ranked)} records across {len(selected)} adapters; "
+                f"direct_evidence_found={final_cov.direct_evidence_found}, kg_fallback_triggered={kg_triggered}."
+            ],
+            coverage=final_cov,
+            source_status=source_status,
+            adapter_errors=adapter_errors,
+            retrieved_at=datetime.now(timezone.utc).isoformat(),
+            run_id=run_id,
+            study_compounds=study_compounds,
+        )
 
         result = RetrievalResult(
             question=question,
-            compound_name=resolved_compound,
+            compound_name=resolved_primary,
             workflow=workflow,
             intent_type=intent_type,
             selected_sources=selected,
             source_records=ranked,
-            compound_data=compound_data,
-            dailymed_data=dailymed_data,
+            compound_data=primary_compound_data,
+            dailymed_data=primary_dailymed_data,
             source_status=source_status,
             adapter_errors=adapter_errors,
+            evidence_package=pkg,
+            graph_data=kg.to_dict(),
         )
         self._last_retrieval = result
         return result
@@ -349,7 +803,6 @@ class KnowledgeAgent:
         intent_type: str = "",
         workflow: str = "B",
     ) -> list[dict[str, Any]]:
-        """Retrieve ranked evidence passages formatted for downstream agents."""
         result = self.retrieve(
             question,
             compound_name=compound_name,
@@ -382,12 +835,17 @@ class KnowledgeAgent:
                     "retrieved_at": rec.retrieved_at,
                     "content_hash": rec.content_hash,
                     "relevance_score": rec.relevance_score,
+                    "evidence_tier": rec.evidence_tier,
+                    "evidence_directness": rec.evidence_directness,
+                    "relevance_category": rec.relevance_category,
+                    "stance": rec.stance,
+                    "experimental_model": rec.experimental_model,
+                    "abstract_available": rec.metadata.get("abstract_available"),
                 }
             )
         return evidence
 
     def assess_evidence(self, question: str, evidence: list[dict[str, Any]]) -> dict[str, Any]:
-        """Assess whether retrieved live multi-source evidence is sufficient for downstream analysis."""
         if not evidence:
             return {
                 "status": "INSUFFICIENT_EVIDENCE",

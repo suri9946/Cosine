@@ -53,6 +53,22 @@ class OrchestratorTests(unittest.TestCase):
         interpreter.interpret.assert_called_once()
         verifier.verify.assert_called_once()
         judge.evaluate.assert_called_once()
+        agent3_input = verifier.verify.call_args.args[0]
+        agent4_input = judge.evaluate.call_args.args[0]
+        self.assertEqual(agent3_input.original_hypothesis, "question")
+        self.assertEqual(agent3_input.evidence_package.run_id, result.request_id)
+        self.assertEqual(agent4_input.original_hypothesis, "question")
+        self.assertEqual(agent4_input.evidence_package.run_id, result.request_id)
+        self.assertEqual(agent4_input.agent3_findings.run_id, result.request_id)
+
+    def test_workflow_a_never_invokes_agents_2_3_4(self):
+        orchestrator, retriever, interpreter, verifier, judge = self.setup_pipeline(AUDIT_DIR)
+        result = orchestrator.run("What is aspirin?")
+        self.assertEqual(result.workflow, "A")
+        retriever.search.assert_called_once()
+        interpreter.interpret.assert_not_called()
+        verifier.verify.assert_not_called()
+        judge.evaluate.assert_not_called()
 
     def test_insufficient_local_retrieval_stops_before_models(self):
         orchestrator, retriever, interpreter, verifier, judge = self.setup_pipeline(AUDIT_DIR)

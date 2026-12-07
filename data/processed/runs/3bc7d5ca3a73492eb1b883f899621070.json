@@ -1,0 +1,240 @@
+{
+  "request_id": "3bc7d5ca3a73492eb1b883f899621070",
+  "question": "can we combine dopamine and paclitaxel together and  can intake at a time ?",
+  "status": "PARTIAL",
+  "answer": "",
+  "retrieval_assessment": {
+    "status": "RETRIEVAL_RELEVANT_REVIEW_REQUIRED",
+    "reason": "Retrieved 4 ranked source record(s) from dailymed, pubchem.",
+    "evidence_count": 4,
+    "providers": [
+      "dailymed",
+      "pubchem"
+    ]
+  },
+  "evidence": [
+    {
+      "evidence_id": "d5d24f5a-733f-4324-8e31-d0fdbb2f4782",
+      "chunk_id": "d5d24f5a-733f-4324-8e31-d0fdbb2f4782",
+      "rank": 1,
+      "source": "DailyMed SPL Record: PACLITAXEL PROTEIN-BOUND PARTICLES FOR INJECTABLE SUSPENSION (ALBUMIN-BOUND) (PACLITAXEL) INJECTION, POWDER, LYOPHILIZED, FOR SUSPENSION [MEITHEAL PHARMACEUTICALS INC.]",
+      "source_title": "DailyMed SPL Record: PACLITAXEL PROTEIN-BOUND PARTICLES FOR INJECTABLE SUSPENSION (ALBUMIN-BOUND) (PACLITAXEL) INJECTION, POWDER, LYOPHILIZED, FOR SUSPENSION [MEITHEAL PHARMACEUTICALS INC.]",
+      "source_id": "d5d24f5a-733f-4324-8e31-d0fdbb2f4782",
+      "provider": "dailymed",
+      "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=31e893aa-8d9e-4576-8614-eb2fe772bde4",
+      "section": "SPL_METADATA",
+      "page": null,
+      "text": "FDA Structured Product Labeling entry for paclitaxel (DailyMed setid: 31e893aa-8d9e-4576-8614-eb2fe772bde4).",
+      "content": "FDA Structured Product Labeling entry for paclitaxel (DailyMed setid: 31e893aa-8d9e-4576-8614-eb2fe772bde4).",
+      "compound_name": "paclitaxel",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": "31e893aa-8d9e-4576-8614-eb2fe772bde4",
+      "retrieved_at": "2026-11-30T11:22:22.387484+00:00",
+      "content_hash": "9b6228f2c91c5c19ed9afafa9894417474fe64d1b00cee514417a4a682703cb4",
+      "relevance_score": 1.1914
+    },
+    {
+      "evidence_id": "3a295a27-7878-4d78-ade1-353088d21831",
+      "chunk_id": "3a295a27-7878-4d78-ade1-353088d21831",
+      "rank": 2,
+      "source": "PubChem Compound Summary: paclitaxel (CID 36314)",
+      "source_title": "PubChem Compound Summary: paclitaxel (CID 36314)",
+      "source_id": "3a295a27-7878-4d78-ade1-353088d21831",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/36314",
+      "section": "properties",
+      "page": null,
+      "text": "PubChem CID 36314 (paclitaxel): Formula C47H51NO14; MW 853.9 g/mol; IUPAC [(1S,2S,3R,4S,7R,9S,10S,12R,15S)-4,12-diacetyloxy-15-[(2R,3S)-3-benzamido-2-hydroxy-3-phenylpropanoyl]oxy-1,9-dihydroxy-10,14,17,17-tetramethyl-11-oxo-6-oxatetracyclo[11.3.1.03,10.04,7]heptadec-13-en-2-yl] benzoate; SMILES CC1=C2C(C(=O)C3(C(CC4C(C3C(C(C2(C)C)(CC1OC(=O)C(C(C5=CC=CC=C5)NC(=O)C6=CC=CC=C6)O)O)OC(=O)C7=CC=CC=C7)(CO4)OC(=O)C)O)C)OC(=O)C; XLogP 2.5; TPSA 221.",
+      "content": "PubChem CID 36314 (paclitaxel): Formula C47H51NO14; MW 853.9 g/mol; IUPAC [(1S,2S,3R,4S,7R,9S,10S,12R,15S)-4,12-diacetyloxy-15-[(2R,3S)-3-benzamido-2-hydroxy-3-phenylpropanoyl]oxy-1,9-dihydroxy-10,14,17,17-tetramethyl-11-oxo-6-oxatetracyclo[11.3.1.03,10.04,7]heptadec-13-en-2-yl] benzoate; SMILES CC1=C2C(C(=O)C3(C(CC4C(C3C(C(C2(C)C)(CC1OC(=O)C(C(C5=CC=CC=C5)NC(=O)C6=CC=CC=C6)O)O)OC(=O)C7=CC=CC=C7)(CO4)OC(=O)C)O)C)OC(=O)C; XLogP 2.5; TPSA 221.",
+      "compound_name": "paclitaxel",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 36314,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T11:22:18.500794+00:00",
+      "content_hash": "51fd615953e586261d47ddb308388a2e3c9bbe8a83c739aec931767c7749bc36",
+      "relevance_score": 1.1418
+    },
+    {
+      "evidence_id": "1fa35f93-f0a9-4eda-92bf-8b7595456d56",
+      "chunk_id": "1fa35f93-f0a9-4eda-92bf-8b7595456d56",
+      "rank": 3,
+      "source": "PubChem Pharmacology & Biochemistry: paclitaxel",
+      "source_title": "PubChem Pharmacology & Biochemistry: paclitaxel",
+      "source_id": "1fa35f93-f0a9-4eda-92bf-8b7595456d56",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/36314#section=Pharmacology-and-Biochemistry",
+      "section": "pharmacology",
+      "page": null,
+      "text": "Paclitaxel is a taxoid antineoplastic agent indicated as first-line and subsequent therapy for the treatment of advanced carcinoma of the ovary, and other various cancers including breast cancer. Paclitaxel is a novel antimicrotubule agent that promotes the assembly of microtubules from tubulin dimers and stabilizes microtubules by preventing depolymerization. This stability results in the inhibition of the normal dynamic reorganization of the microtubule network that is essential for vital interphase and mitotic cellular functions. In addition, paclitaxel induces abnormal arrays or \"bundles\" of microtubules throughout the cell cycle and multiple asters of microtubules during mitosis. Agents obtained from higher plants that have demonstrable cytostatic or antineoplastic activity. Agents that interact with TUBULIN to inhibit or promote polymerization of MICROTUBULES. P88XT4IS4D PACLITAXEL",
+      "content": "Paclitaxel is a taxoid antineoplastic agent indicated as first-line and subsequent therapy for the treatment of advanced carcinoma of the ovary, and other various cancers including breast cancer. Paclitaxel is a novel antimicrotubule agent that promotes the assembly of microtubules from tubulin dimers and stabilizes microtubules by preventing depolymerization. This stability results in the inhibition of the normal dynamic reorganization of the microtubule network that is essential for vital interphase and mitotic cellular functions. In addition, paclitaxel induces abnormal arrays or \"bundles\" of microtubules throughout the cell cycle and multiple asters of microtubules during mitosis. Agents obtained from higher plants that have demonstrable cytostatic or antineoplastic activity. Agents that interact with TUBULIN to inhibit or promote polymerization of MICROTUBULES. P88XT4IS4D PACLITAXEL",
+      "compound_name": "paclitaxel",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 36314,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T11:22:18.502058+00:00",
+      "content_hash": "b5624a0b7450ce79116ae7412a1851a46075bd0e0b105ccb9080243063bdfc24",
+      "relevance_score": 1.1418
+    },
+    {
+      "evidence_id": "713e8180-9f82-46fe-8b4b-2f99f2645625",
+      "chunk_id": "713e8180-9f82-46fe-8b4b-2f99f2645625",
+      "rank": 4,
+      "source": "PubChem Safety & Hazards: paclitaxel",
+      "source_title": "PubChem Safety & Hazards: paclitaxel",
+      "source_id": "713e8180-9f82-46fe-8b4b-2f99f2645625",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/36314#section=Safety-and-Hazards",
+      "section": "safety",
+      "page": null,
+      "text": "Danger H315 (87.5%): Causes skin irritation [Warning Skin corrosion/irritation] H317 (74.2%): May cause an allergic skin reaction [Warning Sensitization, Skin] H318 (85.9%): Causes serious eye damage [Danger Serious eye damage/eye irritation]",
+      "content": "Danger H315 (87.5%): Causes skin irritation [Warning Skin corrosion/irritation] H317 (74.2%): May cause an allergic skin reaction [Warning Sensitization, Skin] H318 (85.9%): Causes serious eye damage [Danger Serious eye damage/eye irritation]",
+      "compound_name": "paclitaxel",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 36314,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T11:22:18.502058+00:00",
+      "content_hash": "a047a7fa8ee72cfe38702889415e7118caaa63f8eaf42b323af45fc21a096efe",
+      "relevance_score": 1.1418
+    }
+  ],
+  "interpretation": {
+    "raw_response": {
+      "model": "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
+      "created_at": "2026-11-30T11:24:14.0865455Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"claims\": [{\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\"],\"requires_verification\": false,\"text\": \"Paclitaxel is a taxoid antineoplastic agent indicated as first-line and subsequent therapy for the treatment of advanced carcinoma of the ovary, and other various cancers including breast cancer. Paclitaxel is a novel antimicrotubule agent that promotes the assembly of microtubules from tubulin dimers and stabilizes microtubules by preventing depolymerization. This stability results in the inhibit\", \"uncertainty\": \"The claim is uncertain because the evidence is not sufficient to support the claim. The evidence provided only supports the fact that paclit\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\"],\"requires_verification\": false,\"text\": \"Danger H315 (87.5%): Causes skin irritation [Warning Skin corrosion/irritation] H317 (74.2%): May cause an allergic skin reaction [Warning Sensitization, Skin] H318 (85.9%): Causes serious eye damage [Danger Serious eye damage/eye irritation]}}]```````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````\",\"uncertainty\": \"The claim is uncertain because the evidence is not sufficient to support the claim. The evidence provided only supports the fact that paclit\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\"],\"requires_verification\": false,\"text\": \"Danger H315 (87.5%): Causes skin irritation [Warning Skin corrosion/irritation] H317 (74.2%): May cause an allergic skin reaction [Warning Sensitization, Skin] H318 (85.9%): Causes serious eye damage [Danger Serious eye damage/eye irritation] H318 (85.9%): Causes serious eye damage [Danger Serious eye damage/eye irritation] H318 (85.9%): Causes serious eye damage [Danger Serious eye damage/eye irr\", \"uncertainty\": \"The claim is uncertain because the evidence is not sufficient to support the claim. The evidence provided only supports the fact that paclit\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\"],\"requires_verification\": false,\"text\": \"Danger H315 (87.5%): Causes skin irritation [Warning Skin corrosion/irritation] H317 (74.2%): May cause an allergic skin reaction [Warning Sensitization, Skin] H318 (85.9%): Causes serious eye damage [Danger Serious eye damage/eye irritation] H318 (85.9%): Causes serious eye damage [Danger Serious eye damage/eye irritation] H318 (85.9%): Causes serious eye damage [Danger Serious eye damage/eye irr\", \"uncertainty\": \"The claim is uncertain because the evidence is not sufficient to support the claim. The evidence provided only supports the fact that paclit\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\"],\"requires_verification\": false,\"text\": \"Danger H315 (87.5%): Causes skin irritation [Warning Skin corrosion/irritation] H317 (74.2%): May cause an allergic skin reaction [Warning Sensitization, Skin] H318 (85.9%): Causes serious eye damage [Danger Serious eye damage/eye irritation"
+      },
+      "done": true,
+      "done_reason": "length",
+      "total_duration": 76561302000,
+      "load_duration": 11972954200,
+      "prompt_eval_count": 1466,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration": 1860417000,
+      "eval_count": 900,
+      "eval_duration": 62676737000
+    },
+    "raw_content": "{\"claims\": [{\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\"],\"requires_verification\": false,\"text\": \"Paclitaxel is a taxoid antineoplastic agent indicated as first-line and subsequent therapy for the treatment of advanced carcinoma of the ovary, and other various cancers including breast cancer. Paclitaxel is a novel antimicrotubule agent that promotes the assembly of microtubules from tubulin dimers and stabilizes microtubules by preventing depolymerization. This stability results in the inhibit\", \"uncertainty\": \"The claim is uncertain because the evidence is not sufficient to support the claim. The evidence provided only supports the fact that paclit\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\"],\"requires_verification\": false,\"text\": \"Danger H315 (87.5%): Causes skin irritation [Warning Skin corrosion/irritation] H317 (74.2%): May cause an allergic skin reaction [Warning Sensitization, Skin] H318 (85.9%): Causes serious eye damage [Danger Serious eye damage/eye irritation]}}]```````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````\",\"uncertainty\": \"The claim is uncertain because the evidence is not sufficient to support the claim. The evidence provided only supports the fact that paclit\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\"],\"requires_verification\": false,\"text\": \"Danger H315 (87.5%): Causes skin irritation [Warning Skin corrosion/irritation] H317 (74.2%): May cause an allergic skin reaction [Warning Sensitization, Skin] H318 (85.9%): Causes serious eye damage [Danger Serious eye damage/eye irritation] H318 (85.9%): Causes serious eye damage [Danger Serious eye damage/eye irritation] H318 (85.9%): Causes serious eye damage [Danger Serious eye damage/eye irr\", \"uncertainty\": \"The claim is uncertain because the evidence is not sufficient to support the claim. The evidence provided only supports the fact that paclit\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\"],\"requires_verification\": false,\"text\": \"Danger H315 (87.5%): Causes skin irritation [Warning Skin corrosion/irritation] H317 (74.2%): May cause an allergic skin reaction [Warning Sensitization, Skin] H318 (85.9%): Causes serious eye damage [Danger Serious eye damage/eye irritation] H318 (85.9%): Causes serious eye damage [Danger Serious eye damage/eye irritation] H318 (85.9%): Causes serious eye damage [Danger Serious eye damage/eye irr\", \"uncertainty\": \"The claim is uncertain because the evidence is not sufficient to support the claim. The evidence provided only supports the fact that paclit\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\"],\"requires_verification\": false,\"text\": \"Danger H315 (87.5%): Causes skin irritation [Warning Skin corrosion/irritation] H317 (74.2%): May cause an allergic skin reaction [Warning Sensitization, Skin] H318 (85.9%): Causes serious eye damage [Danger Serious eye damage/eye irritation"
+  },
+  "verification": null,
+  "judgment": null,
+  "stage_errors": {
+    "agent2": "Agent2OutputInvalid"
+  },
+  "audit_path": "C:\\Users\\Surendra Babu\\Downloads\\DrugCo\\data\\processed\\runs\\3bc7d5ca3a73492eb1b883f899621070.json",
+  "stage_timings_ms": {
+    "agent0": 17,
+    "agent1": 50519,
+    "agent2": 78712,
+    "total": 129289
+  },
+  "workflow": "B",
+  "compound_name": "paclitaxel",
+  "compound_cid": 36314,
+  "compound_smiles": "CC1=C2C(C(=O)C3(C(CC4C(C3C(C(C2(C)C)(CC1OC(=O)C(C(C5=CC=CC=C5)NC(=O)C6=CC=CC=C6)O)O)OC(=O)C7=CC=CC=C7)(CO4)OC(=O)C)O)C)OC(=O)C",
+  "compound_formula": "C47H51NO14",
+  "compound_mw": 853.9,
+  "structure_png_b64": "iVBORw0KGgoAAAANSUhEUgAAASwAAAEsCAMAAAE5pE7RAAABvFBMVEX19fUAAAD/AABmi4sxMTFiYmKTk5PExMR7e3t6enpSUlKjo6O4uLg9PT0AAP/b4eHo6+sYGBjd3d1JSUmsrKy9zMywwsL15+f5gYH6ZGT9Hh74np72zs7+BQX4mJj15eVvb2/S0tKvr69paWk2NjZCQkJZWVmGhoacnJzJyclGRkYWFhazs7Pf39+MjIza2tptbW2/v78bGxuIiIgsLCwjIyMfHx8eHh6amppbW1tcXFyZmZnW1tb3r6/5f3/3ra318/P8Ozv9MDD14+P4mpr9Gxv7Xl7+FRX3wMD3vr7+ExP9Kir5h4f9KCj8Njb6Zmb8MjL9HBz5kpLX19f4o6P8UlLIyPbn5/X3xMT5k5PNzc36e3v4r68oKCj7aWn20tL5jIz8RkaSkvn6enq8y8vY4OD7YmKtrfd7e/rR2tr3uLgzRUX4uLiftbX+IyNSUvyjo/hNTfsoKP39MTGuwMCtwMDS29v9PT38PT0lJSVubm4QEBAZGRmDoKATExMrKytVAABWVlYwMP2lpfienvgREf7Cwvff3/UDA/5zc/rv7/U9PfxaWloHBwfExPeTk/k8PDx4eHgPDw9/AAByltmpAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAVBklEQVR4nO1dh3/bNhYmaEmWJUs5jzSjSSvvxI5HEo80TUe60pGuc3bTNOm87nV7773vHz4C4MAkAJKgSBlffpEpCiKfHh8eHt4APK8uAF5To1WbfDOhbv9y6qfRHUH4d0d9wZa6CUJD2eJvfZ3rjGneTx8abL6K/7yhajeTl5YE4wZtT+a/3DPo9Y72LdcUn3e0r4RxSP6RHx0A3zume73n5B8BQmRvKe45ntydx+Hk8DsKcmYVn5P4uR/eFKS1OqtqwED/0Xpd8Wn4iGJurJ02uPeBhklHxkhRlWotClX25FTyXjwmBF2gp03PV/gbii9oa2+dYa04XMZ/UvQBCXk/voL/TEkbQFzXu4s+mul9/Cj+M6m4Cgie3jmvGM5jCdQUauCf0L2WcmxVoBv8us1AQZ2U6a8x5kBf/lMA/OfxwUbeC8WvWiPnm7rXHWSixqFqQPKxI7K2gfkAw4EycqazXCEijDWXDAyf6HfgjrkSK76lLPQEaLRivUgovrwd1eu/S77LbQb1+yZWnBSHQ61WgDAkKPRiXd/3jqdY02r4ZhavEVQGPI8fY2HPP6YKROio92juy2LCbmflOPW9t2GnzMP7XM+dR2QGt3pwtCxKTDfxn0PmLoYrgnPQ8D72cC6CeJh3IEA/tqy8in9hYlwBcD/DhZCi8omf0QTv44MnvUevq21ZEWi3i3lXFmPd8x54D7+WnADLZzJe6hx7Yiv8a2aERoMsZSLGHkCg64pDGPuAIAEx8MVHPNjTIYwGybC/8H3AmrJ2cHBIh9pTpI35BdHZzIaPmLLxfIZUdgOjwf26Z18l3+2ku3wotObp99FgNjAlikCgRduzxEhxKtelqL8EDCIXgLpEbuOrJZKHVpFjR6OVyaogcZN8k3VCivHNTS1PqSaC6eN/CrhMBptXfq3iLpXgINgSFwK72PeO5LoGMuI8bxe9PpWToDf9wKS8mPMiEfxpbz86HnvI4Ivivht7qYyuFanRI6+YfCntYp8UNbfNq6IkiDvOidezXYCI9Ma6/oVHshNEwy+Cez2vEXAPXMt8gePxEX4KObx6L303Ono8/FuAJbYHX6C0GU3xRGjgyHHwMwc5DAmSkoZpqD8NyLuQR9czM204OR4rcGw7bHwtrGmo54YtXY2kDRayvvJkZnehgC6EfIMQhWyDUIHTFxJZJxnJeBFfYRwkj2PT5FrR17rR1aC8B3rQ2FmYGFrR5AD8Ijw4oZ0ow14rHoZaH3xsNrSmoMEM05IMEy0ssyfML7ZOHL/jPUF+tL2ybpa8tBIfgcB6e5roOIve6pwZXdvxEaIg39CItShU9uep87G/0MjgaJCqNfec72xy2GSHtFWjKwXKPaFrEhqFl68SDzDTeNnzoh5FPAGzR4nHHKw1BD5eI32BxxxECvPIlvIN4Q4ODg4OBwzg9GCtcmMHtFcmez00xBXq/s0DduzWsXzgd8abZtFYI/CGGz+tufziVcpHQ32nwDIFAoIfzJ3yU1IX5+lilqLQ4KtYjCaXC0bJ+yagg0WByM8kqXdt1g3CFVwsKHKRM6LhkfEwECeQn9leXgcC3wzrKpvPmECoAiFKHBmCWb0l/4EA443o9lyqfaH5c8VBoFwhu+ZWe5Z80DkxWBvmWNX/w7s31a1KR9/r3/T6AQx9DPZw6LCF4rz84MgqTzWYwZ7BkAsVJauqjxEE+OLe3WGTQSOM4T7wP/OOnvBez59cnA0+5VHbpT574WRhMUVTPPsyTviBI/mFYREhR3tqljfYx7yHispzZW+Xp609shizxSeDtixsGewSTMDpXhMZe8+8dDSK/1ZAPy21Gg1OffP6/PiRgtPz0yE25jgb/qnnctcEGmEgPk3Z8IVkKxhBVlGK3Auhd8Ivm6wjV8TpM3gCNIkN9vJdOL4wZHYppCtk1pDMGYawx6KDaMY1JG1BktVonY/jZrHf63S+ZMfMQNJDKi94DJnVQTQOTbmeF5zbSg6HJF1nhWcXowP8NCszP8OaIZL80smSPiM4BJXqAUFGjO/DKQNIkejxHmwaNH7iYe81ebPCgIwYDbKig6efL9eAgEh9iCzKmPOkD3fiT0uY8wD0T8IuYTbUde9DqxRREImX0GsK7NkT/FQCwOwuiowmZBVM8PGZhoueLeBeSNIUAdHWJe58m9YNgByRigOjqCFBvMd7LAA5C6R0QyFLbijIEi7RggVdPjktQ+sLFuJRinQJNrQgWENUuR47KUxKDFPupmfbM1aCUDQREVa8OdgDb3tPnvCOCfU5zqua21gF5iuQ6YHLPvTOi40vAnSCohW6WEFBN+Gqjilw8mi7AIH/4YJRSdBLrGgNfP8GoOz5iEJuVOKpmrM3Bfl+oEFpXiXvkmBjCJqyDYsTox8gLZvwa3IyoaA9hVxu8QS8Qz3tVTvjkWjqEI01VH+I/LvIXxnTZW/spsgirIsUz2r4GMdbzUY5fhPCUeng4ODg4ODg4ODg4DBqOLW0NqjqquWzUxp7N5SLCYDmq9N2igVyYWFnXrOUe5/PfykajNtMxwGDksxajRkrifIYrDhppKInC72E7pziwbvylNlIu5QzxwpdAo8Ld4oJITIlCFac4IK13xVJUjRVqzr7wZhjnF8dkhcuMrLJ8GrOUoHIOF+iTdPFhu4Y9m7YKYtq8gXt1FPcoz9b8RgAO2QBniyyYu0x9sN15v2GrSof9iH2CKf341x7LhwzZ6eIjBX66CYw0+0S33ybPbFqq1iLkmFyKBIlbglialYUKq2m9ukPBQMyrz/sOMHJAZdN9BaM25y2teaajwdcbrE1AVksFVYDBiizeZc7LXiIAbfI9U6qUsGLZGsDhB12SFR9yZ0BUcr4hKioclgICYG1nsOj6sbXzF5CJCErQ+PVjf6fKLIq8tBu/K7f9/7Z/174tiJUeTc++ksflSeiauKqUIUByQLAYkaZEdispGpQ5Y2NjVFkVaQMkMvhqkaNNUdWBap/RCh377Xao6LsqqhwVaMr8qiI6mIRDEH+g/vvDJsMBsF8u4PznNklZIYJ7Mm66/uyKq9ywPgmyfl22so2lsH4Jil/RJL7Vjqwb9IPJ92872ZYiHyTcNLN+bmGDOyD22NPW6uR0jY2oQ+O8xXZK90yyfnlPGsWK8oMPOpcU5uFbnQQSpK1j2Ex6MSD9P1RFSocyg0zRt6/t3yymEBgKJQ81Fz0opJ9snCGN6zKHgGxB/Aafdvhm6Fn4oUXCKgXw7MNzv0vRtmWDF+7AmG0Rp8NsKElDE64SrZkuEAcBk2W/1YJlFCQDNjUQ+TKFO1DsvXGPjT+wrEpICr7Bh2FAir/9tSv8BtQ+mRCMjqHoZ8ecr6D0r2Aktry3bB8DT3EITjfxaV+u2EdTyha5btphCXvF6PuGVqv1fCHXIiVRmRUD4UuRiXtJ6ossl2H5Gwj6Go1vHNRNWdsUYMhhZyiu4YZbB1ceYefYaAjJONTOSD37EPHAVldgBTF8ISeS/VrtNogqr0dmq0qKn1MiiiH5WAW7plip2LaBOKKzLjAGvdJm2vMCSHZrSMqrw4n+mzAzDrS1VKk7EvnlkwBoB4Y01w2WdKORqyjVhJI+0/e/1txjplstbVige0/vOhPimTBjfbwYkSpKzAWBtL+SxN4GM2PyCrBosf2n5pb8dEQ6q3TZItHaT6S1J7IoTwfSareYlGej8TI+LTvI4myZiTcGp5LMCRMLF0i0brmebdtEpQASMgSCjzwvrVLDQXRYyz7GQr8IYCnqxko2gdssBwo1rjJAd4f0u2G64DFQAtxtXyBv025JlBWcP4QQJCCsBWRiKgijAdg0cAPx8Po7T4xv0AsWyRO+KzxIFpTMzcIA9MPCWNSvscBGPv8A+oUoix0U9oxCim7F5HFp3xPwjXUyGghZTxYWaaJM8f5lO8m2tVQGsQshyw+eImVqDy2Woptz1dR4N6YEvItY7JtpRQmPwShXuUGLyWwS1Chk9TQyCZhIV0WF27iNn6KTt1Pm4StLQ1OhcXOeTbblUNQXjTwvAU8Fsqs9nC0nl/YsUXWgD91GibaIbJkk7BgtN5ZiHbjsvIYBfK9qFp+jBF5G/ziyuE3u8obMaO1Fb3PKC7kQ028cCLR4lSdFb0/Qd4mFJTUte34fCE741FCWExOLMf83EM0Llha/RFHCrqEC1XukRclV9lzkDcGVAeMyOJmHjyzdmwGOQCg9UL0GFvMagEBvW/T35y3WDoC97Om9UL4DrCrBQCGYwsWQ0LQTqa98+Gte0ktc5SyG9B7hyLLYuhl7H2P0gsgIS6sZY5Tdml9O29pMkQiFpKwu5EdP1lOgKpK3LFmfmmGAZLlBCYoftmaZlOxHNI/oaUlrfkkSG6R/gl5VmrYH2wu1EyTRfgn0kY6sL28ckac+GUFSb5GRcrrHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwqh7LjFzVGFHBZP7OyvA1mWqWuP1IvYFaBXjsJM463G1NNS6vx1xn0utcTPbC6ES0+POPYRWFXsEB5tEmuN11YWHhyD2dBNpqtahS+Z8BFxSplE8Vk1LbpZcdmm1ONibrx7IJ66bQpDVV/5NiVk6+krFbVQ0+EC9pPt2bqE8jf59ZzE2BWvQDWEz5k1GuyqkuA+rmYLa2KrmTKo6HVEdStnvRPBK/HfOE+4YB4FXykR0MFAB/r6rxOq3Q8/czzLx056ouSo1NY5XkbMLtv+MuAaSL4EXM7Oq2yXz/1+zuBhdKs6GK0HCChC9xOP6JWEuwjRsiKd5fgXiRprJ5fVTSoElAfUBIr7SkXUKqcvM75tHJBOagEaqPjoYG+sSD/HDFy95LQLLo4EbeQYVlVTISUQF10PDLQd7itrUIgRiRWKzSLllbCqo7dybiFHOuC8iIaUAnURsdDA32e29kKATFCYLWun1pe2x6o1BHGQLnqErxGbXS8zEBHjEizWvVq3fS0d110vNhAR9RPphr4enpZR2jqwioIyaS2rZo2av1GtT6qE6siQO1NeE966iXT9TSNYqirI6sIIKeT0MXFNtQaxHBvnV/YSSpCE9ScVSb48iudVqS8Qi9s4ro+QKwK0Fc3iRiC5DU20shPHELwDImMtIPGqhv9/u+9d/s3pQ0OGkPScKP/2/7XmFnxfngEHKtI3Oh/9Mc/9yGz/gX3w6MZ5lhFI2CW99dvILP6IQAI/a6OVSEOjR32vIeEa6DOzW8s/Pu/5a9pXl2kMAvDBbETKJlVXBC7/lAyq6gg9gGBThDbIYRGENshhtPxBnA63gROx5vA6XgDOB2vj8m9bgcA8D8/BDynyng7oEgCQ/cTZiky3kYVChFhA0Pv3EOClZrxNrJIFxFpYCgl422EkSYiPUsrQNYWtIiQ8ey2wTbABxgwnj1Z7t46NUQiWBr+UbV3p2LQyn03BRQsjayaQ2MI9WGWVlVFJqizHWsnWRCqep1sUCeK1JJZskowhMvHXzxy1c+yA1Rtsh2NsSexiI4iK+p1xorS8+aNcAzssdjnhFJcfvTeZ/D4Kf+54PUNZrcsPW9e6Vszl4nHe4JSyWdfePnkq1wvdN48z7sU7jsGRet66kbiRZQd1hwD7Src/GWHdYe6AiJBzrLD+kNZW0MgV9nhCEBdtUUizTDwP8lJSvWB6gG1Ibc5fdFufCOGa9eNmhPTGUrIbvkHgVlmP29yL/bHUE6+Nhh9ThmCqOSZbgEio72duiXyaMBsuowDNneibWCQYOGM9r+DkZ09xxBPlyXAAZt2vN8MJUl1qdnNAfF0WQgcsHk72Q6HDkvUphw8B8TTZR5tvmqcUVEjr7EIpA5kOGBDs4ONd42uy48B3sxSwq7xJtja5CWHfV+b2vkC4Is2/gz41MSKu7u4SG8ixwhWMCb+Y3dgNBOoOwhTKeFTjM0t4lTcstsJra2DlxMJeSDgU4LwQyhYAZs6pLgdPC9qCp8SBBzrCLZ8PWg5kec21W0gNkW7+x2wnMhF7X0Xzwo2OSaikDWNo5pA1Ldk6LLbbFLx7dFn1pbR5qfnqZ2XmcyJkWeW6fSOsNm5nJxRZ5a5CR57GlJSJkYUGWbC+Ct2knEqAZm7L4tDCgojl+aVPf2mcpC5+7I5DVq/2cOTpGQmbuRPrDhk7r6MzIrGhIRZBv7E6kPm7svaDbVuMHKpIpkVvBqjlyqSw3RQYQRTRXIYpQqMQqoIoNx9pkr+IMRzEgCQ/McwUfL6vdaPX0YABMMMlLx2U5h2eetbY6oqjoBh+uKiLYTQAX37w4wkVRstTYEBv+xMdO9oNIS8op05dYDWlK3T8VqNhkLP4xZNAH6N8rHu3U1piwMbxsQOGRpTtk7yo2Qco86PRzX1t6WXhLwSOaArDmLKJhyYOvzjpzl2tnOOd6R+CHl1Cx4JBRfyShjaqDqSKRsfp09ZlzvgGPjJ4s+WZJGMW/hipOBeuw4S1CdhROzcZRMblOtyT/0UfIrrKaVNpL6G+tRLp5eMYttKY11uWAv2ecgsmXNdnrtUF9FShw201uUO4/Lvj3mZSnZrIlxqZmnZlmSkOVPYpi7CpYDW3JnMj8kW4zKJ3lYXeq6D7dPqNumon2EqgN5kcGWQ/06j0BW1foOwxM405NXprp8+c2plsLy0vQamGjPNidbs+HStRE6vh0WlUHfvfRHZ7MYhL9l0ukYip1dqeGrZm18FIJoMQovWNOQVihBcpHp1B+ysLmzMh9tt1Uf766mjcO5CMks7hR4jbTpdm654ZkndprOV2yelmE7XpCsqy6O7UeakIIPyrfd0b6PiRk2sfG8CpGQZLxJuGUFv0eWWhuTURLg8GcPOs3qGTzktcL2VuggXwgSd1b15TjBIccKlVSmgKzT1ES6EuF5gSzZAsT9Io1JAgwdoi9Naliw2AUjJ8GatImWlAIhfpEB7dtawrOyHY58CkGooMF1xdka2M2IExN40WwptX1u/bIDEeZxSajFJiUmcfAsX/BMvn4wZJTfUUcFQ/SrwCEe7TBR61KAFk285weLTsVKTA9AuwzVT7hgfJ0EJQW1Km16DlEy+DQULSpYgHQuLlVC44O5P9YqXSeJA9FtAL3knXb1TlI6FK4cF4gp3kK5ZHDaDt9i0UqAn3Z67NhPpEHJmSXx8GSoFZOsI1y5vRMossY8v44KwvUmRszTTpSoJkY/PylLDIwEzH5+Dg4ODg4ODg4ODg4ODQxXwfzXZXQVncd2iAAAAAElFTkSuQmCC",
+  "source_records": [
+    {
+      "record_id": "d5d24f5a-733f-4324-8e31-d0fdbb2f4782",
+      "provider": "dailymed",
+      "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=31e893aa-8d9e-4576-8614-eb2fe772bde4",
+      "title": "DailyMed SPL Record: PACLITAXEL PROTEIN-BOUND PARTICLES FOR INJECTABLE SUSPENSION (ALBUMIN-BOUND) (PACLITAXEL) INJECTION, POWDER, LYOPHILIZED, FOR SUSPENSION [MEITHEAL PHARMACEUTICALS INC.]",
+      "content": "FDA Structured Product Labeling entry for paclitaxel (DailyMed setid: 31e893aa-8d9e-4576-8614-eb2fe772bde4).",
+      "compound_name": "paclitaxel",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": "31e893aa-8d9e-4576-8614-eb2fe772bde4",
+      "retrieved_at": "2026-11-30T11:22:22.387484+00:00",
+      "content_hash": "9b6228f2c91c5c19ed9afafa9894417474fe64d1b00cee514417a4a682703cb4",
+      "relevance_score": 1.1914,
+      "metadata": {
+        "section": "SPL_METADATA",
+        "published_date": "Nov 23, 2026"
+      }
+    },
+    {
+      "record_id": "3a295a27-7878-4d78-ade1-353088d21831",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/36314",
+      "title": "PubChem Compound Summary: paclitaxel (CID 36314)",
+      "content": "PubChem CID 36314 (paclitaxel): Formula C47H51NO14; MW 853.9 g/mol; IUPAC [(1S,2S,3R,4S,7R,9S,10S,12R,15S)-4,12-diacetyloxy-15-[(2R,3S)-3-benzamido-2-hydroxy-3-phenylpropanoyl]oxy-1,9-dihydroxy-10,14,17,17-tetramethyl-11-oxo-6-oxatetracyclo[11.3.1.03,10.04,7]heptadec-13-en-2-yl] benzoate; SMILES CC1=C2C(C(=O)C3(C(CC4C(C3C(C(C2(C)C)(CC1OC(=O)C(C(C5=CC=CC=C5)NC(=O)C6=CC=CC=C6)O)O)OC(=O)C7=CC=CC=C7)(CO4)OC(=O)C)O)C)OC(=O)C; XLogP 2.5; TPSA 221.",
+      "compound_name": "paclitaxel",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 36314,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T11:22:18.500794+00:00",
+      "content_hash": "51fd615953e586261d47ddb308388a2e3c9bbe8a83c739aec931767c7749bc36",
+      "relevance_score": 1.1418,
+      "metadata": {
+        "section": "properties"
+      }
+    },
+    {
+      "record_id": "1fa35f93-f0a9-4eda-92bf-8b7595456d56",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/36314#section=Pharmacology-and-Biochemistry",
+      "title": "PubChem Pharmacology & Biochemistry: paclitaxel",
+      "content": "Paclitaxel is a taxoid antineoplastic agent indicated as first-line and subsequent therapy for the treatment of advanced carcinoma of the ovary, and other various cancers including breast cancer. Paclitaxel is a novel antimicrotubule agent that promotes the assembly of microtubules from tubulin dimers and stabilizes microtubules by preventing depolymerization. This stability results in the inhibition of the normal dynamic reorganization of the microtubule network that is essential for vital interphase and mitotic cellular functions. In addition, paclitaxel induces abnormal arrays or \"bundles\" of microtubules throughout the cell cycle and multiple asters of microtubules during mitosis. Agents obtained from higher plants that have demonstrable cytostatic or antineoplastic activity. Agents that interact with TUBULIN to inhibit or promote polymerization of MICROTUBULES. P88XT4IS4D PACLITAXEL",
+      "compound_name": "paclitaxel",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 36314,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T11:22:18.502058+00:00",
+      "content_hash": "b5624a0b7450ce79116ae7412a1851a46075bd0e0b105ccb9080243063bdfc24",
+      "relevance_score": 1.1418,
+      "metadata": {
+        "section": "pharmacology"
+      }
+    },
+    {
+      "record_id": "713e8180-9f82-46fe-8b4b-2f99f2645625",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/36314#section=Safety-and-Hazards",
+      "title": "PubChem Safety & Hazards: paclitaxel",
+      "content": "Danger H315 (87.5%): Causes skin irritation [Warning Skin corrosion/irritation] H317 (74.2%): May cause an allergic skin reaction [Warning Sensitization, Skin] H318 (85.9%): Causes serious eye damage [Danger Serious eye damage/eye irritation]",
+      "compound_name": "paclitaxel",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 36314,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T11:22:18.502058+00:00",
+      "content_hash": "a047a7fa8ee72cfe38702889415e7118caaa63f8eaf42b323af45fc21a096efe",
+      "relevance_score": 1.1418,
+      "metadata": {
+        "section": "safety"
+      }
+    }
+  ],
+  "source_status": {
+    "pubchem": "AVAILABLE",
+    "dailymed": "AVAILABLE",
+    "pubmed": "UNAVAILABLE",
+    "europepmc": "ERROR"
+  },
+  "evidence_validation_score": null,
+  "answer_relevance_score": null,
+  "claim_verdicts": [],
+  "router_result": {
+    "original_query": "can we combine dopamine and paclitaxel together and  can intake at a time ?",
+    "compound_name": "paclitaxel",
+    "intent_type": "AMBIGUOUS",
+    "workflow": "B",
+    "confidence": 0.4,
+    "is_ambiguous": true,
+    "ambiguity_reason": "Query intent is ambiguous or open-ended.",
+    "routing_rationale": "Low-confidence/ambiguous query routed conservatively to Workflow B."
+  },
+  "intent_type": "AMBIGUOUS",
+  "created_at": "2026-11-30T11:24:14.103497+00:00"
+}

@@ -3,11 +3,15 @@
 import unittest
 from agents.agent0_router import (
     INTENT_AMBIGUOUS,
+    INTENT_CHEMICAL_MODIFICATION,
+    INTENT_COMPOUND_COMPARISON,
     INTENT_COMPOUND_LOOKUP,
+    INTENT_DRUG_COMBINATION,
     INTENT_FORMULATION_CHANGE,
     INTENT_HYPOTHESIS_TEST,
     INTENT_MECHANISM_QUERY,
     INTENT_SAFETY_QUERY,
+    INTENT_TOXICITY_LOOKUP,
     WORKFLOW_A,
     WORKFLOW_B,
     route_query,
@@ -33,9 +37,9 @@ class Agent0RouterTests(unittest.TestCase):
             self.assertFalse(res.is_ambiguous, q)
 
     def test_hypothesis_routes_to_workflow_b(self):
-        res = route_query("Adding a fluorine group to aspirin improves anti-inflammatory activity.")
+        res = route_query("Ibuprofen reduces prostaglandin synthesis in inflammatory models.")
         self.assertEqual(res.workflow, WORKFLOW_B)
-        self.assertEqual(res.compound_name, "aspirin")
+        self.assertEqual(res.compound_name, "ibuprofen")
         self.assertEqual(res.intent_type, INTENT_HYPOTHESIS_TEST)
 
     def test_formulation_query_routes_to_workflow_b(self):
@@ -62,6 +66,33 @@ class Agent0RouterTests(unittest.TestCase):
         unclear = route_query("Tell me something interesting about clinical outcomes.")
         self.assertEqual(unclear.workflow, WORKFLOW_B)
         self.assertTrue(unclear.is_ambiguous)
+
+    def test_multi_compound_comparison_retains_all_compounds(self):
+        res = route_query(
+            "Compare aspirin and triflusal. Does triflusal demonstrate improved anti-inflammatory activity compared with aspirin?"
+        )
+        self.assertEqual(res.workflow, WORKFLOW_B)
+        self.assertEqual(res.intent_type, INTENT_COMPOUND_COMPARISON)
+        self.assertTrue(res.comparison_requested)
+        self.assertEqual(res.compounds, ["aspirin", "triflusal"])
+
+    def test_drug_combination_and_chemical_modification_extraction(self):
+        comb = route_query("If aspirin is combined with ibuprofen, does it reduce antiplatelet effect?")
+        self.assertEqual(comb.workflow, WORKFLOW_B)
+        self.assertEqual(comb.intent_type, INTENT_DRUG_COMBINATION)
+        self.assertEqual(comb.compounds, ["aspirin", "ibuprofen"])
+
+        mod = route_query("Adding fluorine to aspirin improves anti-inflammatory activity.")
+        self.assertEqual(mod.workflow, WORKFLOW_B)
+        self.assertEqual(mod.intent_type, INTENT_CHEMICAL_MODIFICATION)
+        self.assertEqual(mod.parent_compound, "aspirin")
+        self.assertEqual(mod.proposed_modification, "fluorine")
+
+    def test_toxicity_lookup_routes_to_workflow_a(self):
+        res = route_query("What is the toxicity information available for aspirin?")
+        self.assertEqual(res.workflow, WORKFLOW_A)
+        self.assertEqual(res.intent_type, INTENT_TOXICITY_LOOKUP)
+        self.assertEqual(res.compound_name, "aspirin")
 
 
 if __name__ == "__main__":

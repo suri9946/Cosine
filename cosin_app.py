@@ -19,6 +19,7 @@ from ui.theme import CUSTOM_CSS, render_status_pill
 from ui.tracker import render_progress_tracker
 from ui.report import render_scientific_report
 from ui.evidence import render_evidence_panel, render_agent_details_inspection
+from ui.graph_view import render_knowledge_graph_panel
 from ui.history import render_research_history_page
 from ui.system_status import render_system_status_page
 from ui.sources import render_sources_page
@@ -192,15 +193,15 @@ def render_new_research_page() -> None:
     )
     s_col1, s_col2, s_col3 = st.columns([1, 1, 1.2])
     with s_col1:
-        if st.button("🧪 Compound Lookup (Workflow A)", use_container_width=True):
+        if st.button("🧪 Compound Lookup (Workflow A)", width="stretch"):
             st.session_state["question_input_text"] = "What is aspirin?"
             st.rerun()
     with s_col2:
-        if st.button("⚙️ Mechanism Investigation (Workflow B)", use_container_width=True):
+        if st.button("⚙️ Mechanism Investigation (Workflow B)", width="stretch"):
             st.session_state["question_input_text"] = "What is the mechanism of action of ibuprofen?"
             st.rerun()
     with s_col3:
-        if st.button("🧬 Hypothesis Verification (Workflow B)", use_container_width=True):
+        if st.button("🧬 Hypothesis Verification (Workflow B)", width="stretch"):
             st.session_state["question_input_text"] = "Adding a fluorine group to aspirin improves anti-inflammatory activity."
             st.rerun()
 
@@ -215,7 +216,7 @@ def render_new_research_page() -> None:
 
     col_btn, col_info = st.columns([1, 3])
     with col_btn:
-        submit = st.button("🔍 Submit Research", type="primary", use_container_width=True, disabled=st.session_state["is_running"])
+        submit = st.button("🔍 Submit Research", type="primary", width="stretch", disabled=st.session_state["is_running"])
 
     tracker_placeholder = st.empty()
     result_placeholder = st.empty()
@@ -225,11 +226,16 @@ def render_new_research_page() -> None:
         render_progress_tracker(st.session_state["stage_states"])
 
     # If already have a current run, render its result
-    if st.session_state["current_run"] and not st.session_state["is_running"]:
+    # A valid submission will render its new result below. Skip rendering the
+    # previous result on that same Streamlit pass, or its widgets (including
+    # Knowledge Graph selectboxes) are created twice with identical IDs.
+    if (st.session_state["current_run"] and not st.session_state["is_running"]
+            and not (submit and question.strip())):
         with result_placeholder.container():
-            t1, t2, t3 = st.tabs([
+            t1, t2, t3, t4 = st.tabs([
                 "📋 Research Findings & Summary",
                 "📚 Evidence & Literature Provenance",
+                "🕸️ Knowledge Graph & Entities",
                 "🛡️ Quality Review & Pipeline Telemetry",
             ])
             with t1:
@@ -237,6 +243,8 @@ def render_new_research_page() -> None:
             with t2:
                 render_evidence_panel(st.session_state["current_run"])
             with t3:
+                render_knowledge_graph_panel(st.session_state["current_run"])
+            with t4:
                 render_agent_details_inspection(st.session_state["current_run"])
 
     # Handle submission
@@ -324,9 +332,10 @@ def render_new_research_page() -> None:
         if st.session_state["current_run"]:
             result_placeholder.empty()
             with result_placeholder.container():
-                t1, t2, t3 = st.tabs([
+                t1, t2, t3, t4 = st.tabs([
                     "📋 Research Findings & Summary",
                     "📚 Evidence & Literature Provenance",
+                    "🕸️ Knowledge Graph & Entities",
                     "🛡️ Quality Review & Pipeline Telemetry",
                 ])
                 with t1:
@@ -334,6 +343,8 @@ def render_new_research_page() -> None:
                 with t2:
                     render_evidence_panel(st.session_state["current_run"])
                 with t3:
+                    render_knowledge_graph_panel(st.session_state["current_run"])
+                with t4:
                     render_agent_details_inspection(st.session_state["current_run"])
 
 

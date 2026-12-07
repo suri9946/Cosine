@@ -1,0 +1,2883 @@
+{
+  "request_id": "0a5cd9f455684d389d0814ea69102d81",
+  "question": "what happens if human takes both aspirin and paracetamol at a time",
+  "status": "NEEDS_REVISION",
+  "answer": "",
+  "retrieval_assessment": {
+    "status": "RETRIEVAL_RELEVANT_REVIEW_REQUIRED",
+    "reason": "Retrieved 5 ranked source record(s) from europepmc, pubmed.",
+    "evidence_count": 5,
+    "providers": [
+      "europepmc",
+      "pubmed"
+    ]
+  },
+  "evidence": [
+    {
+      "evidence_id": "160801f7-c418-46a8-927b-cae29edfb180",
+      "chunk_id": "160801f7-c418-46a8-927b-cae29edfb180",
+      "rank": 1,
+      "source": "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects.",
+      "source_title": "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects.",
+      "source_id": "160801f7-c418-46a8-927b-cae29edfb180",
+      "provider": "pubmed",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/3312930/",
+      "section": "PUBMED",
+      "page": null,
+      "text": "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. (Medical toxicology and adverse drug experience, 1987).",
+      "content": "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. (Medical toxicology and adverse drug experience, 1987).",
+      "compound_name": "aspirin",
+      "pmid": "3312930",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-06T17:22:41.580847+00:00",
+      "content_hash": "f7bdfcb3b5b2b66f3056b17ce1d6d9d17509774a10475d8f521ddc239d87edaf",
+      "relevance_score": 3.5893,
+      "evidence_tier": "direct_hypothesis",
+      "evidence_directness": "direct_experimental",
+      "relevance_category": "EXACT_DIRECT_EVIDENCE",
+      "stance": "neutral",
+      "experimental_model": "rat"
+    },
+    {
+      "evidence_id": "4d26a5df-23b9-414f-8d5a-0c5441495857",
+      "chunk_id": "4d26a5df-23b9-414f-8d5a-0c5441495857",
+      "rank": 2,
+      "source": "The genetic toxicology of paracetamol and aspirin: a review.",
+      "source_title": "The genetic toxicology of paracetamol and aspirin: a review.",
+      "source_id": "4d26a5df-23b9-414f-8d5a-0c5441495857",
+      "provider": "pubmed",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/7680103/",
+      "section": "PUBMED",
+      "page": null,
+      "text": "The genetic toxicology of paracetamol and aspirin: a review. (Mutation research, 1993).",
+      "content": "The genetic toxicology of paracetamol and aspirin: a review. (Mutation research, 1993).",
+      "compound_name": "aspirin",
+      "pmid": "7680103",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-06T17:22:41.580847+00:00",
+      "content_hash": "648584062af7127d1a995585bd8931dba4a08893a7fb92741a03acd39ff36a77",
+      "relevance_score": 2.9643,
+      "evidence_tier": "direct_hypothesis",
+      "evidence_directness": "indirect_mechanistic",
+      "relevance_category": "EXACT_DIRECT_EVIDENCE",
+      "stance": "neutral",
+      "experimental_model": ""
+    },
+    {
+      "evidence_id": "a5c1d5f4-ed28-427c-86c5-b2be5344b1a7",
+      "chunk_id": "a5c1d5f4-ed28-427c-86c5-b2be5344b1a7",
+      "rank": 3,
+      "source": "Oral analgesics: aspirin and paracetamol.",
+      "source_title": "Oral analgesics: aspirin and paracetamol.",
+      "source_id": "a5c1d5f4-ed28-427c-86c5-b2be5344b1a7",
+      "provider": "pubmed",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/9536767/",
+      "section": "PUBMED",
+      "page": null,
+      "text": "Oral analgesics: aspirin and paracetamol. (Nursing times, 1998).",
+      "content": "Oral analgesics: aspirin and paracetamol. (Nursing times, 1998).",
+      "compound_name": "aspirin",
+      "pmid": "9536767",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-06T17:22:41.580847+00:00",
+      "content_hash": "61d57c058a964478e85aa6e67f23ec0075c6bef91af4019cbed7213e06e74151",
+      "relevance_score": 2.9643,
+      "evidence_tier": "direct_hypothesis",
+      "evidence_directness": "indirect_mechanistic",
+      "relevance_category": "EXACT_DIRECT_EVIDENCE",
+      "stance": "neutral",
+      "experimental_model": ""
+    },
+    {
+      "evidence_id": "9fa0cb57-6f02-4a46-9479-c5880f8ccd56",
+      "chunk_id": "9fa0cb57-6f02-4a46-9479-c5880f8ccd56",
+      "rank": 4,
+      "source": "Comparison of Ketamine-Paracetamol and Fentanyl-Paracetamol Combinations versus Paracetamol Monotherapy for Postoperative Pain Control via Patient-Controlled Analgesia in Femoral Fracture Surgery: A Randomized Controlled Trial",
+      "source_title": "Comparison of Ketamine-Paracetamol and Fentanyl-Paracetamol Combinations versus Paracetamol Monotherapy for Postoperative Pain Control via Patient-Controlled Analgesia in Femoral Fracture Surgery: A Randomized Controlled Trial",
+      "source_id": "9fa0cb57-6f02-4a46-9479-c5880f8ccd56",
+      "provider": "europepmc",
+      "source_url": "",
+      "section": "EUROPEPMC",
+      "page": null,
+      "text": "<title>Abstract</title> <p> <bold>Background</bold> : Acute pain after femoral fracture surgery is a major clinical challenge. Although patient-controlled analgesia (PCA) with opioids is standard, adverse effects limit its use. Ketamine, an N-methyl-D-aspartate (NMDA) receptor antagonist without respiratory depression, may be a valuable adjunct. This randomized trial compared the efficacy of ketamine-paracetamol and fentanyl-paracetamol combinations versus paracetamol monotherapy. <bold>Methods</bold> : In this double-blind randomized controlled trial, 60 patients undergoing femoral fracture fixation were randomized to paracetamol alone (control), fentanyl (1 µg/kg) + paracetamol, or ketamine (0.3 mg/kg) + paracetamol via PCA. Pain was assessed using the Visual Analog Scale (VAS), and sedation using the Ramsay Sedation Scale at 0, 2, 6, 12, 18, and 24 hours postoperatively. Data were analyzed using repeated-measures ANCOVA and generalized estimating equations (GEE). <bold>Results</bold> : Both combinations significantly reduced pain versus control (P < 0.001), with no difference between combinations (P = 1.000). Adjusted mean pain scores were 4.80 ± 0.24 (control), 3.60 ± 0.20 (...",
+      "content": "<title>Abstract</title> <p> <bold>Background</bold> : Acute pain after femoral fracture surgery is a major clinical challenge. Although patient-controlled analgesia (PCA) with opioids is standard, adverse effects limit its use. Ketamine, an N-methyl-D-aspartate (NMDA) receptor antagonist without respiratory depression, may be a valuable adjunct. This randomized trial compared the efficacy of ketamine-paracetamol and fentanyl-paracetamol combinations versus paracetamol monotherapy. <bold>Methods</bold> : In this double-blind randomized controlled trial, 60 patients undergoing femoral fracture fixation were randomized to paracetamol alone (control), fentanyl (1 µg/kg) + paracetamol, or ketamine (0.3 mg/kg) + paracetamol via PCA. Pain was assessed using the Visual Analog Scale (VAS), and sedation using the Ramsay Sedation Scale at 0, 2, 6, 12, 18, and 24 hours postoperatively. Data were analyzed using repeated-measures ANCOVA and generalized estimating equations (GEE). <bold>Results</bold> : Both combinations significantly reduced pain versus control (P < 0.001), with no difference between combinations (P = 1.000). Adjusted mean pain scores were 4.80 ± 0.24 (control), 3.60 ± 0.20 (...",
+      "compound_name": "paracetamol",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-06T17:24:17.247944+00:00",
+      "content_hash": "71c4e04f2c326ced5594e38bfb026fd73d77ea6a26cb785038d0be0c4c54a01e",
+      "relevance_score": 0.667,
+      "evidence_tier": "individual_compound",
+      "evidence_directness": "direct_experimental",
+      "relevance_category": "COMPOUND_MENTION_ONLY",
+      "stance": "supporting",
+      "experimental_model": "clinical trial"
+    },
+    {
+      "evidence_id": "8e6ac01e-5174-423d-9aa0-ba7cd37c110b",
+      "chunk_id": "8e6ac01e-5174-423d-9aa0-ba7cd37c110b",
+      "rank": 5,
+      "source": "Severe Acute Liver Injury Following Repeated Supratherapeutic Paracetamol Ingestion in a Child: A Case Report from a Resource-Limited Setting.",
+      "source_title": "Severe Acute Liver Injury Following Repeated Supratherapeutic Paracetamol Ingestion in a Child: A Case Report from a Resource-Limited Setting.",
+      "source_id": "8e6ac01e-5174-423d-9aa0-ba7cd37c110b",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42125338",
+      "section": "EUROPEPMC",
+      "page": null,
+      "text": "<h4>Introduction</h4>Paracetamol is commonly used in children and is generally considered safe when given at recommended doses. However, repeated supratherapeutic ingestion over several days can lead to acute liver injury that develops gradually and presents with nonspecific symptoms, making early recognition difficult, particularly in resource-limited settings.<h4>Case presentation</h4>We describe a previously healthy two-year-old boy who presented with vomiting, abdominal pain, and lethargy after a recent febrile illness. Caregiver history revealed that paracetamol syrup had been given every two hours for three consecutive days to control persistent fever. This resulted in an estimated daily dose of 103 mg/kg and a cumulative dose of 309 mg/kg. Laboratory evaluation at presentation showed severe hepatocellular injury with alanine aminotransferase 3760 U/L, aspartate aminotransferase 3240 U/L, total bilirubin 8.9 mg/dL, direct bilirubin 4.8 mg/dL, prothrombin time 20 seconds, and international normalized ratio 1.9. Serum paracetamol concentration was unavailable. Based on the clinical history and biochemical findings, intravenous N-acetylcysteine therapy was started promptly. L...",
+      "content": "<h4>Introduction</h4>Paracetamol is commonly used in children and is generally considered safe when given at recommended doses. However, repeated supratherapeutic ingestion over several days can lead to acute liver injury that develops gradually and presents with nonspecific symptoms, making early recognition difficult, particularly in resource-limited settings.<h4>Case presentation</h4>We describe a previously healthy two-year-old boy who presented with vomiting, abdominal pain, and lethargy after a recent febrile illness. Caregiver history revealed that paracetamol syrup had been given every two hours for three consecutive days to control persistent fever. This resulted in an estimated daily dose of 103 mg/kg and a cumulative dose of 309 mg/kg. Laboratory evaluation at presentation showed severe hepatocellular injury with alanine aminotransferase 3760 U/L, aspartate aminotransferase 3240 U/L, total bilirubin 8.9 mg/dL, direct bilirubin 4.8 mg/dL, prothrombin time 20 seconds, and international normalized ratio 1.9. Serum paracetamol concentration was unavailable. Based on the clinical history and biochemical findings, intravenous N-acetylcysteine therapy was started promptly. L...",
+      "compound_name": "paracetamol",
+      "pmid": "42125338",
+      "pmc_id": "PMC13159941",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-06T17:25:02.213129+00:00",
+      "content_hash": "e0a606c5982a079d5ab77a0e96b9213f9a7e3d8854982376577c56c508cf231c",
+      "relevance_score": 0.667,
+      "evidence_tier": "related_work",
+      "evidence_directness": "direct_experimental",
+      "relevance_category": "COMPOUND_MENTION_ONLY",
+      "stance": "supporting",
+      "experimental_model": "rat"
+    }
+  ],
+  "interpretation": {
+    "status": "COMPLETED",
+    "model": "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
+    "answer": "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. (Medical toxicology and adverse drug experience, 1987).}], ",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "explanation": "",
+        "claim_type": "finding",
+        "requires_verification": false,
+        "text": "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. (Medical toxicology and adverse drug experience, 1987).}], ",
+        "uncertainty": "mechanistic claims require independent verification. However, the evidence provided by the source is sufficient to support the claim. The re",
+        "evidence_ids": [
+          "160801f7-c418-46a8-927b-cae29edfb180"
+        ],
+        "supporting_evidence_ids": [
+          "160801f7-c418-46a8-927b-cae29edfb180"
+        ],
+        "contradicting_evidence_ids": [],
+        "experimental_context": "rat",
+        "evidence_directness": "direct"
+      }
+    ],
+    "warnings": [
+      "Agent 2 output is a draft interpretation, not scientific validation."
+    ],
+    "raw_response": {
+      "model": "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
+      "created_at": "2026-12-06T17:25:56.4706284Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"claims\": [{\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\"], \"requires_verification\": false, \"text\": \"Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. (Medical toxicology and adverse drug experience, 1987).}], \", \"uncertainty\": \"mechanistic claims require independent verification. However, the evidence provided by the source is sufficient to support the claim. The re\"}\n    ] }"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 8913013500,
+      "load_duration": 12540400,
+      "prompt_eval_count": 668,
+      "prompt_eval_cached_count": 199,
+      "prompt_eval_duration": 545848000,
+      "eval_count": 119,
+      "eval_duration": 7108714000
+    },
+    "raw_content": "{\"claims\": [{\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\"], \"requires_verification\": false, \"text\": \"Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. (Medical toxicology and adverse drug experience, 1987).}], \", \"uncertainty\": \"mechanistic claims require independent verification. However, the evidence provided by the source is sufficient to support the claim. The re\"}\n    ] }",
+    "structured_summary": {
+      "original_hypothesis": "what happens if human takes both aspirin and paracetamol at a time",
+      "entities_involved": "aspirin",
+      "studies_discovered": [
+        "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects.",
+        "The genetic toxicology of paracetamol and aspirin: a review.",
+        "Oral analgesics: aspirin and paracetamol."
+      ],
+      "what_each_investigated": [
+        "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. (Medical toxicology and adverse drug experience, 1987).",
+        "The genetic toxicology of paracetamol and aspirin: a review. (Mutation research, 1993).",
+        "Oral analgesics: aspirin and paracetamol. (Nursing times, 1998)."
+      ],
+      "methods_and_models": [
+        "rat"
+      ],
+      "observed_results": [
+        "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. (Medical toxicology and adverse drug experience, 1987).}], "
+      ],
+      "supporting_findings": [
+        "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. (Medical toxicology and adverse drug experience, 1987).}], "
+      ],
+      "contradicting_findings": [],
+      "inconclusive_findings": [],
+      "mechanisms_investigated": [],
+      "direct_vs_indirect_evidence": {
+        "direct_claims": 1,
+        "indirect_claims": 0
+      },
+      "limitations_and_unresolved": [
+        "mechanistic claims require independent verification. However, the evidence provided by the source is sufficient to support the claim. The re"
+      ]
+    },
+    "run_id": "0a5cd9f455684d389d0814ea69102d81"
+  },
+  "verification": {
+    "status": "PARTIAL",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "status": "PARTIAL",
+        "query": "(\"aspirin\" OR \"paracetamol\" OR \"ACETYLSALICYLIC ACID\") AND \"non-steroidal\" AND \"anti-inflammatory\" AND \"drugs\" AND \"comparative\"",
+        "records": [
+          {
+            "provider": "PubMed",
+            "title": "Comparative efficacy of exercise therapy and oral non-steroidal anti-inflammatory drugs and paracetamol for knee or hip osteoarthritis: a network meta-analysis of randomised controlled trials.",
+            "authors": [
+              "Weng Q",
+              "Goh SL",
+              "Wu J",
+              "Persson MSM",
+              "Wei J",
+              "Sarmanova A",
+              "Li X",
+              "Hall M",
+              "Doherty M",
+              "Jiang T",
+              "Zeng C",
+              "Lei G",
+              "Zhang W"
+            ],
+            "year": "2023",
+            "journal": "British journal of sports medicine",
+            "doi": "",
+            "pmid": "36593092",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/36593092/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false,
+            "source_id": "pmid:36593092",
+            "evidence_id": "pmid:36593092",
+            "run_id": "0a5cd9f455684d389d0814ea69102d81"
+          },
+          {
+            "provider": "PubMed",
+            "title": "Paracetamol anaphylaxis.",
+            "authors": [
+              "Leung R",
+              "Plomley R",
+              "Czarny D"
+            ],
+            "year": "1992",
+            "journal": "Clinical and experimental allergy : journal of the British Society for Allergy and Clinical Immunology",
+            "doi": "",
+            "pmid": "1422939",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/1422939/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false,
+            "source_id": "pmid:1422939",
+            "evidence_id": "pmid:1422939",
+            "run_id": "0a5cd9f455684d389d0814ea69102d81"
+          },
+          {
+            "provider": "PubMed",
+            "title": "Pharmacotherapy and osteoarthritis.",
+            "authors": [
+              "Brady SJ",
+              "Brooks P",
+              "Conaghan P",
+              "Kenyon LM"
+            ],
+            "year": "1997",
+            "journal": "Bailliere's clinical rheumatology",
+            "doi": "",
+            "pmid": "9429735",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/9429735/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false,
+            "source_id": "pmid:9429735",
+            "evidence_id": "pmid:9429735",
+            "run_id": "0a5cd9f455684d389d0814ea69102d81"
+          },
+          {
+            "provider": "PubMed",
+            "title": "Analgesics.",
+            "authors": [
+              "Diener HC",
+              "Limmroth V"
+            ],
+            "year": "2001",
+            "journal": "Current medical research and opinion",
+            "doi": "",
+            "pmid": "12463271",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/12463271/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false,
+            "source_id": "pmid:12463271",
+            "evidence_id": "pmid:12463271",
+            "run_id": "0a5cd9f455684d389d0814ea69102d81"
+          },
+          {
+            "provider": "PubMed",
+            "title": "Combination vs. single-drug nonprescription analgesics for acute pain management: A narrative review.",
+            "authors": [
+              "Mobasheri A",
+              "Morlion B",
+              "Sethi VS",
+              "Cardosa M",
+              "Della Pasqua O",
+              "Kalita P"
+            ],
+            "year": "2025",
+            "journal": "British journal of clinical pharmacology",
+            "doi": "",
+            "pmid": "40755177",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/40755177/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false,
+            "source_id": "pmid:40755177",
+            "evidence_id": "pmid:40755177",
+            "run_id": "0a5cd9f455684d389d0814ea69102d81"
+          },
+          {
+            "provider": "PubMed",
+            "title": "Use of orally administered dexmedetomidine to induce emesis in cats.",
+            "authors": [
+              "Maxwell KM",
+              "Odunayo A",
+              "Wissel C"
+            ],
+            "year": "2024",
+            "journal": "Journal of feline medicine and surgery",
+            "doi": "",
+            "pmid": "38717831",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/38717831/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false,
+            "source_id": "pmid:38717831",
+            "evidence_id": "pmid:38717831",
+            "run_id": "0a5cd9f455684d389d0814ea69102d81"
+          },
+          {
+            "provider": "PubMed",
+            "title": "Aspirin allergy.",
+            "authors": [
+              "WALTON CH",
+              "RANDLE DL"
+            ],
+            "year": "1957",
+            "journal": "Canadian Medical Association journal",
+            "doi": "",
+            "pmid": "13437244",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/13437244/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false,
+            "source_id": "pmid:13437244",
+            "evidence_id": "pmid:13437244",
+            "run_id": "0a5cd9f455684d389d0814ea69102d81"
+          },
+          {
+            "provider": "PubMed",
+            "title": "Safety of metamizole (dipyrone) for the treatment of mild to moderate pain-an overview of systematic reviews.",
+            "authors": [
+              "Eleutério OHP",
+              "Veronezi RN",
+              "Martinez-Sobalvarro JV",
+              "Marrafon DAFO",
+              "Eleutério LP",
+              "Rascado RR",
+              "Dos Reis TM",
+              "Podestá MHMC",
+              "Torres LH"
+            ],
+            "year": "2024",
+            "journal": "Naunyn-Schmiedeberg's archives of pharmacology",
+            "doi": "",
+            "pmid": "38888755",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/38888755/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false,
+            "source_id": "pmid:38888755",
+            "evidence_id": "pmid:38888755",
+            "run_id": "0a5cd9f455684d389d0814ea69102d81"
+          },
+          {
+            "provider": "PubMed",
+            "title": "Paracetamol (acetaminophen) hypersensitivity.",
+            "authors": [
+              "de Paramo BJ",
+              "Gancedo SQ",
+              "Cuevas M",
+              "Camo IP",
+              "Martin JA",
+              "Cosmes EL"
+            ],
+            "year": "2000",
+            "journal": "Annals of allergy, asthma & immunology : official publication of the American College of Allergy, Asthma, & Immunology",
+            "doi": "",
+            "pmid": "11152174",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/11152174/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false,
+            "source_id": "pmid:11152174",
+            "evidence_id": "pmid:11152174",
+            "run_id": "0a5cd9f455684d389d0814ea69102d81"
+          }
+        ],
+        "provider_errors": {
+          "Europe PMC": "ReadTimeout"
+        },
+        "attempt_count": 2,
+        "query_history": [
+          "(\"aspirin\" OR \"paracetamol\" OR \"ACETYLSALICYLIC ACID\") AND \"non-steroidal\" AND \"anti-inflammatory\" AND \"drugs\" AND \"comparative\"",
+          "(\"aspirin\" OR \"paracetamol\" OR \"ACETYLSALICYLIC ACID\") AND (\"no significant\" OR \"failed\" OR \"ineffective\" OR \"adverse\")"
+        ],
+        "supporting_records": [],
+        "contradicting_records": [],
+        "neutral_records": [
+          {
+            "provider": "PubMed",
+            "title": "Aspirin allergy.",
+            "authors": [
+              "WALTON CH",
+              "RANDLE DL"
+            ],
+            "year": "1957",
+            "journal": "Canadian Medical Association journal",
+            "doi": "",
+            "pmid": "13437244",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/13437244/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false,
+            "source_id": "pmid:13437244",
+            "evidence_id": "pmid:13437244",
+            "run_id": "0a5cd9f455684d389d0814ea69102d81"
+          }
+        ],
+        "original_hypothesis": "what happens if human takes both aspirin and paracetamol at a time",
+        "relevant_records": [
+          {
+            "provider": "PubMed",
+            "title": "Aspirin allergy.",
+            "authors": [
+              "WALTON CH",
+              "RANDLE DL"
+            ],
+            "year": "1957",
+            "journal": "Canadian Medical Association journal",
+            "doi": "",
+            "pmid": "13437244",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/13437244/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false,
+            "source_id": "pmid:13437244",
+            "evidence_id": "pmid:13437244",
+            "run_id": "0a5cd9f455684d389d0814ea69102d81"
+          }
+        ],
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      }
+    ],
+    "warnings": [
+      "Search results are candidate literature records; retrieval alone does not establish support or contradiction.",
+      "Only indexed abstracts/metadata are returned. No full text was downloaded; verify individual reuse terms before any later retrieval."
+    ],
+    "hypothesis_query": "(\"aspirin\" OR \"paracetamol\" OR \"ACETYLSALICYLIC ACID\") AND \"happens\" AND \"human\" AND \"takes\" AND \"both\"",
+    "hypothesis_records": [],
+    "run_id": "0a5cd9f455684d389d0814ea69102d81"
+  },
+  "judgment": {
+    "status": "NEEDS_REVISION",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "decision": "NEEDS_REVISION",
+        "rationale": "The claim is not relevant to the topic of paracetamol and aspirin.",
+        "evidence_ids": [
+          "a5c1d5f4-ed28-427c-86c5-b2be5344b1a7"
+        ],
+        "warnings": [],
+        "claim_verdict": "NOT_EVALUABLE",
+        "evidence_validation_score": 0,
+        "answer_relevance_score": 0,
+        "ars_status": "LOW_RELEVANCE"
+      }
+    ],
+    "answer": "",
+    "reasons": [
+      "Agent 4 decisions are rule-checked draft assessments, not proof of scientific accuracy.",
+      "Independent literature verification was partial or unavailable."
+    ],
+    "model": "llama3.2:3b",
+    "raw_response": {
+      "model": "llama3.2:3b",
+      "created_at": "2026-12-06T17:28:04.9189436Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"claims\": [{\"claim_id\": \"a2-1\", \"decision\": \"APPROVED\", \"claim_verdict\": \"NOT_EVALUABLE\", \"evidence_validation_score\": 0, \"answer_relevance_score\": 0, \"rationale\": \"The claim is not relevant to the topic of paracetamol and aspirin.\", \"evidence_ids\": [\"a5c1d5f4-ed28-427c-86c5-b2be5344b1a7\"]}],\"answer\": \"The genetic toxicology of paracetamol and aspirin: a review. The genetic toxicology of paracetamol and aspirin: a review. (Mutation research, 1993). ... The genetic toxicology of paracetamol and aspirin: a review. The genetic toxicology of paracetamol and aspirin: a review. (Mutation research, 1993). ... The genetic toxicology of paracetamol and aspirin: a review. The genetic toxicology of paracetamol and aspirin: a review. (Mutation research, 1993). ... The genetic toxicology of paracetamol and aspirin: a review. The genetic toxicology of paracetamol and aspirin: a review. (Mutation research, 1993).\"}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 22720421000,
+      "load_duration": 14406089000,
+      "prompt_eval_count": 2050,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration": 1081761000,
+      "eval_count": 289,
+      "eval_duration": 7095681000
+    },
+    "evidence_validation_score": 0,
+    "answer_relevance_score": 0,
+    "ars_status": "SCORED",
+    "relevance_score": 25,
+    "decision_score": null,
+    "score_breakdown": {
+      "method": "deterministic_run_scoped_v1",
+      "relevance_score": {
+        "value": 25,
+        "evidence_records": 5,
+        "hypothesis_terms": 8
+      },
+      "decision_score": {
+        "value": null,
+        "assessable_claims": 0,
+        "claim_values": []
+      },
+      "interpretation": "Operational evidence coverage and verification indicators; not probabilities of truth."
+    }
+  },
+  "stage_errors": {},
+  "audit_path": "C:\\Users\\Surendra Babu\\Downloads\\DrugCo\\data\\processed\\runs\\0a5cd9f455684d389d0814ea69102d81.json",
+  "stage_timings_ms": {
+    "agent0": 139,
+    "agent1": 205709,
+    "agent2": 8967,
+    "agent3": 105635,
+    "agent4": 22797,
+    "total": 343397
+  },
+  "workflow": "B",
+  "compound_name": "aspirin",
+  "compound_cid": 2244,
+  "compound_smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+  "compound_formula": "C9H8O4",
+  "compound_mw": 180.16,
+  "compound_inchikey": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
+  "compounds": [
+    "aspirin",
+    "paracetamol"
+  ],
+  "structure_png_b64": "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",
+  "source_records": [
+    {
+      "record_id": "160801f7-c418-46a8-927b-cae29edfb180",
+      "provider": "pubmed",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/3312930/",
+      "title": "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects.",
+      "content": "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. (Medical toxicology and adverse drug experience, 1987).",
+      "compound_name": "aspirin",
+      "run_id": "0a5cd9f455684d389d0814ea69102d81",
+      "pmid": "3312930",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-06T17:22:41.580847+00:00",
+      "content_hash": "f7bdfcb3b5b2b66f3056b17ce1d6d9d17509774a10475d8f521ddc239d87edaf",
+      "relevance_score": 3.5893,
+      "evidence_tier": "direct_hypothesis",
+      "evidence_directness": "direct_experimental",
+      "relevance_category": "EXACT_DIRECT_EVIDENCE",
+      "stance": "neutral",
+      "experimental_model": "rat",
+      "metadata": {
+        "authors": [
+          "Fowler PD"
+        ],
+        "year": "1987",
+        "journal": "Medical toxicology and adverse drug experience",
+        "query": "\"aspirin\" AND \"paracetamol\""
+      }
+    },
+    {
+      "record_id": "4d26a5df-23b9-414f-8d5a-0c5441495857",
+      "provider": "pubmed",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/7680103/",
+      "title": "The genetic toxicology of paracetamol and aspirin: a review.",
+      "content": "The genetic toxicology of paracetamol and aspirin: a review. (Mutation research, 1993).",
+      "compound_name": "aspirin",
+      "run_id": "0a5cd9f455684d389d0814ea69102d81",
+      "pmid": "7680103",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-06T17:22:41.580847+00:00",
+      "content_hash": "648584062af7127d1a995585bd8931dba4a08893a7fb92741a03acd39ff36a77",
+      "relevance_score": 2.9643,
+      "evidence_tier": "direct_hypothesis",
+      "evidence_directness": "indirect_mechanistic",
+      "relevance_category": "EXACT_DIRECT_EVIDENCE",
+      "stance": "neutral",
+      "experimental_model": "",
+      "metadata": {
+        "authors": [
+          "Giri AK"
+        ],
+        "year": "1993",
+        "journal": "Mutation research",
+        "query": "\"aspirin\" AND \"paracetamol\""
+      }
+    },
+    {
+      "record_id": "a5c1d5f4-ed28-427c-86c5-b2be5344b1a7",
+      "provider": "pubmed",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/9536767/",
+      "title": "Oral analgesics: aspirin and paracetamol.",
+      "content": "Oral analgesics: aspirin and paracetamol. (Nursing times, 1998).",
+      "compound_name": "aspirin",
+      "run_id": "0a5cd9f455684d389d0814ea69102d81",
+      "pmid": "9536767",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-06T17:22:41.580847+00:00",
+      "content_hash": "61d57c058a964478e85aa6e67f23ec0075c6bef91af4019cbed7213e06e74151",
+      "relevance_score": 2.9643,
+      "evidence_tier": "direct_hypothesis",
+      "evidence_directness": "indirect_mechanistic",
+      "relevance_category": "EXACT_DIRECT_EVIDENCE",
+      "stance": "neutral",
+      "experimental_model": "",
+      "metadata": {
+        "authors": [
+          "Courtenay M"
+        ],
+        "year": "1998",
+        "journal": "Nursing times",
+        "query": "\"aspirin\" AND \"paracetamol\""
+      }
+    },
+    {
+      "record_id": "9fa0cb57-6f02-4a46-9479-c5880f8ccd56",
+      "provider": "europepmc",
+      "source_url": "",
+      "title": "Comparison of Ketamine-Paracetamol and Fentanyl-Paracetamol Combinations versus Paracetamol Monotherapy for Postoperative Pain Control via Patient-Controlled Analgesia in Femoral Fracture Surgery: A Randomized Controlled Trial",
+      "content": "<title>Abstract</title> <p> <bold>Background</bold> : Acute pain after femoral fracture surgery is a major clinical challenge. Although patient-controlled analgesia (PCA) with opioids is standard, adverse effects limit its use. Ketamine, an N-methyl-D-aspartate (NMDA) receptor antagonist without respiratory depression, may be a valuable adjunct. This randomized trial compared the efficacy of ketamine-paracetamol and fentanyl-paracetamol combinations versus paracetamol monotherapy. <bold>Methods</bold> : In this double-blind randomized controlled trial, 60 patients undergoing femoral fracture fixation were randomized to paracetamol alone (control), fentanyl (1 µg/kg) + paracetamol, or ketamine (0.3 mg/kg) + paracetamol via PCA. Pain was assessed using the Visual Analog Scale (VAS), and sedation using the Ramsay Sedation Scale at 0, 2, 6, 12, 18, and 24 hours postoperatively. Data were analyzed using repeated-measures ANCOVA and generalized estimating equations (GEE). <bold>Results</bold> : Both combinations significantly reduced pain versus control (P < 0.001), with no difference between combinations (P = 1.000). Adjusted mean pain scores were 4.80 ± 0.24 (control), 3.60 ± 0.20 (...",
+      "compound_name": "paracetamol",
+      "run_id": "0a5cd9f455684d389d0814ea69102d81",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-06T17:24:17.247944+00:00",
+      "content_hash": "71c4e04f2c326ced5594e38bfb026fd73d77ea6a26cb785038d0be0c4c54a01e",
+      "relevance_score": 0.667,
+      "evidence_tier": "individual_compound",
+      "evidence_directness": "direct_experimental",
+      "relevance_category": "COMPOUND_MENTION_ONLY",
+      "stance": "supporting",
+      "experimental_model": "clinical trial",
+      "metadata": {
+        "authors": [
+          "Sadri MS",
+          "Hajimirza M."
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.21203/rs.3.rs-10891612/v1",
+        "query": "\"paracetamol\""
+      }
+    },
+    {
+      "record_id": "8e6ac01e-5174-423d-9aa0-ba7cd37c110b",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42125338",
+      "title": "Severe Acute Liver Injury Following Repeated Supratherapeutic Paracetamol Ingestion in a Child: A Case Report from a Resource-Limited Setting.",
+      "content": "<h4>Introduction</h4>Paracetamol is commonly used in children and is generally considered safe when given at recommended doses. However, repeated supratherapeutic ingestion over several days can lead to acute liver injury that develops gradually and presents with nonspecific symptoms, making early recognition difficult, particularly in resource-limited settings.<h4>Case presentation</h4>We describe a previously healthy two-year-old boy who presented with vomiting, abdominal pain, and lethargy after a recent febrile illness. Caregiver history revealed that paracetamol syrup had been given every two hours for three consecutive days to control persistent fever. This resulted in an estimated daily dose of 103 mg/kg and a cumulative dose of 309 mg/kg. Laboratory evaluation at presentation showed severe hepatocellular injury with alanine aminotransferase 3760 U/L, aspartate aminotransferase 3240 U/L, total bilirubin 8.9 mg/dL, direct bilirubin 4.8 mg/dL, prothrombin time 20 seconds, and international normalized ratio 1.9. Serum paracetamol concentration was unavailable. Based on the clinical history and biochemical findings, intravenous N-acetylcysteine therapy was started promptly. L...",
+      "compound_name": "paracetamol",
+      "run_id": "0a5cd9f455684d389d0814ea69102d81",
+      "pmid": "42125338",
+      "pmc_id": "PMC13159941",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-06T17:25:02.213129+00:00",
+      "content_hash": "e0a606c5982a079d5ab77a0e96b9213f9a7e3d8854982376577c56c508cf231c",
+      "relevance_score": 0.667,
+      "evidence_tier": "related_work",
+      "evidence_directness": "direct_experimental",
+      "relevance_category": "COMPOUND_MENTION_ONLY",
+      "stance": "supporting",
+      "experimental_model": "rat",
+      "metadata": {
+        "authors": [
+          "Hassan RA",
+          "Hassan FA",
+          "Saleh MS",
+          "Hassan WM",
+          "Elmi AH"
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.2147/imcrj.s603740",
+        "query": "\"paracetamol\" AND \"happens\""
+      }
+    }
+  ],
+  "source_status": {
+    "pubchem": "AVAILABLE",
+    "dailymed": "AVAILABLE",
+    "pubmed": "AVAILABLE",
+    "europepmc": "AVAILABLE"
+  },
+  "evidence_validation_score": 0,
+  "answer_relevance_score": 0,
+  "claim_verdicts": [
+    {
+      "claim_id": "a2-1",
+      "decision": "NEEDS_REVISION",
+      "claim_verdict": "NOT_EVALUABLE",
+      "evidence_validation_score": 0,
+      "answer_relevance_score": 0,
+      "rationale": "The claim is not relevant to the topic of paracetamol and aspirin.",
+      "evidence_ids": [
+        "a5c1d5f4-ed28-427c-86c5-b2be5344b1a7"
+      ],
+      "warnings": []
+    }
+  ],
+  "router_result": {
+    "original_query": "what happens if human takes both aspirin and paracetamol at a time",
+    "compound_name": "aspirin",
+    "intent_type": "AMBIGUOUS",
+    "workflow": "B",
+    "confidence": 0.4,
+    "is_ambiguous": true,
+    "ambiguity_reason": "Query intent is ambiguous or open-ended.",
+    "routing_rationale": "Low-confidence/ambiguous query routed conservatively to Workflow B.",
+    "compounds": [
+      "aspirin",
+      "paracetamol"
+    ],
+    "compound_synonyms": {
+      "aspirin": [
+        "acetylsalicylic acid",
+        "asa"
+      ],
+      "paracetamol": [
+        "acetaminophen",
+        "apap"
+      ]
+    },
+    "parent_compound": null,
+    "proposed_modification": null,
+    "modification_position": null,
+    "comparator": null,
+    "structure_resolution_status": "resolved",
+    "excipients": [],
+    "proposed_effects": [],
+    "targets_pathways": [],
+    "experimental_context": [
+      "human"
+    ],
+    "requested_outputs": [
+      "scientific evidence summary"
+    ],
+    "comparison_requested": false,
+    "combination_requested": false
+  },
+  "intent_type": "AMBIGUOUS",
+  "evidence_package": {
+    "original_hypothesis": "what happens if human takes both aspirin and paracetamol at a time",
+    "router_extraction": {
+      "original_query": "what happens if human takes both aspirin and paracetamol at a time",
+      "compound_name": "aspirin",
+      "intent_type": "AMBIGUOUS",
+      "workflow": "B",
+      "confidence": 0.4,
+      "is_ambiguous": true,
+      "ambiguity_reason": "Query intent is ambiguous or open-ended.",
+      "routing_rationale": "Low-confidence/ambiguous query routed conservatively to Workflow B.",
+      "compounds": [
+        "aspirin",
+        "paracetamol"
+      ],
+      "compound_synonyms": {
+        "aspirin": [
+          "acetylsalicylic acid",
+          "asa"
+        ],
+        "paracetamol": [
+          "acetaminophen",
+          "apap"
+        ]
+      },
+      "parent_compound": null,
+      "proposed_modification": null,
+      "modification_position": null,
+      "comparator": null,
+      "structure_resolution_status": "resolved",
+      "excipients": [],
+      "proposed_effects": [],
+      "targets_pathways": [],
+      "experimental_context": [
+        "human"
+      ],
+      "requested_outputs": [
+        "scientific evidence summary"
+      ],
+      "comparison_requested": false,
+      "combination_requested": false
+    },
+    "compounds": {
+      "aspirin": {
+        "pubchem": {
+          "found": true,
+          "compound_name": "aspirin",
+          "cid": 2244,
+          "pubchem_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+          "molecular_formula": "C9H8O4",
+          "molecular_weight": 180.16,
+          "iupac_name": "2-acetyloxybenzoic acid",
+          "inchikey": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
+          "canonical_smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+          "isomeric_smiles": null,
+          "xlogp": 1.2,
+          "tpsa": 63.6,
+          "hbond_donor_count": 1,
+          "hbond_acceptor_count": 4,
+          "synonyms": [
+            "aspirin",
+            "ACETYLSALICYLIC ACID",
+            "50-78-2",
+            "2-Acetoxybenzoic acid",
+            "2-(Acetyloxy)benzoic acid",
+            "Acylpyrin",
+            "Acetophen",
+            "O-Acetylsalicylic acid",
+            "Acenterine",
+            "o-Acetoxybenzoic acid"
+          ],
+          "pharmacology_notes": [
+            "**Effects on pain and fever**  Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans.  Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disruption of the production and prevention of release of prostaglandins in inflammation, this drug may stop their action at pain receptors, preventing symptoms of pain. Acetylsalicylic acid is considered an antipyretic agent because of its ability to interfere with the production of brain prostaglandin E1. Prostaglandin E1 is known to be an extremely powerful fever-inducing agent.   **Effects on platelet aggregation**  The inhibition of platelet aggregation by ASA occurs because of its interference with thromboxane A2 in platelets, caused by COX-1 inhibition. Thromboxane A2 is an important lipid responsible for platelet aggregation, which can lead to clot formation and future risk of heart attack or stroke.   **A note on cancer prevention**  ASA has been studied in recent years to determine its effect on the prevention of various malignancies. In general, acetylsalicylic acid is involved in the interference of various cancer signaling pathways, sometimes inducing or upregulating tumor suppressor genes. Results of various studies suggest that there are beneficial effects of long-term ASA use in the prevention of several types of cancer, including stomach, colorectal, pancreatic, and liver cancers.   Research is ongoing.",
+            "Anti-inflammatory agents that are non-steroidal in nature. In addition to anti-inflammatory actions, they have analgesic, antipyretic, and platelet-inhibitory actions. They act by blocking the synthesis of prostaglandins by inhibiting cyclooxygenase, which converts arachidonic acid to cyclic endoperoxides, precursors of prostaglandins. Inhibition of prostaglandin synthesis accounts for their analgesic, antipyretic, and platelet-inhibitory actions; other mechanisms may contribute to their anti-inflammatory effects.",
+            "Fibrinolysin or agents that convert plasminogen to FIBRINOLYSIN.",
+            "Drugs or agents which antagonize or impair any mechanism leading to blood platelet aggregation, whether during the phases of activation and shape change or following the dense-granule release reaction and stimulation of the prostaglandin-thromboxane system.",
+            "Compounds or agents that combine with cyclooxygenase (PROSTAGLANDIN-ENDOPEROXIDE SYNTHASES) and thereby prevent its substrate-enzyme combination with arachidonic acid and the formation of eicosanoids, prostaglandins, and thromboxanes."
+          ],
+          "safety_notes": [
+            "This chemical does not meet GHS hazard criteria for 0.3% (1  of 315) of reports.",
+            "Warning",
+            "H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral]",
+            "H315 (20.6%): Causes skin irritation [Warning Skin corrosion/irritation]"
+          ],
+          "structure_png_b64": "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"
+        },
+        "dailymed": {
+          "label_status": "AVAILABLE",
+          "drug_name": "aspirin",
+          "setid": "513ea306-74c6-96e3-e063-6394a90a8262",
+          "title": "ADULT LOW DOSE CHEWABLE ASPIRIN (ASPIRIN) TABLET, CHEWABLE [FARMACIAS DE SIMILARES TX LLC]",
+          "published_date": "Dec 04, 2026",
+          "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=513ea306-74c6-96e3-e063-6394a90a8262",
+          "sections": {},
+          "message": "DailyMed SPL retrieved (setid=513ea306-74c6-96e3-e063-6394a90a8262)."
+        },
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "pubchem_source_ids": [
+          "b33b1f5d-f746-4efe-ab23-ee59b9382896",
+          "f99f05d3-de25-4d67-9ea6-447bba019302",
+          "ec36ecdf-5fea-4221-950e-2c8f8ad471d4"
+        ],
+        "dailymed_source_ids": [
+          "187abf20-76d1-4ebe-9872-78178a94bad5"
+        ]
+      },
+      "paracetamol": {
+        "pubchem": {
+          "found": true,
+          "compound_name": "paracetamol",
+          "cid": 1983,
+          "pubchem_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983",
+          "molecular_formula": "C8H9NO2",
+          "molecular_weight": 151.16,
+          "iupac_name": "N-(4-hydroxyphenyl)acetamide",
+          "inchikey": "RZVAJINKPMORJF-UHFFFAOYSA-N",
+          "canonical_smiles": "CC(=O)NC1=CC=C(C=C1)O",
+          "isomeric_smiles": null,
+          "xlogp": 0.5,
+          "tpsa": 49.3,
+          "hbond_donor_count": 2,
+          "hbond_acceptor_count": 2,
+          "synonyms": [
+            "acetaminophen",
+            "Paracetamol",
+            "4-Acetamidophenol",
+            "103-90-2",
+            "N-(4-Hydroxyphenyl)acetamide",
+            "Tylenol",
+            "APAP",
+            "Acetaminofen",
+            "4'-Hydroxyacetanilide",
+            "Datril"
+          ],
+          "pharmacology_notes": [
+            "Animal and clinical studies have determined that acetaminophen has both antipyretic and analgesic effects. This drug has been shown to lack anti-inflammatory effects. As opposed to the _salicylate_ drug class, acetaminophen does not disrupt tubular secretion of uric acid and does not affect acid-base balance if taken at the recommended doses. Acetaminophen does not disrupt hemostasis and does not have inhibitory activities against platelet aggregation. Allergic reactions are rare occurrences following acetaminophen use.",
+            "Drugs that are used to reduce body temperature in fever.",
+            "A subclass of analgesic agents that typically do not bind to OPIOID RECEPTORS and are not addictive. Many non-narcotic analgesics are offered as NONPRESCRIPTION DRUGS.",
+            "N02BE01",
+            "N - Nervous system"
+          ],
+          "safety_notes": [
+            "This chemical does not meet GHS hazard criteria for 1.2% (5  of 432) of reports.",
+            "Warning",
+            "H302 (98.1%): Harmful if swallowed [Warning Acute toxicity, oral]",
+            "H315 (17.4%): Causes skin irritation [Warning Skin corrosion/irritation]"
+          ],
+          "structure_png_b64": "iVBORw0KGgoAAAANSUhEUgAAASwAAAEsCAMAAAE5pE7RAAABaFBMVEX19fUAAABmi4sAAP9iYmKTk5PExMQxMTH/AADv8PC9zMx+nZ2wwsKMjIzS0tIjIyNGRkavr69paWmiovjv7/WDg4NycnIQEBDl5eUhISHU1NSjo6NSUlK0tLRBQUFJSfz+CwuWlvienp5XV1fk5OQRERE0NDTBwcH3tbX17e34oKD+AQH6bW313d3+AwP5jo56enp7e3v17+/4lJT5kpL3sbH3r6/9GRn+ExP3s7P+FRX7WFj6dXX7UVHZ2fb8Ozv8RUX15eX8SUn8Pz/21NT229v+CQn+Bwf8Njb6aGj6YmL8MjL4o6P9Kir5e3v4lpb4mpr5fX39MDD5hYX5gYH22dn6bGz22NhpafuMjPnS0vYjI/5GRvyvr/j5jIz7aWn+IyP20tL5k5P7YmL4r6/8Rkb9MTH3xMQJCf4bG/1YWPsBAf5UVPvCwvc3N/wHB/53d/rr6/UeHv0ZGf2YmPiOjvkmJv0wMP0qPPTTAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAGbElEQVR4nO3dh3vTRhjH8VPkFRJnGEPZWYQEEmhpaUsXlJYOSktb6GCPsrr3+PcryVZs2ZJ9ryXrztH38zxx7MfK+c3PljVO0imFgnhh2ASz3k/D+3k+bMI/W7+2h0zmahSlP5mT5WQNdVSvOVXZ0JzQSkf8m+r88AnnNBvM9F1QNc1XzdBU/i8JjNuM5nSaX7awXdl0AWmc/3b4NHxRAzBpZnbn7rwqtdamU3C7l74PlNq6kqax6MPNqynaynS1QHPdP/e2slINbh21lrah7kV4Ra2mbQ4y4f6QRjbN1b0viMzYOg9luMFeUy9m0k7Xd7RVbQEAAFhkWu3pPKhod4UNaWvRv3HU4zSteX501Z3w/hOlLt9I0daFyHbtuXSrr9Ft5OU0TQG95of2z+sKZsS0+6qijqduoRreKamzqRvryHCbG+iTupst1cI1QbU1i6cV7PjKbO/QYiWrloAY17Jr6tL1TJqJrEenbWsqw7YyrAsAAAAAAGAXmp5Rs3E7UBYdpQ5VY57IR2xZ7VP7ShWlyvvzrijQV9a9m92PKn4PjYHz/Ha4btLRzQ+V2nzLVHGu+iv5oOuTy0qdya+WSWDpiWuWlmXjcfOKsmQoS1vD7xA1uGyOE551b3DZ3Ksc7c4Ols0nzJSyI/5N8z9k6/kWAgATbX/CAUvet+xiRie6jap6KPrYXxhpXJkmDwvhnWp7oWiNVkAlC4+tsnE1UFGWDGVJmNyNNYCVZb327mkb6/Jq+uIb00XEeP+jU6ZL6EjaAW6YpWUBAAAAAAAAAABMGEv7YilLgrIkKEuCsiQoS4KyJChLwtaykg7hzcVUwsBb815RR8ZxLUM98WX5Z/34p4/0Hlmcm7iywsOs/cIyu6SrTExZnQOtg3OAnuVaT1tfWXcij/zAvsuxnChXNV21slepm/d6n3ro3xg7nrH5w69+WTGePAiOZ7yWzTgqQs2l3/6JL8tn7DDL5tIfbnJZ5y+p6xpDD2avuaT+Sy7LrqM/AQAAJtJiw+hmdIJgK8zgZnSsnU1DY5vRMRrhCAcGN6P7dJ8aHGxGLyROmqOe/Vh+YI05I5V0iTlj2S/M7Pne8ad2++9kPZMBNUaTuB+yOujJsRv4ypTV98oDXpuy+l6ZsvRRlgRlSVCWBGVJWLuoHvCMwU7hhK0cf03a6Gpz3GUV/TXphsF15sDR3jEuHfMXuQpErvZo/P3rshaO4+m/fzZdLbN1EUqn7wqVpp3dCH7ZFFXLuo1FeVbtev8AAMAk2Lp85YbpGvqZGydkoHPbVpZl6/Alm8tXTZfQJelQa8NsLctjuoYYtqZlZ1kAAAAAAAAAAAAAAAAAAAAAAGByWToUg50IS4CwBAhLgLAECEuAsAQIS4CwBAhLgLAECEuAsAQIS4CwBAhLwHH2mS7BkOmpGe92dmqP9l/UvU/WgdLBw+OryVqysOYWFuZUqRoMrFE5dqx/gI3dbXqqRSOsulMP75ad1gVJDx8sHRhbafbR/GQFH6mISrU9Rso+x9xYrDnTCetW5yMV1Z4h1fNnjzMvbCI03e8vKLUSjrp6++7d24MmLzv3ux69cXH5w48/HWN1lmm67k+/hGG5tzT+4tHTp4+COy+//uZJ79dnZ74eY31WabpLP7t7VwaM5xvnvn9BxFdqb/v3P69tj6MwG3lhqd/df4VhBV6tveP/+rJmZCBpE/yw1N/uKGGpU1vvfXD6k9pXmReF3cI1XcAkISwBwhIgLAHCEiAsAfYcCxCWAGEJEJYAYQkQlgBhCRCWvnph+5yF2p1eBe1zlqhHOr0K2Oesq6cftZh9zlrKMf2oXX3OqzmXY7GwY3nAU4vrCZ3ShbLz8UkUHgSyMf/S+MuxWJjDMGGicydsGE3bhAEz34DJjy+sjaccq42wkl52Rv3LSTf6v1zQsEb7twlL+JcFQ1gChCVAWAKEJUBYAoQlQFgChCVAWAKEJcCGtABhCYj7UcPdpfUChiXrR23vgO4/7bBItPpR23uU60mnHRbJwH7U9sxX7I9Uj/h+1PbMF9cDW3C9/ajtmU/YCVQcvf2ow3tgi63Tj6rbA1tsfj8qM5++Qq53joqwBAhLgLAECEuAsAQIS4CwBAhLoGa6gElCWAKEhTEo2rXoUijetehSKN616FIo3rXo0uBadMiC/KrdBUZYAoQlQFgChAUAAAAAAAAA2NX+B5QxSV0iWdFOAAAAAElFTkSuQmCC"
+        },
+        "dailymed": {
+          "label_status": "AVAILABLE",
+          "drug_name": "paracetamol",
+          "setid": "bf001b70-6164-1ec9-e053-2a95a90a1274",
+          "title": "AC FAST (PARACETAMOL) CAPSULE, COATED [GRIMANN SA DE CV]",
+          "published_date": "Apr 05, 2021",
+          "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bf001b70-6164-1ec9-e053-2a95a90a1274",
+          "sections": {},
+          "message": "DailyMed SPL retrieved (setid=bf001b70-6164-1ec9-e053-2a95a90a1274)."
+        },
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "pubchem_source_ids": [
+          "2cae2273-0a8b-4fdc-af42-e0c42a2a37e6",
+          "6216c471-f605-4daf-a23b-d80b3827228f",
+          "da0361c3-fec9-4feb-bad7-976a77db647f"
+        ],
+        "dailymed_source_ids": [
+          "16ee9911-8953-47f4-b4ef-3c49c98c14ae"
+        ]
+      }
+    },
+    "direct_studies": [
+      {
+        "record_id": "160801f7-c418-46a8-927b-cae29edfb180",
+        "provider": "pubmed",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/3312930/",
+        "title": "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects.",
+        "content": "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. (Medical toxicology and adverse drug experience, 1987).",
+        "compound_name": "aspirin",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "pmid": "3312930",
+        "pmc_id": null,
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-06T17:22:41.580847+00:00",
+        "content_hash": "f7bdfcb3b5b2b66f3056b17ce1d6d9d17509774a10475d8f521ddc239d87edaf",
+        "relevance_score": 3.5893,
+        "evidence_tier": "direct_hypothesis",
+        "evidence_directness": "direct_experimental",
+        "relevance_category": "EXACT_DIRECT_EVIDENCE",
+        "stance": "neutral",
+        "experimental_model": "rat",
+        "metadata": {
+          "authors": [
+            "Fowler PD"
+          ],
+          "year": "1987",
+          "journal": "Medical toxicology and adverse drug experience",
+          "query": "\"aspirin\" AND \"paracetamol\""
+        }
+      },
+      {
+        "record_id": "4d26a5df-23b9-414f-8d5a-0c5441495857",
+        "provider": "pubmed",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/7680103/",
+        "title": "The genetic toxicology of paracetamol and aspirin: a review.",
+        "content": "The genetic toxicology of paracetamol and aspirin: a review. (Mutation research, 1993).",
+        "compound_name": "aspirin",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "pmid": "7680103",
+        "pmc_id": null,
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-06T17:22:41.580847+00:00",
+        "content_hash": "648584062af7127d1a995585bd8931dba4a08893a7fb92741a03acd39ff36a77",
+        "relevance_score": 2.9643,
+        "evidence_tier": "direct_hypothesis",
+        "evidence_directness": "indirect_mechanistic",
+        "relevance_category": "EXACT_DIRECT_EVIDENCE",
+        "stance": "neutral",
+        "experimental_model": "",
+        "metadata": {
+          "authors": [
+            "Giri AK"
+          ],
+          "year": "1993",
+          "journal": "Mutation research",
+          "query": "\"aspirin\" AND \"paracetamol\""
+        }
+      },
+      {
+        "record_id": "a5c1d5f4-ed28-427c-86c5-b2be5344b1a7",
+        "provider": "pubmed",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/9536767/",
+        "title": "Oral analgesics: aspirin and paracetamol.",
+        "content": "Oral analgesics: aspirin and paracetamol. (Nursing times, 1998).",
+        "compound_name": "aspirin",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "pmid": "9536767",
+        "pmc_id": null,
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-06T17:22:41.580847+00:00",
+        "content_hash": "61d57c058a964478e85aa6e67f23ec0075c6bef91af4019cbed7213e06e74151",
+        "relevance_score": 2.9643,
+        "evidence_tier": "direct_hypothesis",
+        "evidence_directness": "indirect_mechanistic",
+        "relevance_category": "EXACT_DIRECT_EVIDENCE",
+        "stance": "neutral",
+        "experimental_model": "",
+        "metadata": {
+          "authors": [
+            "Courtenay M"
+          ],
+          "year": "1998",
+          "journal": "Nursing times",
+          "query": "\"aspirin\" AND \"paracetamol\""
+        }
+      }
+    ],
+    "individual_compound_studies": [
+      {
+        "record_id": "9fa0cb57-6f02-4a46-9479-c5880f8ccd56",
+        "provider": "europepmc",
+        "source_url": "",
+        "title": "Comparison of Ketamine-Paracetamol and Fentanyl-Paracetamol Combinations versus Paracetamol Monotherapy for Postoperative Pain Control via Patient-Controlled Analgesia in Femoral Fracture Surgery: A Randomized Controlled Trial",
+        "content": "<title>Abstract</title> <p> <bold>Background</bold> : Acute pain after femoral fracture surgery is a major clinical challenge. Although patient-controlled analgesia (PCA) with opioids is standard, adverse effects limit its use. Ketamine, an N-methyl-D-aspartate (NMDA) receptor antagonist without respiratory depression, may be a valuable adjunct. This randomized trial compared the efficacy of ketamine-paracetamol and fentanyl-paracetamol combinations versus paracetamol monotherapy. <bold>Methods</bold> : In this double-blind randomized controlled trial, 60 patients undergoing femoral fracture fixation were randomized to paracetamol alone (control), fentanyl (1 µg/kg) + paracetamol, or ketamine (0.3 mg/kg) + paracetamol via PCA. Pain was assessed using the Visual Analog Scale (VAS), and sedation using the Ramsay Sedation Scale at 0, 2, 6, 12, 18, and 24 hours postoperatively. Data were analyzed using repeated-measures ANCOVA and generalized estimating equations (GEE). <bold>Results</bold> : Both combinations significantly reduced pain versus control (P < 0.001), with no difference between combinations (P = 1.000). Adjusted mean pain scores were 4.80 ± 0.24 (control), 3.60 ± 0.20 (...",
+        "compound_name": "paracetamol",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "pmid": null,
+        "pmc_id": null,
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-06T17:24:17.247944+00:00",
+        "content_hash": "71c4e04f2c326ced5594e38bfb026fd73d77ea6a26cb785038d0be0c4c54a01e",
+        "relevance_score": 0.667,
+        "evidence_tier": "individual_compound",
+        "evidence_directness": "direct_experimental",
+        "relevance_category": "COMPOUND_MENTION_ONLY",
+        "stance": "supporting",
+        "experimental_model": "clinical trial",
+        "metadata": {
+          "authors": [
+            "Sadri MS",
+            "Hajimirza M."
+          ],
+          "year": "2026",
+          "journal": "",
+          "doi": "10.21203/rs.3.rs-10891612/v1",
+          "query": "\"paracetamol\""
+        }
+      }
+    ],
+    "related_studies": [
+      {
+        "record_id": "8e6ac01e-5174-423d-9aa0-ba7cd37c110b",
+        "provider": "europepmc",
+        "source_url": "https://europepmc.org/article/MED/42125338",
+        "title": "Severe Acute Liver Injury Following Repeated Supratherapeutic Paracetamol Ingestion in a Child: A Case Report from a Resource-Limited Setting.",
+        "content": "<h4>Introduction</h4>Paracetamol is commonly used in children and is generally considered safe when given at recommended doses. However, repeated supratherapeutic ingestion over several days can lead to acute liver injury that develops gradually and presents with nonspecific symptoms, making early recognition difficult, particularly in resource-limited settings.<h4>Case presentation</h4>We describe a previously healthy two-year-old boy who presented with vomiting, abdominal pain, and lethargy after a recent febrile illness. Caregiver history revealed that paracetamol syrup had been given every two hours for three consecutive days to control persistent fever. This resulted in an estimated daily dose of 103 mg/kg and a cumulative dose of 309 mg/kg. Laboratory evaluation at presentation showed severe hepatocellular injury with alanine aminotransferase 3760 U/L, aspartate aminotransferase 3240 U/L, total bilirubin 8.9 mg/dL, direct bilirubin 4.8 mg/dL, prothrombin time 20 seconds, and international normalized ratio 1.9. Serum paracetamol concentration was unavailable. Based on the clinical history and biochemical findings, intravenous N-acetylcysteine therapy was started promptly. L...",
+        "compound_name": "paracetamol",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "pmid": "42125338",
+        "pmc_id": "PMC13159941",
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-06T17:25:02.213129+00:00",
+        "content_hash": "e0a606c5982a079d5ab77a0e96b9213f9a7e3d8854982376577c56c508cf231c",
+        "relevance_score": 0.667,
+        "evidence_tier": "related_work",
+        "evidence_directness": "direct_experimental",
+        "relevance_category": "COMPOUND_MENTION_ONLY",
+        "stance": "supporting",
+        "experimental_model": "rat",
+        "metadata": {
+          "authors": [
+            "Hassan RA",
+            "Hassan FA",
+            "Saleh MS",
+            "Hassan WM",
+            "Elmi AH"
+          ],
+          "year": "2026",
+          "journal": "",
+          "doi": "10.2147/imcrj.s603740",
+          "query": "\"paracetamol\" AND \"happens\""
+        }
+      }
+    ],
+    "kg_guided_studies": [],
+    "graph_paths": [],
+    "graph_edges": [],
+    "supporting_findings": [
+      {
+        "record_id": "9fa0cb57-6f02-4a46-9479-c5880f8ccd56",
+        "provider": "europepmc",
+        "source_url": "",
+        "title": "Comparison of Ketamine-Paracetamol and Fentanyl-Paracetamol Combinations versus Paracetamol Monotherapy for Postoperative Pain Control via Patient-Controlled Analgesia in Femoral Fracture Surgery: A Randomized Controlled Trial",
+        "content": "<title>Abstract</title> <p> <bold>Background</bold> : Acute pain after femoral fracture surgery is a major clinical challenge. Although patient-controlled analgesia (PCA) with opioids is standard, adverse effects limit its use. Ketamine, an N-methyl-D-aspartate (NMDA) receptor antagonist without respiratory depression, may be a valuable adjunct. This randomized trial compared the efficacy of ketamine-paracetamol and fentanyl-paracetamol combinations versus paracetamol monotherapy. <bold>Methods</bold> : In this double-blind randomized controlled trial, 60 patients undergoing femoral fracture fixation were randomized to paracetamol alone (control), fentanyl (1 µg/kg) + paracetamol, or ketamine (0.3 mg/kg) + paracetamol via PCA. Pain was assessed using the Visual Analog Scale (VAS), and sedation using the Ramsay Sedation Scale at 0, 2, 6, 12, 18, and 24 hours postoperatively. Data were analyzed using repeated-measures ANCOVA and generalized estimating equations (GEE). <bold>Results</bold> : Both combinations significantly reduced pain versus control (P < 0.001), with no difference between combinations (P = 1.000). Adjusted mean pain scores were 4.80 ± 0.24 (control), 3.60 ± 0.20 (...",
+        "compound_name": "paracetamol",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "pmid": null,
+        "pmc_id": null,
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-06T17:24:17.247944+00:00",
+        "content_hash": "71c4e04f2c326ced5594e38bfb026fd73d77ea6a26cb785038d0be0c4c54a01e",
+        "relevance_score": 0.667,
+        "evidence_tier": "individual_compound",
+        "evidence_directness": "direct_experimental",
+        "relevance_category": "COMPOUND_MENTION_ONLY",
+        "stance": "supporting",
+        "experimental_model": "clinical trial",
+        "metadata": {
+          "authors": [
+            "Sadri MS",
+            "Hajimirza M."
+          ],
+          "year": "2026",
+          "journal": "",
+          "doi": "10.21203/rs.3.rs-10891612/v1",
+          "query": "\"paracetamol\""
+        }
+      },
+      {
+        "record_id": "8e6ac01e-5174-423d-9aa0-ba7cd37c110b",
+        "provider": "europepmc",
+        "source_url": "https://europepmc.org/article/MED/42125338",
+        "title": "Severe Acute Liver Injury Following Repeated Supratherapeutic Paracetamol Ingestion in a Child: A Case Report from a Resource-Limited Setting.",
+        "content": "<h4>Introduction</h4>Paracetamol is commonly used in children and is generally considered safe when given at recommended doses. However, repeated supratherapeutic ingestion over several days can lead to acute liver injury that develops gradually and presents with nonspecific symptoms, making early recognition difficult, particularly in resource-limited settings.<h4>Case presentation</h4>We describe a previously healthy two-year-old boy who presented with vomiting, abdominal pain, and lethargy after a recent febrile illness. Caregiver history revealed that paracetamol syrup had been given every two hours for three consecutive days to control persistent fever. This resulted in an estimated daily dose of 103 mg/kg and a cumulative dose of 309 mg/kg. Laboratory evaluation at presentation showed severe hepatocellular injury with alanine aminotransferase 3760 U/L, aspartate aminotransferase 3240 U/L, total bilirubin 8.9 mg/dL, direct bilirubin 4.8 mg/dL, prothrombin time 20 seconds, and international normalized ratio 1.9. Serum paracetamol concentration was unavailable. Based on the clinical history and biochemical findings, intravenous N-acetylcysteine therapy was started promptly. L...",
+        "compound_name": "paracetamol",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "pmid": "42125338",
+        "pmc_id": "PMC13159941",
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-06T17:25:02.213129+00:00",
+        "content_hash": "e0a606c5982a079d5ab77a0e96b9213f9a7e3d8854982376577c56c508cf231c",
+        "relevance_score": 0.667,
+        "evidence_tier": "related_work",
+        "evidence_directness": "direct_experimental",
+        "relevance_category": "COMPOUND_MENTION_ONLY",
+        "stance": "supporting",
+        "experimental_model": "rat",
+        "metadata": {
+          "authors": [
+            "Hassan RA",
+            "Hassan FA",
+            "Saleh MS",
+            "Hassan WM",
+            "Elmi AH"
+          ],
+          "year": "2026",
+          "journal": "",
+          "doi": "10.2147/imcrj.s603740",
+          "query": "\"paracetamol\" AND \"happens\""
+        }
+      }
+    ],
+    "contradicting_findings": [],
+    "neutral_findings": [
+      {
+        "record_id": "160801f7-c418-46a8-927b-cae29edfb180",
+        "provider": "pubmed",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/3312930/",
+        "title": "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects.",
+        "content": "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. (Medical toxicology and adverse drug experience, 1987).",
+        "compound_name": "aspirin",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "pmid": "3312930",
+        "pmc_id": null,
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-06T17:22:41.580847+00:00",
+        "content_hash": "f7bdfcb3b5b2b66f3056b17ce1d6d9d17509774a10475d8f521ddc239d87edaf",
+        "relevance_score": 3.5893,
+        "evidence_tier": "direct_hypothesis",
+        "evidence_directness": "direct_experimental",
+        "relevance_category": "EXACT_DIRECT_EVIDENCE",
+        "stance": "neutral",
+        "experimental_model": "rat",
+        "metadata": {
+          "authors": [
+            "Fowler PD"
+          ],
+          "year": "1987",
+          "journal": "Medical toxicology and adverse drug experience",
+          "query": "\"aspirin\" AND \"paracetamol\""
+        }
+      },
+      {
+        "record_id": "4d26a5df-23b9-414f-8d5a-0c5441495857",
+        "provider": "pubmed",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/7680103/",
+        "title": "The genetic toxicology of paracetamol and aspirin: a review.",
+        "content": "The genetic toxicology of paracetamol and aspirin: a review. (Mutation research, 1993).",
+        "compound_name": "aspirin",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "pmid": "7680103",
+        "pmc_id": null,
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-06T17:22:41.580847+00:00",
+        "content_hash": "648584062af7127d1a995585bd8931dba4a08893a7fb92741a03acd39ff36a77",
+        "relevance_score": 2.9643,
+        "evidence_tier": "direct_hypothesis",
+        "evidence_directness": "indirect_mechanistic",
+        "relevance_category": "EXACT_DIRECT_EVIDENCE",
+        "stance": "neutral",
+        "experimental_model": "",
+        "metadata": {
+          "authors": [
+            "Giri AK"
+          ],
+          "year": "1993",
+          "journal": "Mutation research",
+          "query": "\"aspirin\" AND \"paracetamol\""
+        }
+      },
+      {
+        "record_id": "a5c1d5f4-ed28-427c-86c5-b2be5344b1a7",
+        "provider": "pubmed",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/9536767/",
+        "title": "Oral analgesics: aspirin and paracetamol.",
+        "content": "Oral analgesics: aspirin and paracetamol. (Nursing times, 1998).",
+        "compound_name": "aspirin",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "pmid": "9536767",
+        "pmc_id": null,
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-06T17:22:41.580847+00:00",
+        "content_hash": "61d57c058a964478e85aa6e67f23ec0075c6bef91af4019cbed7213e06e74151",
+        "relevance_score": 2.9643,
+        "evidence_tier": "direct_hypothesis",
+        "evidence_directness": "indirect_mechanistic",
+        "relevance_category": "EXACT_DIRECT_EVIDENCE",
+        "stance": "neutral",
+        "experimental_model": "",
+        "metadata": {
+          "authors": [
+            "Courtenay M"
+          ],
+          "year": "1998",
+          "journal": "Nursing times",
+          "query": "\"aspirin\" AND \"paracetamol\""
+        }
+      }
+    ],
+    "toxicity_contexts": [
+      {
+        "compound_name": "aspirin",
+        "dose": "Not specified",
+        "exposure": "Not specified",
+        "route": "Not specified",
+        "species": "Not specified",
+        "duration": "Not specified",
+        "endpoint": "Not specified",
+        "finding": "This chemical does not meet GHS hazard criteria for 0.3% (1  of 315) of reports.",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "compound_name": "aspirin",
+        "dose": "Not specified",
+        "exposure": "Not specified",
+        "route": "Not specified",
+        "species": "Not specified",
+        "duration": "Not specified",
+        "endpoint": "Not specified",
+        "finding": "Warning",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "compound_name": "aspirin",
+        "dose": "Not specified",
+        "exposure": "acute",
+        "route": "oral",
+        "species": "Not specified",
+        "duration": "Not specified",
+        "endpoint": "Not specified",
+        "finding": "H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral]",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "compound_name": "aspirin",
+        "dose": "Not specified",
+        "exposure": "Not specified",
+        "route": "Not specified",
+        "species": "Not specified",
+        "duration": "Not specified",
+        "endpoint": "Not specified",
+        "finding": "H315 (20.6%): Causes skin irritation [Warning Skin corrosion/irritation]",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "compound_name": "paracetamol",
+        "dose": "Not specified",
+        "exposure": "Not specified",
+        "route": "Not specified",
+        "species": "Not specified",
+        "duration": "Not specified",
+        "endpoint": "Not specified",
+        "finding": "This chemical does not meet GHS hazard criteria for 1.2% (5  of 432) of reports.",
+        "source_id": "PubChem CID 1983",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983#section=Safety-and-Hazards",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "compound_name": "paracetamol",
+        "dose": "Not specified",
+        "exposure": "Not specified",
+        "route": "Not specified",
+        "species": "Not specified",
+        "duration": "Not specified",
+        "endpoint": "Not specified",
+        "finding": "Warning",
+        "source_id": "PubChem CID 1983",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983#section=Safety-and-Hazards",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "compound_name": "paracetamol",
+        "dose": "Not specified",
+        "exposure": "acute",
+        "route": "oral",
+        "species": "Not specified",
+        "duration": "Not specified",
+        "endpoint": "Not specified",
+        "finding": "H302 (98.1%): Harmful if swallowed [Warning Acute toxicity, oral]",
+        "source_id": "PubChem CID 1983",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983#section=Safety-and-Hazards",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "compound_name": "paracetamol",
+        "dose": "Not specified",
+        "exposure": "Not specified",
+        "route": "Not specified",
+        "species": "Not specified",
+        "duration": "Not specified",
+        "endpoint": "Not specified",
+        "finding": "H315 (17.4%): Causes skin irritation [Warning Skin corrosion/irritation]",
+        "source_id": "PubChem CID 1983",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983#section=Safety-and-Hazards",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      }
+    ],
+    "relevance_rationale": [
+      "Prioritized 5 records across 4 adapters; direct_evidence_found=True, kg_fallback_triggered=False."
+    ],
+    "coverage": {
+      "compounds_covered": [
+        "aspirin",
+        "paracetamol"
+      ],
+      "compounds_missing": [],
+      "direct_evidence_found": true,
+      "endpoints_covered": [],
+      "experimental_models_present": true,
+      "supporting_count": 0,
+      "contradicting_count": 0,
+      "graph_fallback_triggered": false,
+      "missing_information": [],
+      "sufficiency_status": "SUFFICIENT"
+    },
+    "source_status": {
+      "pubchem": "AVAILABLE",
+      "dailymed": "AVAILABLE",
+      "pubmed": "AVAILABLE",
+      "europepmc": "AVAILABLE"
+    },
+    "adapter_errors": {
+      "europepmc": "ReadTimeout"
+    },
+    "retrieved_at": "2026-12-06T17:25:47.493871+00:00",
+    "run_id": "0a5cd9f455684d389d0814ea69102d81",
+    "study_compounds": [
+      {
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "evidence_id": "160801f7-c418-46a8-927b-cae29edfb180",
+        "compound_name": "aspirin",
+        "role": "mentioned",
+        "resolution_status": "resolved",
+        "pubchem_cid": 2244,
+        "inchikey": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
+        "smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+        "structure_png_b64": null,
+        "structure_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_excerpt": "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. Aspirin, paracetamol and  … Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. (Medical toxicology and a … Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. Aspirin, paracetamol and  … Aspirin,"
+      },
+      {
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "evidence_id": "160801f7-c418-46a8-927b-cae29edfb180",
+        "compound_name": "paracetamol",
+        "role": "mentioned",
+        "resolution_status": "resolved",
+        "pubchem_cid": 1983,
+        "inchikey": "RZVAJINKPMORJF-UHFFFAOYSA-N",
+        "smiles": "CC(=O)NC1=CC=C(C=C1)O",
+        "structure_png_b64": null,
+        "structure_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983",
+        "evidence_excerpt": "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. Aspirin, paracetamol and non-steroidal … Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. (Medical toxicology and adverse drug e … Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. Aspirin, p"
+      },
+      {
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "evidence_id": "4d26a5df-23b9-414f-8d5a-0c5441495857",
+        "compound_name": "aspirin",
+        "role": "mentioned",
+        "resolution_status": "resolved",
+        "pubchem_cid": 2244,
+        "inchikey": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
+        "smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+        "structure_png_b64": null,
+        "structure_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_excerpt": "The genetic toxicology of paracetamol and aspirin: a review. The genetic toxicology of paracetamol and aspirin: a review. (Mutation research, 1993). … The genetic toxicology of paracetamol and aspirin: a review. The genetic toxicology of paracetamol and aspirin: a review. (Mutation research, 1993). … The genetic toxicology of paracetamol and aspirin: a review. The genetic toxicology of paracetamol and aspirin: a review. (Mutation research, 1993). … The genetic toxicology of paracetamol and aspir"
+      },
+      {
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "evidence_id": "4d26a5df-23b9-414f-8d5a-0c5441495857",
+        "compound_name": "paracetamol",
+        "role": "mentioned",
+        "resolution_status": "resolved",
+        "pubchem_cid": 1983,
+        "inchikey": "RZVAJINKPMORJF-UHFFFAOYSA-N",
+        "smiles": "CC(=O)NC1=CC=C(C=C1)O",
+        "structure_png_b64": null,
+        "structure_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983",
+        "evidence_excerpt": "The genetic toxicology of paracetamol and aspirin: a review. The genetic toxicology of paracetamol and aspirin: a review. (Mutation research, 1993). … The genetic toxicology of paracetamol and aspirin: a review. The genetic toxicology of paracetamol and aspirin: a review. (Mutation research, 1993). … The genetic toxicology of paracetamol and aspirin: a review. The genetic toxicology of paracetamol and aspirin: a review. (Mutation research, 1993). … The genetic toxicology of paracetamol and aspir"
+      },
+      {
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "evidence_id": "a5c1d5f4-ed28-427c-86c5-b2be5344b1a7",
+        "compound_name": "aspirin",
+        "role": "mentioned",
+        "resolution_status": "resolved",
+        "pubchem_cid": 2244,
+        "inchikey": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
+        "smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+        "structure_png_b64": null,
+        "structure_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_excerpt": "Oral analgesics: aspirin and paracetamol. Oral analgesics: aspirin and paracetamol. (Nursing times, 1998). … Oral analgesics: aspirin and paracetamol. Oral analgesics: aspirin and paracetamol. (Nursing times, 1998). … Oral analgesics: aspirin and paracetamol. Oral analgesics: aspirin and paracetamol. (Nursing times, 1998). … Oral analgesics: aspirin and paracetamol. Oral analgesics: aspirin and paracetamol. (Nursing times, 1998)."
+      },
+      {
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "evidence_id": "a5c1d5f4-ed28-427c-86c5-b2be5344b1a7",
+        "compound_name": "paracetamol",
+        "role": "mentioned",
+        "resolution_status": "resolved",
+        "pubchem_cid": 1983,
+        "inchikey": "RZVAJINKPMORJF-UHFFFAOYSA-N",
+        "smiles": "CC(=O)NC1=CC=C(C=C1)O",
+        "structure_png_b64": null,
+        "structure_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983",
+        "evidence_excerpt": "Oral analgesics: aspirin and paracetamol. Oral analgesics: aspirin and paracetamol. (Nursing times, 1998). … Oral analgesics: aspirin and paracetamol. Oral analgesics: aspirin and paracetamol. (Nursing times, 1998). … Oral analgesics: aspirin and paracetamol. Oral analgesics: aspirin and paracetamol. (Nursing times, 1998). … Oral analgesics: aspirin and paracetamol. Oral analgesics: aspirin and paracetamol. (Nursing times, 1998)."
+      },
+      {
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "evidence_id": "9fa0cb57-6f02-4a46-9479-c5880f8ccd56",
+        "compound_name": "paracetamol",
+        "role": "tested_separately",
+        "resolution_status": "resolved",
+        "pubchem_cid": 1983,
+        "inchikey": "RZVAJINKPMORJF-UHFFFAOYSA-N",
+        "smiles": "CC(=O)NC1=CC=C(C=C1)O",
+        "structure_png_b64": null,
+        "structure_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983",
+        "evidence_excerpt": "Comparison of Ketamine-Paracetamol and Fentanyl-Paracetamol Combinations versus Paracetamol Monotherapy for Postoperative Pain Control via Patient-Control … Comparison of Ketamine-Paracetamol and Fentanyl-Paracetamol Combinations versus Paracetamol Monotherapy for Postoperative Pain Control via Patient-Controlled Analgesia in Femoral  … Comparison of Ketamine-Paracetamol and Fentanyl-Paracetamol Combinations versus Paracetamol Monotherapy for Postoperative Pain Control via Patient-Controlled Ana"
+      },
+      {
+        "run_id": "0a5cd9f455684d389d0814ea69102d81",
+        "evidence_id": "8e6ac01e-5174-423d-9aa0-ba7cd37c110b",
+        "compound_name": "paracetamol",
+        "role": "mentioned",
+        "resolution_status": "resolved",
+        "pubchem_cid": 1983,
+        "inchikey": "RZVAJINKPMORJF-UHFFFAOYSA-N",
+        "smiles": "CC(=O)NC1=CC=C(C=C1)O",
+        "structure_png_b64": null,
+        "structure_source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983",
+        "evidence_excerpt": "Severe Acute Liver Injury Following Repeated Supratherapeutic Paracetamol Ingestion in a Child: A Case Report from a Resource-Limited Setting. <h4>Introduction</h4>Paracetamol is commonly used  …  Supratherapeutic Paracetamol Ingestion in a Child: A Case Report from a Resource-Limited Setting. <h4>Introduction</h4>Paracetamol is commonly used in children and is generally considered safe when given at recommended doses. However, repeated suprat … o presented with vomiting, abdominal pain, and let"
+      }
+    ]
+  },
+  "graph_data": {
+    "schema_version": 3,
+    "node_count": 43,
+    "edge_count": 51,
+    "nodes": [
+      {
+        "id": "compound:aspirin",
+        "node_type": "compound",
+        "label": "aspirin"
+      },
+      {
+        "id": "enzyme:cox-1",
+        "node_type": "enzyme",
+        "label": "cox-1"
+      },
+      {
+        "id": "enzyme:cox-2",
+        "node_type": "enzyme",
+        "label": "cox-2"
+      },
+      {
+        "id": "pathway:prostaglandin synthesis",
+        "node_type": "pathway",
+        "label": "prostaglandin synthesis"
+      },
+      {
+        "id": "endpoint:anti-inflammatory activity",
+        "node_type": "endpoint",
+        "label": "anti-inflammatory activity"
+      },
+      {
+        "id": "compound:triflusal",
+        "node_type": "compound",
+        "label": "triflusal"
+      },
+      {
+        "id": "pathway:nf-kb",
+        "node_type": "pathway",
+        "label": "nf-kb"
+      },
+      {
+        "id": "compound:ibuprofen",
+        "node_type": "compound",
+        "label": "ibuprofen"
+      },
+      {
+        "id": "compound:paracetamol",
+        "node_type": "compound",
+        "label": "paracetamol"
+      },
+      {
+        "id": "metabolite:napqi",
+        "node_type": "metabolite",
+        "label": "napqi"
+      },
+      {
+        "id": "enzyme:cyp2e1",
+        "node_type": "enzyme",
+        "label": "cyp2e1"
+      },
+      {
+        "id": "compound:metformin",
+        "node_type": "compound",
+        "label": "metformin"
+      },
+      {
+        "id": "pathway:ampk",
+        "node_type": "pathway",
+        "label": "ampk"
+      },
+      {
+        "id": "publication:pubchem compound summary: aspirin (cid 2244)",
+        "node_type": "publication",
+        "label": "PubChem Compound Summary: aspirin (CID 2244)",
+        "title": "PubChem Compound Summary: aspirin (CID 2244)",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "provider": "pubchem"
+      },
+      {
+        "id": "publication:pubchem pharmacology & biochemistry: aspirin",
+        "node_type": "publication",
+        "label": "PubChem Pharmacology & Biochemistry: aspirin",
+        "title": "PubChem Pharmacology & Biochemistry: aspirin",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "provider": "pubchem"
+      },
+      {
+        "id": "pathway:thromboxane pathway",
+        "node_type": "pathway",
+        "label": "thromboxane pathway"
+      },
+      {
+        "id": "publication:pubchem safety & hazards: aspirin",
+        "node_type": "publication",
+        "label": "PubChem Safety & Hazards: aspirin",
+        "title": "PubChem Safety & Hazards: aspirin",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards",
+        "provider": "pubchem"
+      },
+      {
+        "id": "publication:513ea306-74c6-96e3-e063-6394a90a8262",
+        "node_type": "publication",
+        "label": "513ea306-74c6-96e3-e063-6394a90a8262",
+        "title": "DailyMed SPL Record: ADULT LOW DOSE CHEWABLE ASPIRIN (ASPIRIN) TABLET, CHEWABLE [FARMACIAS DE SIMILARES TX LLC]",
+        "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=513ea306-74c6-96e3-e063-6394a90a8262",
+        "provider": "dailymed"
+      },
+      {
+        "id": "publication:pubchem compound summary: paracetamol (cid 1983)",
+        "node_type": "publication",
+        "label": "PubChem Compound Summary: paracetamol (CID 1983)",
+        "title": "PubChem Compound Summary: paracetamol (CID 1983)",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983",
+        "provider": "pubchem"
+      },
+      {
+        "id": "publication:pubchem pharmacology & biochemistry: paracetamol",
+        "node_type": "publication",
+        "label": "PubChem Pharmacology & Biochemistry: paracetamol",
+        "title": "PubChem Pharmacology & Biochemistry: paracetamol",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983#section=Pharmacology-and-Biochemistry",
+        "provider": "pubchem"
+      },
+      {
+        "id": "publication:pubchem safety & hazards: paracetamol",
+        "node_type": "publication",
+        "label": "PubChem Safety & Hazards: paracetamol",
+        "title": "PubChem Safety & Hazards: paracetamol",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983#section=Safety-and-Hazards",
+        "provider": "pubchem"
+      },
+      {
+        "id": "publication:bf001b70-6164-1ec9-e053-2a95a90a1274",
+        "node_type": "publication",
+        "label": "bf001b70-6164-1ec9-e053-2a95a90a1274",
+        "title": "DailyMed SPL Record: AC FAST (PARACETAMOL) CAPSULE, COATED [GRIMANN SA DE CV]",
+        "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bf001b70-6164-1ec9-e053-2a95a90a1274",
+        "provider": "dailymed"
+      },
+      {
+        "id": "publication:19949916",
+        "node_type": "publication",
+        "label": "19949916",
+        "title": "Ibuprofen: pharmacology, efficacy and safety.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/19949916/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:3312930",
+        "node_type": "publication",
+        "label": "3312930",
+        "title": "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/3312930/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:7003571",
+        "node_type": "publication",
+        "label": "7003571",
+        "title": "Paracetamol.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/7003571/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:7680103",
+        "node_type": "publication",
+        "label": "7680103",
+        "title": "The genetic toxicology of paracetamol and aspirin: a review.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/7680103/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:9536767",
+        "node_type": "publication",
+        "label": "9536767",
+        "title": "Oral analgesics: aspirin and paracetamol.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/9536767/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:32580960",
+        "node_type": "publication",
+        "label": "32580960",
+        "title": "Aspirin in Primary Prevention of Cardiovascular Events.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/32580960/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:17241655",
+        "node_type": "publication",
+        "label": "17241655",
+        "title": "Aspirin resistance.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/17241655/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:36099932",
+        "node_type": "publication",
+        "label": "36099932",
+        "title": "Aspirin and cancer: biological mechanisms and clinical outcomes.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/36099932/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:27888917",
+        "node_type": "publication",
+        "label": "27888917",
+        "title": "Aspirin-Exacerbated Respiratory Disease.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/27888917/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:19069170",
+        "node_type": "publication",
+        "label": "19069170",
+        "title": "[Aspirin resistance].",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/19069170/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:37436926",
+        "node_type": "publication",
+        "label": "37436926",
+        "title": "Paracetamol (acetaminophen) overdose and hepatotoxicity: mechanism, treatment, prevention measures, and estimates of burden of disease.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/37436926/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "disease:hepatotoxicity",
+        "node_type": "disease",
+        "label": "hepatotoxicity"
+      },
+      {
+        "id": "publication:15662292",
+        "node_type": "publication",
+        "label": "15662292",
+        "title": "Mechanism of action of paracetamol.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/15662292/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:7002186",
+        "node_type": "publication",
+        "label": "7002186",
+        "title": "Kinetics and metabolism of paracetamol and phenacetin.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/7002186/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:34901318",
+        "node_type": "publication",
+        "label": "34901318",
+        "title": "Paracetamol (acetaminophen): A familiar drug with an unexplained mechanism of action.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/34901318/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:40740590",
+        "node_type": "publication",
+        "label": "40740590",
+        "title": "Paracetamol and Caffeine Combination in Pain Management: A Narrative Review.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/40740590/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:comparison of ketamine-paracetamol and fentanyl-paracetamol",
+        "node_type": "publication",
+        "label": "Comparison of Ketamine-Paracetamol and Fentanyl-Paracetamol",
+        "title": "Comparison of Ketamine-Paracetamol and Fentanyl-Paracetamol Combinations versus Paracetamol Monotherapy for Postoperative Pain Control via Patient-Controlled Analgesia in Femoral Fracture Surgery: A Randomized Controlled Trial",
+        "source_url": "",
+        "provider": "europepmc"
+      },
+      {
+        "id": "publication:43140011",
+        "node_type": "publication",
+        "label": "43140011",
+        "title": "Massive paracetamol overdose in a neonate without acute liver injury: Pharmacokinetic and metabolite analysis.",
+        "source_url": "https://europepmc.org/article/MED/43140011",
+        "provider": "europepmc"
+      },
+      {
+        "id": "publication:43089122",
+        "node_type": "publication",
+        "label": "43089122",
+        "title": "Hepatoprotective Effects of Idebenone Against Paracetamol-Induced Liver Injury: Association with Nrf2/HO-1 and NF-κB Signaling Pathways.",
+        "source_url": "https://europepmc.org/article/MED/43089122",
+        "provider": "europepmc"
+      },
+      {
+        "id": "publication:43011396",
+        "node_type": "publication",
+        "label": "43011396",
+        "title": "Intravenous Paracetamol for Perioperative Shivering Prophylaxis in Patients Undergoing Spinal Anesthesia: A Prospective, Randomized, Double-Blind Controlled Trial.",
+        "source_url": "https://europepmc.org/article/MED/43011396",
+        "provider": "europepmc"
+      },
+      {
+        "id": "publication:43135806",
+        "node_type": "publication",
+        "label": "43135806",
+        "title": "Photocatalytic degradation of paracetamol over Ag/CoFe&lt;sub&gt;2&lt;/sub&gt;O&lt;sub&gt;4&lt;/sub&gt;/SBA-15 catalysts.",
+        "source_url": "https://europepmc.org/article/MED/43135806",
+        "provider": "europepmc"
+      }
+    ],
+    "edges": [
+      {
+        "from": "compound:aspirin",
+        "to": "enzyme:cox-1",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-1",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_passage": "Aspirin irreversibly acetylates cyclooxygenase-1 (COX-1), inhibiting prostaglandin and thromboxane synthesis.",
+        "experimental_model": "In vitro & clinical pharmacology",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "enzyme:cox-2",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-2",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_passage": "Aspirin acetylates cyclooxygenase-2 (COX-2), modulating inflammatory mediator production.",
+        "experimental_model": "In vitro & clinical pharmacology",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:pubchem compound summary: aspirin (cid 2244)",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "PubChem Compound Summary: aspirin (CID 2244)",
+        "object_type": "publication",
+        "source_id": "b33b1f5d-f746-4efe-ab23-ee59b9382896",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_passage": "PubChem CID 2244 (aspirin): Formula C9H8O4; MW 180.16 g/mol; IUPAC 2-acetyloxybenzoic acid; SMILES CC(=O)OC1=CC=CC=C1C(=O)O; XLogP 1.2; TPSA 63.6.",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:pubchem pharmacology & biochemistry: aspirin",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "PubChem Pharmacology & Biochemistry: aspirin",
+        "object_type": "publication",
+        "source_id": "f99f05d3-de25-4d67-9ea6-447bba019302",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "evidence_passage": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have ",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:pubchem safety & hazards: aspirin",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "PubChem Safety & Hazards: aspirin",
+        "object_type": "publication",
+        "source_id": "ec36ecdf-5fea-4221-950e-2c8f8ad471d4",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards",
+        "evidence_passage": "This chemical does not meet GHS hazard criteria for 0.3% (1 of 315) of reports. Warning H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral] H315 (20.6%): Causes skin irritation [Warning Skin corrosion/irritation]",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:513ea306-74c6-96e3-e063-6394a90a8262",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "513ea306-74c6-96e3-e063-6394a90a8262",
+        "object_type": "publication",
+        "source_id": "187abf20-76d1-4ebe-9872-78178a94bad5",
+        "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=513ea306-74c6-96e3-e063-6394a90a8262",
+        "evidence_passage": "FDA Structured Product Labeling entry for aspirin (DailyMed setid: 513ea306-74c6-96e3-e063-6394a90a8262).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:19949916",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "19949916",
+        "object_type": "publication",
+        "source_id": "88d52746-68cc-4477-b352-0bc43d30db27",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/19949916/",
+        "evidence_passage": "Ibuprofen: pharmacology, efficacy and safety. (Inflammopharmacology, 2009).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:3312930",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "3312930",
+        "object_type": "publication",
+        "source_id": "160801f7-c418-46a8-927b-cae29edfb180",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/3312930/",
+        "evidence_passage": "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. (Medical toxicology and adverse drug experience, 1987).",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:7003571",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "7003571",
+        "object_type": "publication",
+        "source_id": "6a533667-77ee-41e1-a7fe-31aa8809c344",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/7003571/",
+        "evidence_passage": "Paracetamol. (Postgraduate medical journal, 1980).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:7680103",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "7680103",
+        "object_type": "publication",
+        "source_id": "4d26a5df-23b9-414f-8d5a-0c5441495857",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/7680103/",
+        "evidence_passage": "The genetic toxicology of paracetamol and aspirin: a review. (Mutation research, 1993).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:9536767",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "9536767",
+        "object_type": "publication",
+        "source_id": "a5c1d5f4-ed28-427c-86c5-b2be5344b1a7",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/9536767/",
+        "evidence_passage": "Oral analgesics: aspirin and paracetamol. (Nursing times, 1998).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:32580960",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "32580960",
+        "object_type": "publication",
+        "source_id": "85aa6560-9e74-4477-a889-702ed31c4b53",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/32580960/",
+        "evidence_passage": "Aspirin in Primary Prevention of Cardiovascular Events. (Clinical medicine & research, 2020).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:17241655",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "17241655",
+        "object_type": "publication",
+        "source_id": "c73d1eed-b7f5-4efa-b0f0-9ffa1f51edda",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/17241655/",
+        "evidence_passage": "Aspirin resistance. (Thrombosis research, 2007).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:36099932",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "36099932",
+        "object_type": "publication",
+        "source_id": "2bcb942c-c781-4020-bfcf-38d0dc75a0c7",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/36099932/",
+        "evidence_passage": "Aspirin and cancer: biological mechanisms and clinical outcomes. (Open biology, 2022).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:27888917",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "27888917",
+        "object_type": "publication",
+        "source_id": "ac41da6c-5598-40ba-8914-cf28f3cea9e7",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/27888917/",
+        "evidence_passage": "Aspirin-Exacerbated Respiratory Disease. (Otolaryngologic clinics of North America, 2017).",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:19069170",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "19069170",
+        "object_type": "publication",
+        "source_id": "e860b93b-a5be-4b22-a9ef-2b1777cb24b1",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/19069170/",
+        "evidence_passage": "[Aspirin resistance]. (Brain and nerve = Shinkei kenkyu no shinpo, 2008).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "enzyme:cox-2",
+        "to": "pathway:prostaglandin synthesis",
+        "subject": "cox-2",
+        "subject_type": "enzyme",
+        "relation": "mediates",
+        "object": "prostaglandin synthesis",
+        "object_type": "pathway",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_passage": "Cyclooxygenase-2 catalyzes prostaglandin synthesis involved in inflammatory signaling.",
+        "experimental_model": "Biochemical pharmacology",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "pathway:prostaglandin synthesis",
+        "to": "endpoint:anti-inflammatory activity",
+        "subject": "prostaglandin synthesis",
+        "subject_type": "pathway",
+        "relation": "regulates",
+        "object": "anti-inflammatory activity",
+        "object_type": "endpoint",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_passage": "Inhibition of prostaglandin synthesis underlies NSAID anti-inflammatory activity.",
+        "experimental_model": "Pharmacology",
+        "species": "Human",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:triflusal",
+        "to": "compound:aspirin",
+        "subject": "triflusal",
+        "subject_type": "compound",
+        "relation": "fluorinated_analog_of",
+        "object": "aspirin",
+        "object_type": "compound",
+        "source_id": "PubChem CID 9458",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/9458",
+        "evidence_passage": "Triflusal (2-acetyloxy-4-(trifluoromethyl)benzoic acid) is a trifluoromethyl-substituted salicylate analog of aspirin.",
+        "experimental_model": "Chemical & pharmacological classification",
+        "species": "Human",
+        "evidence_type": "curated_structural",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:triflusal",
+        "to": "enzyme:cox-1",
+        "subject": "triflusal",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-1",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 9458",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/9458",
+        "evidence_passage": "Triflusal inhibits platelet cyclooxygenase-1 and modulates NF-kappaB signaling.",
+        "experimental_model": "Preclinical & clinical pharmacology",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:triflusal",
+        "to": "pathway:nf-kb",
+        "subject": "triflusal",
+        "subject_type": "compound",
+        "relation": "modulates",
+        "object": "nf-kb",
+        "object_type": "pathway",
+        "source_id": "PubChem CID 9458",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/9458",
+        "evidence_passage": "Triflusal inhibits NF-kappaB activation, reducing pro-inflammatory cytokine expression.",
+        "experimental_model": "Cellular & animal models",
+        "species": "Human / Rodent",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:ibuprofen",
+        "to": "enzyme:cox-1",
+        "subject": "ibuprofen",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-1",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 3672",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/3672",
+        "evidence_passage": "Ibuprofen is a non-selective reversible inhibitor of COX-1 and COX-2.",
+        "experimental_model": "Enzymatic & clinical studies",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:ibuprofen",
+        "to": "enzyme:cox-2",
+        "subject": "ibuprofen",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-2",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 3672",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/3672",
+        "evidence_passage": "Inhibition of COX-2 reduces prostaglandin synthesis at sites of inflammation.",
+        "experimental_model": "Enzymatic & clinical studies",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "metabolite:napqi",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "metabolized_to",
+        "object": "napqi",
+        "object_type": "metabolite",
+        "source_id": "PubChem CID 1983",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983",
+        "evidence_passage": "CYP2E1 oxidizes paracetamol to the reactive metabolite NAPQI, detoxified by glutathione.",
+        "experimental_model": "Hepatic microsome & clinical toxicology",
+        "species": "Human / Rodent",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "enzyme:cyp2e1",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "substrate_of",
+        "object": "cyp2e1",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 1983",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983",
+        "evidence_passage": "CYP2E1 mediates oxidative bioactivation of acetaminophen in overdose.",
+        "experimental_model": "Hepatic metabolism assays",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "publication:pubchem compound summary: paracetamol (cid 1983)",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "PubChem Compound Summary: paracetamol (CID 1983)",
+        "object_type": "publication",
+        "source_id": "2cae2273-0a8b-4fdc-af42-e0c42a2a37e6",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983",
+        "evidence_passage": "PubChem CID 1983 (paracetamol): Formula C8H9NO2; MW 151.16 g/mol; IUPAC N-(4-hydroxyphenyl)acetamide; SMILES CC(=O)NC1=CC=C(C=C1)O; XLogP 0.5; TPSA 49.3.",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "publication:pubchem pharmacology & biochemistry: paracetamol",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "PubChem Pharmacology & Biochemistry: paracetamol",
+        "object_type": "publication",
+        "source_id": "6216c471-f605-4daf-a23b-d80b3827228f",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983#section=Pharmacology-and-Biochemistry",
+        "evidence_passage": "Animal and clinical studies have determined that acetaminophen has both antipyretic and analgesic effects. This drug has been shown to lack anti-inflammatory effects. As opposed to the _salicylate_ drug class, acetaminophen does not disrupt",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "publication:pubchem safety & hazards: paracetamol",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "PubChem Safety & Hazards: paracetamol",
+        "object_type": "publication",
+        "source_id": "da0361c3-fec9-4feb-bad7-976a77db647f",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983#section=Safety-and-Hazards",
+        "evidence_passage": "This chemical does not meet GHS hazard criteria for 1.2% (5 of 432) of reports. Warning H302 (98.1%): Harmful if swallowed [Warning Acute toxicity, oral] H315 (17.4%): Causes skin irritation [Warning Skin corrosion/irritation]",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "publication:bf001b70-6164-1ec9-e053-2a95a90a1274",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "bf001b70-6164-1ec9-e053-2a95a90a1274",
+        "object_type": "publication",
+        "source_id": "16ee9911-8953-47f4-b4ef-3c49c98c14ae",
+        "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bf001b70-6164-1ec9-e053-2a95a90a1274",
+        "evidence_passage": "FDA Structured Product Labeling entry for paracetamol (DailyMed setid: bf001b70-6164-1ec9-e053-2a95a90a1274).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "publication:3312930",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "3312930",
+        "object_type": "publication",
+        "source_id": "160801f7-c418-46a8-927b-cae29edfb180",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/3312930/",
+        "evidence_passage": "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. (Medical toxicology and adverse drug experience, 1987).",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "publication:7003571",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "7003571",
+        "object_type": "publication",
+        "source_id": "6a533667-77ee-41e1-a7fe-31aa8809c344",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/7003571/",
+        "evidence_passage": "Paracetamol. (Postgraduate medical journal, 1980).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "publication:7680103",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "7680103",
+        "object_type": "publication",
+        "source_id": "4d26a5df-23b9-414f-8d5a-0c5441495857",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/7680103/",
+        "evidence_passage": "The genetic toxicology of paracetamol and aspirin: a review. (Mutation research, 1993).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "publication:9536767",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "9536767",
+        "object_type": "publication",
+        "source_id": "a5c1d5f4-ed28-427c-86c5-b2be5344b1a7",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/9536767/",
+        "evidence_passage": "Oral analgesics: aspirin and paracetamol. (Nursing times, 1998).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "publication:37436926",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "37436926",
+        "object_type": "publication",
+        "source_id": "7ddaab38-b497-4ac7-8017-4b7a34eafa8b",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/37436926/",
+        "evidence_passage": "Paracetamol (acetaminophen) overdose and hepatotoxicity: mechanism, treatment, prevention measures, and estimates of burden of disease. (Expert opinion on drug metabolism & toxicology, 2023).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "publication:15662292",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "15662292",
+        "object_type": "publication",
+        "source_id": "536f5baf-03f1-4cc0-99f8-252bc18563fd",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/15662292/",
+        "evidence_passage": "Mechanism of action of paracetamol. (American journal of therapeutics, 2005).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "publication:7002186",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "7002186",
+        "object_type": "publication",
+        "source_id": "43b9bf0c-cd32-4257-badc-5c9b3c7f5bb0",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/7002186/",
+        "evidence_passage": "Kinetics and metabolism of paracetamol and phenacetin. (British journal of clinical pharmacology, 1980).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "publication:34901318",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "34901318",
+        "object_type": "publication",
+        "source_id": "e29b3c86-36db-4bf6-839e-4fc786aa5989",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/34901318/",
+        "evidence_passage": "Paracetamol (acetaminophen): A familiar drug with an unexplained mechanism of action. (Temperature (Austin, Tex.), 2021).",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "publication:40740590",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "40740590",
+        "object_type": "publication",
+        "source_id": "2b5d291b-d9ae-4b59-80c8-199a2f2c4ee6",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/40740590/",
+        "evidence_passage": "Paracetamol and Caffeine Combination in Pain Management: A Narrative Review. (Pain research & management, 2025).",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "publication:comparison of ketamine-paracetamol and fentanyl-paracetamol",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "Comparison of Ketamine-Paracetamol and Fentanyl-Paracetamol ",
+        "object_type": "publication",
+        "source_id": "9fa0cb57-6f02-4a46-9479-c5880f8ccd56",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/",
+        "evidence_passage": "<title>Abstract</title> <p> <bold>Background</bold> : Acute pain after femoral fracture surgery is a major clinical challenge. Although patient-controlled analgesia (PCA) with opioids is standard, adverse effects limit its use. Ketamine, an",
+        "experimental_model": "clinical trial",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "publication:43140011",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "43140011",
+        "object_type": "publication",
+        "source_id": "85098ed9-603b-4e82-8c5d-0a3a3b6f1db5",
+        "source_url": "https://europepmc.org/article/MED/43140011",
+        "evidence_passage": "Massive paracetamol overdose in neonates is rare, and its toxicokinetics are poorly characterized. We report an accidental massive paracetamol overdose in an 11-day-old term neonate, including detailed pharmacokinetic and quantitative metab",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "publication:43089122",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "43089122",
+        "object_type": "publication",
+        "source_id": "82ae510a-6e42-4256-b16c-87b3f3bb3e8f",
+        "source_url": "https://europepmc.org/article/MED/43089122",
+        "evidence_passage": "Paracetamol overdose is a common cause of acute liver injury and is closely associated with oxidative stress and inflammation. Idebenone is a coenzyme Q10 analogue with antioxidant and mitochondrial protective properties. This study aimed t",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "publication:43011396",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "43011396",
+        "object_type": "publication",
+        "source_id": "094317cd-b058-43de-a6e8-5bcf02618cda",
+        "source_url": "https://europepmc.org/article/MED/43011396",
+        "evidence_passage": "<h4>Background</h4>Perioperative shivering (POS) is a common, distressing complication of spinal anesthesia (SA), but a standard prevention has not been identified. This study aimed to determine whether intravenous (IV) paracetamol prevents",
+        "experimental_model": "clinical trial",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "publication:43135806",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "43135806",
+        "object_type": "publication",
+        "source_id": "127695bb-28b9-4f18-96e9-cec1d4238386",
+        "source_url": "https://europepmc.org/article/MED/43135806",
+        "evidence_passage": "An advanced heterogeneous Ag/CoFe<sub>2</sub>O<sub>4</sub>/SBA-15 photocatalyst was developed and characterized for application in the photodegradation of paracetamol. X-ray diffraction (XRD) analysis confirmed the formation of the cobalt f",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "compound:metformin",
+        "to": "pathway:ampk",
+        "subject": "metformin",
+        "subject_type": "compound",
+        "relation": "activates",
+        "object": "ampk",
+        "object_type": "pathway",
+        "source_id": "PubChem CID 4091",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/4091",
+        "evidence_passage": "Metformin activates AMP-activated protein kinase (AMPK), suppressing hepatic gluconeogenesis.",
+        "experimental_model": "Hepatocyte & clinical studies",
+        "species": "Human / Rodent",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "publication:pubchem pharmacology & biochemistry: aspirin",
+        "to": "enzyme:cox-1",
+        "subject": "PubChem Pharmacology & Biochemistry: aspirin",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "cox-1",
+        "object_type": "enzyme",
+        "source_id": "f99f05d3-de25-4d67-9ea6-447bba019302",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "evidence_passage": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have ",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "publication:pubchem pharmacology & biochemistry: aspirin",
+        "to": "enzyme:cox-2",
+        "subject": "PubChem Pharmacology & Biochemistry: aspirin",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "cox-2",
+        "object_type": "enzyme",
+        "source_id": "f99f05d3-de25-4d67-9ea6-447bba019302",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "evidence_passage": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have ",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "publication:pubchem pharmacology & biochemistry: aspirin",
+        "to": "pathway:prostaglandin synthesis",
+        "subject": "PubChem Pharmacology & Biochemistry: aspirin",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "prostaglandin synthesis",
+        "object_type": "pathway",
+        "source_id": "f99f05d3-de25-4d67-9ea6-447bba019302",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "evidence_passage": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have ",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "publication:pubchem pharmacology & biochemistry: aspirin",
+        "to": "pathway:thromboxane pathway",
+        "subject": "PubChem Pharmacology & Biochemistry: aspirin",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "thromboxane pathway",
+        "object_type": "pathway",
+        "source_id": "f99f05d3-de25-4d67-9ea6-447bba019302",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "evidence_passage": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have ",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "publication:pubchem pharmacology & biochemistry: paracetamol",
+        "to": "endpoint:anti-inflammatory activity",
+        "subject": "PubChem Pharmacology & Biochemistry: paracetamol",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "anti-inflammatory activity",
+        "object_type": "endpoint",
+        "source_id": "6216c471-f605-4daf-a23b-d80b3827228f",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983#section=Pharmacology-and-Biochemistry",
+        "evidence_passage": "Animal and clinical studies have determined that acetaminophen has both antipyretic and analgesic effects. This drug has been shown to lack anti-inflammatory effects. As opposed to the _salicylate_ drug class, acetaminophen does not disrupt",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "publication:3312930",
+        "to": "endpoint:anti-inflammatory activity",
+        "subject": "3312930",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "anti-inflammatory activity",
+        "object_type": "endpoint",
+        "source_id": "160801f7-c418-46a8-927b-cae29edfb180",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/3312930/",
+        "evidence_passage": "Aspirin, paracetamol and non-steroidal anti-inflammatory drugs. A comparative review of side effects. (Medical toxicology and adverse drug experience, 1987).",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      },
+      {
+        "from": "publication:37436926",
+        "to": "disease:hepatotoxicity",
+        "subject": "37436926",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "hepatotoxicity",
+        "object_type": "disease",
+        "source_id": "7ddaab38-b497-4ac7-8017-4b7a34eafa8b",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/37436926/",
+        "evidence_passage": "Paracetamol (acetaminophen) overdose and hepatotoxicity: mechanism, treatment, prevention measures, and estimates of burden of disease. (Expert opinion on drug metabolism & toxicology, 2023).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified",
+        "run_id": "0a5cd9f455684d389d0814ea69102d81"
+      }
+    ]
+  },
+  "toxicity_contexts": [
+    {
+      "compound_name": "aspirin",
+      "dose": "Not specified",
+      "exposure": "Not specified",
+      "route": "Not specified",
+      "species": "Not specified",
+      "duration": "Not specified",
+      "endpoint": "Not specified",
+      "finding": "This chemical does not meet GHS hazard criteria for 0.3% (1  of 315) of reports.",
+      "source_id": "PubChem CID 2244",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards",
+      "run_id": "0a5cd9f455684d389d0814ea69102d81"
+    },
+    {
+      "compound_name": "aspirin",
+      "dose": "Not specified",
+      "exposure": "Not specified",
+      "route": "Not specified",
+      "species": "Not specified",
+      "duration": "Not specified",
+      "endpoint": "Not specified",
+      "finding": "Warning",
+      "source_id": "PubChem CID 2244",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards",
+      "run_id": "0a5cd9f455684d389d0814ea69102d81"
+    },
+    {
+      "compound_name": "aspirin",
+      "dose": "Not specified",
+      "exposure": "acute",
+      "route": "oral",
+      "species": "Not specified",
+      "duration": "Not specified",
+      "endpoint": "Not specified",
+      "finding": "H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral]",
+      "source_id": "PubChem CID 2244",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards",
+      "run_id": "0a5cd9f455684d389d0814ea69102d81"
+    },
+    {
+      "compound_name": "aspirin",
+      "dose": "Not specified",
+      "exposure": "Not specified",
+      "route": "Not specified",
+      "species": "Not specified",
+      "duration": "Not specified",
+      "endpoint": "Not specified",
+      "finding": "H315 (20.6%): Causes skin irritation [Warning Skin corrosion/irritation]",
+      "source_id": "PubChem CID 2244",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards",
+      "run_id": "0a5cd9f455684d389d0814ea69102d81"
+    },
+    {
+      "compound_name": "paracetamol",
+      "dose": "Not specified",
+      "exposure": "Not specified",
+      "route": "Not specified",
+      "species": "Not specified",
+      "duration": "Not specified",
+      "endpoint": "Not specified",
+      "finding": "This chemical does not meet GHS hazard criteria for 1.2% (5  of 432) of reports.",
+      "source_id": "PubChem CID 1983",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983#section=Safety-and-Hazards",
+      "run_id": "0a5cd9f455684d389d0814ea69102d81"
+    },
+    {
+      "compound_name": "paracetamol",
+      "dose": "Not specified",
+      "exposure": "Not specified",
+      "route": "Not specified",
+      "species": "Not specified",
+      "duration": "Not specified",
+      "endpoint": "Not specified",
+      "finding": "Warning",
+      "source_id": "PubChem CID 1983",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983#section=Safety-and-Hazards",
+      "run_id": "0a5cd9f455684d389d0814ea69102d81"
+    },
+    {
+      "compound_name": "paracetamol",
+      "dose": "Not specified",
+      "exposure": "acute",
+      "route": "oral",
+      "species": "Not specified",
+      "duration": "Not specified",
+      "endpoint": "Not specified",
+      "finding": "H302 (98.1%): Harmful if swallowed [Warning Acute toxicity, oral]",
+      "source_id": "PubChem CID 1983",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983#section=Safety-and-Hazards",
+      "run_id": "0a5cd9f455684d389d0814ea69102d81"
+    },
+    {
+      "compound_name": "paracetamol",
+      "dose": "Not specified",
+      "exposure": "Not specified",
+      "route": "Not specified",
+      "species": "Not specified",
+      "duration": "Not specified",
+      "endpoint": "Not specified",
+      "finding": "H315 (17.4%): Causes skin irritation [Warning Skin corrosion/irritation]",
+      "source_id": "PubChem CID 1983",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983#section=Safety-and-Hazards",
+      "run_id": "0a5cd9f455684d389d0814ea69102d81"
+    }
+  ],
+  "execution_path": [
+    {
+      "stage": "agent0",
+      "status": "completed",
+      "workflow": "B"
+    },
+    {
+      "stage": "routing",
+      "status": "validated",
+      "selected_mode": "hypothesis"
+    },
+    {
+      "stage": "agent1",
+      "status": "completed",
+      "mode": "hypothesis"
+    },
+    {
+      "stage": "agent2",
+      "status": "completed"
+    },
+    {
+      "stage": "agent3",
+      "status": "needs_attention"
+    },
+    {
+      "stage": "agent4",
+      "status": "completed"
+    }
+  ],
+  "relevance_score": 25,
+  "decision_score": null,
+  "score_breakdown": {
+    "method": "deterministic_run_scoped_v1",
+    "relevance_score": {
+      "value": 25,
+      "evidence_records": 5,
+      "hypothesis_terms": 8
+    },
+    "decision_score": {
+      "value": null,
+      "assessable_claims": 0,
+      "claim_values": []
+    },
+    "interpretation": "Operational evidence coverage and verification indicators; not probabilities of truth."
+  },
+  "created_at": "2026-12-06T17:28:04.970833+00:00"
+}

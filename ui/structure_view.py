@@ -48,14 +48,33 @@ def _get(obj: Any, key: str, default: Any = None) -> Any:
     return getattr(obj, key, default)
 
 
-def render_compound_card(run: Any) -> None:
+def render_compound_card(run: Any, *, compound_data: dict[str, Any] | None = None) -> None:
     """Render a compound identity card with validated 2D structure and source citation."""
-    compound_name = _get(run, "compound_name") or "Unresolved Compound"
-    cid = _get(run, "compound_cid")
-    formula = _get(run, "compound_formula") or "N/A"
-    mw = _get(run, "compound_mw")
-    smiles = _get(run, "compound_smiles")
-    png_b64 = _get(run, "structure_png_b64")
+    identity = compound_data or {}
+    compound_name = _get(run, "compound_name") or identity.get("compound_name") or "Unresolved Compound"
+    cid = _get(run, "compound_cid") or identity.get("cid")
+    formula = _get(run, "compound_formula") or identity.get("molecular_formula") or "N/A"
+    mw = _get(run, "compound_mw") or identity.get("molecular_weight")
+    inchikey = _get(run, "compound_inchikey") or identity.get("inchikey") or "N/A"
+    smiles = _get(run, "compound_smiles") or identity.get("canonical_smiles")
+    png_b64 = _get(run, "structure_png_b64") or identity.get("structure_png_b64")
+    router_res = _get(run, "router_result") or {}
+    struct_res_status = router_res.get("structure_resolution_status", "resolved") if isinstance(router_res, dict) else "resolved"
+    proposed_mod = router_res.get("proposed_modification") if isinstance(router_res, dict) else None
+    mod_pos = router_res.get("modification_position") if isinstance(router_res, dict) else None
+
+    if struct_res_status == "unresolved_underspecified" and proposed_mod:
+        st.warning(
+            f"**Modification Status — Unresolved Derivative Structure:** The proposed `{proposed_mod}` "
+            f"modification on `{compound_name}` (substitution position: `{mod_pos or 'unspecified'}`) "
+            "does not identify one unique molecular structure. Displaying the **parent compound** structure only; "
+            "no derivative structure has been fabricated."
+        )
+        card_heading = f"Parent Compound Only: {compound_name}"
+        mod_status_line = f"<strong>Modification Status:</strong> Unresolved ({proposed_mod}, position: {mod_pos or 'unspecified'})<br/>"
+    else:
+        card_heading = compound_name
+        mod_status_line = ""
 
     is_valid_smiles, canonical_smiles = validate_smiles(smiles)
     display_smiles = canonical_smiles or smiles or "Unavailable"
@@ -85,11 +104,13 @@ def render_compound_card(run: Any) -> None:
         st.markdown(
             f"""
             <div style="background-color:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;padding:1rem;">
-                <div style="font-size:1.1rem;font-weight:600;color:#1A202C;text-transform:capitalize;">{compound_name}</div>
+                <div style="font-size:1.1rem;font-weight:600;color:#1A202C;text-transform:capitalize;">{card_heading}</div>
                 <div style="margin-top:0.5rem;font-size:0.875rem;color:#4A5568;line-height:1.6;">
+                    {mod_status_line}
                     <strong>PubChem CID:</strong> {cid if cid else 'Not resolved'}<br/>
                     <strong>Molecular Formula:</strong> {formula}<br/>
                     <strong>Molecular Weight:</strong> {mw_text}<br/>
+                    <strong>InChIKey:</strong> <code>{inchikey}</code><br/>
                     <strong>SMILES:</strong> <code>{display_smiles}</code>
                 </div>
             </div>

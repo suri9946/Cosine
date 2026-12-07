@@ -1,0 +1,45 @@
+{
+  "request_id": "62b1848985644f3987441b375c650a0c",
+  "question": "What is the mechanism of baclofen?",
+  "status": "NEEDS_MORE_EVIDENCE",
+  "answer": "No PubChem compound record was found for 'baclofen'.\n\nDailyMed Product Label: UNAVAILABLE — No FDA SPL label found.",
+  "retrieval_assessment": {
+    "status": "RETRIEVAL_INSUFFICIENT_EVIDENCE",
+    "topic": "unknown"
+  },
+  "evidence": [],
+  "interpretation": null,
+  "verification": null,
+  "judgment": null,
+  "stage_errors": {},
+  "audit_path": "C:\\Users\\Surendra Babu\\Downloads\\DrugCo\\data\\processed\\runs\\62b1848985644f3987441b375c650a0c.json",
+  "stage_timings_ms": {
+    "agent0": 0,
+    "agent1": 0,
+    "total": 1
+  },
+  "workflow": "A",
+  "compound_name": "baclofen",
+  "compound_cid": null,
+  "compound_smiles": null,
+  "compound_formula": null,
+  "compound_mw": null,
+  "structure_png_b64": null,
+  "source_records": [],
+  "source_status": {},
+  "evidence_validation_score": null,
+  "answer_relevance_score": null,
+  "claim_verdicts": [],
+  "router_result": {
+    "original_query": "What is the mechanism of baclofen?",
+    "compound_name": "baclofen",
+    "intent_type": "COMPOUND_LOOKUP",
+    "workflow": "A",
+    "confidence": 0.92,
+    "is_ambiguous": false,
+    "ambiguity_reason": null,
+    "routing_rationale": "Factual/chemical lookup with identified compound routed to Workflow A (no Ollama)."
+  },
+  "intent_type": "COMPOUND_LOOKUP",
+  "created_at": "2026-11-28T16:52:01.083508+00:00"
+}

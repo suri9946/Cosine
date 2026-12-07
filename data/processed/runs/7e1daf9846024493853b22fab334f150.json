@@ -1,0 +1,323 @@
+{
+  "request_id": "7e1daf9846024493853b22fab334f150",
+  "question": "A restrictive transfusions strategy \nreduces death in patients with acute gastrointestinal \nbleeding.",
+  "status": "PARTIAL",
+  "answer": "",
+  "retrieval_assessment": {
+    "status": "RETRIEVAL_RELEVANT_REVIEW_REQUIRED",
+    "reason": "Retrieved 5 ranked source record(s) from europepmc.",
+    "evidence_count": 5,
+    "providers": [
+      "europepmc"
+    ]
+  },
+  "evidence": [
+    {
+      "evidence_id": "fdf2e062-640a-4f10-932e-ef5810c520f5",
+      "chunk_id": "fdf2e062-640a-4f10-932e-ef5810c520f5",
+      "rank": 1,
+      "source": "Perioperative Blood Management Strategies in Anemic Patients Undergoing Surgery: A Narrative Review.",
+      "source_title": "Perioperative Blood Management Strategies in Anemic Patients Undergoing Surgery: A Narrative Review.",
+      "source_id": "fdf2e062-640a-4f10-932e-ef5810c520f5",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/43041672",
+      "section": "EUROPEPMC",
+      "page": null,
+      "text": "Perioperative anemia is a common occurrence in patients undergoing surgery. The severity and cause of anemia can vary in different clinical settings. Anemia can complicate surgical patients and adversely affect the recovery of these individuals after surgery. Some of the causes of perioperative anemia include microcytic anemia and acute blood loss due to gastrointestinal bleeding or trauma. Other causes include hemodilution after fluid resuscitation and physiological changes in pregnancy. Managing anemia in surgical patients is an important aspect of perioperative care. In this narrative review, the causes of perioperative anemia, its consequences, and the effects of anemia on postoperative care were examined. Two independent reviewers conducted a literature search for studies related to perioperative anemia. The studies reviewed were published between March 27th, 1997, and April 14th, 2026. The literature search included the terms \"perioperative anemia,\" \"preoperative anemia,\" \"postoperative anemia causes,\" and \"anemia in elective surgeries.\" Perioperative anemia is a problem in both elective and emergency surgeries. It may remain a problem for patients during the postoperative...",
+      "content": "Perioperative anemia is a common occurrence in patients undergoing surgery. The severity and cause of anemia can vary in different clinical settings. Anemia can complicate surgical patients and adversely affect the recovery of these individuals after surgery. Some of the causes of perioperative anemia include microcytic anemia and acute blood loss due to gastrointestinal bleeding or trauma. Other causes include hemodilution after fluid resuscitation and physiological changes in pregnancy. Managing anemia in surgical patients is an important aspect of perioperative care. In this narrative review, the causes of perioperative anemia, its consequences, and the effects of anemia on postoperative care were examined. Two independent reviewers conducted a literature search for studies related to perioperative anemia. The studies reviewed were published between March 27th, 1997, and April 14th, 2026. The literature search included the terms \"perioperative anemia,\" \"preoperative anemia,\" \"postoperative anemia causes,\" and \"anemia in elective surgeries.\" Perioperative anemia is a problem in both elective and emergency surgeries. It may remain a problem for patients during the postoperative...",
+      "compound_name": "patients",
+      "pmid": "43041672",
+      "pmc_id": "PMC13771660",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T17:58:33.062300+00:00",
+      "content_hash": "4b9dd89fa07b3862d6b792e0aa820a4333258fc1ff330915d02354884d8b7c1f",
+      "relevance_score": 1.6828
+    },
+    {
+      "evidence_id": "4300d441-642a-4d37-a7f5-d00f00cc1d72",
+      "chunk_id": "4300d441-642a-4d37-a7f5-d00f00cc1d72",
+      "rank": 2,
+      "source": "Efficacy and Safety of Single- Versus Double-Unit Red Blood Cell Transfusion in Trauma Patients With Asymptomatic Anemia.",
+      "source_title": "Efficacy and Safety of Single- Versus Double-Unit Red Blood Cell Transfusion in Trauma Patients With Asymptomatic Anemia.",
+      "source_id": "4300d441-642a-4d37-a7f5-d00f00cc1d72",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42733843",
+      "section": "EUROPEPMC",
+      "page": null,
+      "text": "Introduction Optimal packed red blood cell (PRBC) transfusion strategies for stable, non-bleeding anemic trauma patients remain controversial. The goal of this study was to examine the need for repeat transfusion following a single-unit (one unit) or double-unit (two units) transfusion strategy in trauma patients with asymptomatic anemia. Methods A single-site retrospective study at a level 1 trauma center was conducted in trauma patients with asymptomatic anemia requiring transfusion during index admission. Patient characteristics, admission vital signs, lab values, total PRBC transfusions, and operative interventions were recorded. Outcomes, including the need for additional transfusions beyond the initial anemia transfusion, changes in hemoglobin/hematocrit levels, hospital length of stay (LOS), ICU LOS, and total number of PRBC units transfused, were collected. Multivariable logistic regression was then performed to determine the impact of transfusion strategy on the need for subsequent transfusion. Results A total of 344 patients were identified: 114 received a double-unit PRBC, and 230 received a single-unit PRBC for asymptomatic anemia. The double-unit transfusion group r...",
+      "content": "Introduction Optimal packed red blood cell (PRBC) transfusion strategies for stable, non-bleeding anemic trauma patients remain controversial. The goal of this study was to examine the need for repeat transfusion following a single-unit (one unit) or double-unit (two units) transfusion strategy in trauma patients with asymptomatic anemia. Methods A single-site retrospective study at a level 1 trauma center was conducted in trauma patients with asymptomatic anemia requiring transfusion during index admission. Patient characteristics, admission vital signs, lab values, total PRBC transfusions, and operative interventions were recorded. Outcomes, including the need for additional transfusions beyond the initial anemia transfusion, changes in hemoglobin/hematocrit levels, hospital length of stay (LOS), ICU LOS, and total number of PRBC units transfused, were collected. Multivariable logistic regression was then performed to determine the impact of transfusion strategy on the need for subsequent transfusion. Results A total of 344 patients were identified: 114 received a double-unit PRBC, and 230 received a single-unit PRBC for asymptomatic anemia. The double-unit transfusion group r...",
+      "compound_name": "patients",
+      "pmid": "42733843",
+      "pmc_id": "PMC13571645",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T17:58:33.062300+00:00",
+      "content_hash": "ab16da98219ee36d73ecf55ecff450f68f82e15f50a6ef53c854a58b72d0d55b",
+      "relevance_score": 1.6828
+    },
+    {
+      "evidence_id": "59106070-8fbc-405a-9d20-71438bff7b20",
+      "chunk_id": "59106070-8fbc-405a-9d20-71438bff7b20",
+      "rank": 3,
+      "source": "Implementing patient blood management in a Brazilian public women's hospital: a pre-post implementation study.",
+      "source_title": "Implementing patient blood management in a Brazilian public women's hospital: a pre-post implementation study.",
+      "source_id": "59106070-8fbc-405a-9d20-71438bff7b20",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42822594",
+      "section": "EUROPEPMC",
+      "page": null,
+      "text": "<h4>Background</h4>Patient Blood Management (PBM) is a personalized, evidence-based, and cost-effective approach. In surgery, the objective is to detect and treat anemia, minimal perioperative blood loss, and promote restrictive transfusion practices. It improves clinical outcomes, patient engagement, and reduces costs. We evaluated the effect of PBM on preoperative management of hysterectomies for uterine fibroids and Postpartum Hemorrhage (PPH) in a Brazilian public hospital.<h4>Methods</h4>In this pre-post intervention study, a PBM outpatient clinic was established, a Hemorrhage Management Protocol (HMP) was implemented, and low-cost educational initiatives were used. The study period was from 2016 to 2023.<h4>Results</h4>Overall, 36 patients were included; twenty-two returned to a 30-day appointment and had a mean preoperative hemoglobin increase of 2.48 g.dL<sup>-1</sup> (95% Confidence Interval: 1.8-3.16; p < 0.001). Twenty-five underwent surgery. No preoperative prophylactic transfusions were administered. Transfusions of Packed Red Blood Cells (PRBC) had a mean reduction of -77.4 (p = 0.253) before January 2020 and maintained its behavior until 2023 (1.9; p = 0.686). The...",
+      "content": "<h4>Background</h4>Patient Blood Management (PBM) is a personalized, evidence-based, and cost-effective approach. In surgery, the objective is to detect and treat anemia, minimal perioperative blood loss, and promote restrictive transfusion practices. It improves clinical outcomes, patient engagement, and reduces costs. We evaluated the effect of PBM on preoperative management of hysterectomies for uterine fibroids and Postpartum Hemorrhage (PPH) in a Brazilian public hospital.<h4>Methods</h4>In this pre-post intervention study, a PBM outpatient clinic was established, a Hemorrhage Management Protocol (HMP) was implemented, and low-cost educational initiatives were used. The study period was from 2016 to 2023.<h4>Results</h4>Overall, 36 patients were included; twenty-two returned to a 30-day appointment and had a mean preoperative hemoglobin increase of 2.48 g.dL<sup>-1</sup> (95% Confidence Interval: 1.8-3.16; p < 0.001). Twenty-five underwent surgery. No preoperative prophylactic transfusions were administered. Transfusions of Packed Red Blood Cells (PRBC) had a mean reduction of -77.4 (p = 0.253) before January 2020 and maintained its behavior until 2023 (1.9; p = 0.686). The...",
+      "compound_name": "patients",
+      "pmid": "42822594",
+      "pmc_id": "PMC13695121",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T17:58:33.062300+00:00",
+      "content_hash": "f601178db18a5d08e094d24ccb8b656477536bbfac4edebf1268bfac6474f6cb",
+      "relevance_score": 1.6828
+    },
+    {
+      "evidence_id": "6a968f29-f598-4629-a1d0-049f7069358b",
+      "chunk_id": "6a968f29-f598-4629-a1d0-049f7069358b",
+      "rank": 4,
+      "source": "Transfusion of blood products to neonatal and pediatric extracorporeal membrane oxygenation patients: A prospective, observational study.",
+      "source_title": "Transfusion of blood products to neonatal and pediatric extracorporeal membrane oxygenation patients: A prospective, observational study.",
+      "source_id": "6a968f29-f598-4629-a1d0-049f7069358b",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42312926",
+      "section": "EUROPEPMC",
+      "page": null,
+      "text": "<h4>Study question</h4>To describe the blood product utilization during neonatal and pediatric extracorporeal membrane oxygenation (ECMO) and to determine whether its usage correlates with clinical outcomes of bleeding, thrombosis or mortality.<h4>Design</h4>Prospective observational study of neonatal and pediatric ECMO patients from September 2016, until January 2022.<h4>Setting</h4>Tertiary center for pediatric and neonatal ECMO.<h4>Patients</h4>One hundred and ten runs of ECMO, nine patients had two runs of ECMO during the same hospital admission.<h4>Results</h4>All patients received at least one red blood cell (RBC) transfusion. RBCs, as well as fresh frozen plasma (FFP), platelets and cryoprecipitate transfusion, as well as total donor exposure did not predict increased mortality in ECMO patients. Increased volume of platelets was associated with patients who bled, but not those who had a thrombosis or died.<h4>Discussion</h4>This prospective cohort study failed to demonstrate that the volume of red blood cells, FFP and platelets or total donor exposure was predictive of increased mortality. Of particular importance is the lack of increased volume of red blood cells transfu...",
+      "content": "<h4>Study question</h4>To describe the blood product utilization during neonatal and pediatric extracorporeal membrane oxygenation (ECMO) and to determine whether its usage correlates with clinical outcomes of bleeding, thrombosis or mortality.<h4>Design</h4>Prospective observational study of neonatal and pediatric ECMO patients from September 2016, until January 2022.<h4>Setting</h4>Tertiary center for pediatric and neonatal ECMO.<h4>Patients</h4>One hundred and ten runs of ECMO, nine patients had two runs of ECMO during the same hospital admission.<h4>Results</h4>All patients received at least one red blood cell (RBC) transfusion. RBCs, as well as fresh frozen plasma (FFP), platelets and cryoprecipitate transfusion, as well as total donor exposure did not predict increased mortality in ECMO patients. Increased volume of platelets was associated with patients who bled, but not those who had a thrombosis or died.<h4>Discussion</h4>This prospective cohort study failed to demonstrate that the volume of red blood cells, FFP and platelets or total donor exposure was predictive of increased mortality. Of particular importance is the lack of increased volume of red blood cells transfu...",
+      "compound_name": "patients",
+      "pmid": "42312926",
+      "pmc_id": "PMC13753056",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T17:58:33.062300+00:00",
+      "content_hash": "c65732ab49035899831b2c00c49e164022e493a657b0112220d3ea0033c8ad4a",
+      "relevance_score": 1.3939
+    },
+    {
+      "evidence_id": "743739d5-a950-41a4-a737-a77cff55e8b0",
+      "chunk_id": "743739d5-a950-41a4-a737-a77cff55e8b0",
+      "rank": 5,
+      "source": "Patient Blood Management for Platelet Transfusion: Current Evidence, Safety Concerns and Practical Implementation in Hematology.",
+      "source_title": "Patient Blood Management for Platelet Transfusion: Current Evidence, Safety Concerns and Practical Implementation in Hematology.",
+      "source_id": "743739d5-a950-41a4-a737-a77cff55e8b0",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/43030889",
+      "section": "EUROPEPMC",
+      "page": null,
+      "text": "Platelet transfusion is essential in hematology and oncology but remains characterized by practice variability, uneven certainty of evidence across clinical settings, short component shelf life and clinically relevant adverse effects. This narrative review integrates evidence on efficacy, thresholds and dosing, safety, and implementation of platelet-specific patient blood management (PBM). In stable non-bleeding therapy-induced thrombocytopenia, a restrictive prophylactic threshold of 10 × 10<sup>9</sup>/L is supported by randomized evidence and contemporary guidelines, whereas higher thresholds increase exposure without consistent clinical benefit. Therapeutic-only strategies reduce utilization but are not equally safe across populations, particularly in acute leukemia. Platelet PBM should therefore combine indication-specific protocols, a single-adult-dose policy with reassessment, audit and feedback, post-transfusion response monitoring, refractoriness management, inventory stewardship and multidisciplinary governance. The objective is not simply fewer transfusions but fewer unnecessary transfusions with preserved hemostatic safety.",
+      "content": "Platelet transfusion is essential in hematology and oncology but remains characterized by practice variability, uneven certainty of evidence across clinical settings, short component shelf life and clinically relevant adverse effects. This narrative review integrates evidence on efficacy, thresholds and dosing, safety, and implementation of platelet-specific patient blood management (PBM). In stable non-bleeding therapy-induced thrombocytopenia, a restrictive prophylactic threshold of 10 × 10<sup>9</sup>/L is supported by randomized evidence and contemporary guidelines, whereas higher thresholds increase exposure without consistent clinical benefit. Therapeutic-only strategies reduce utilization but are not equally safe across populations, particularly in acute leukemia. Platelet PBM should therefore combine indication-specific protocols, a single-adult-dose policy with reassessment, audit and feedback, post-transfusion response monitoring, refractoriness management, inventory stewardship and multidisciplinary governance. The objective is not simply fewer transfusions but fewer unnecessary transfusions with preserved hemostatic safety.",
+      "compound_name": "patients",
+      "pmid": "43030889",
+      "pmc_id": "PMC13764472",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T17:58:33.062300+00:00",
+      "content_hash": "86bc6365f8d3da7a005ab8d80eaa3a7f8541dec3d3596bd943a68e08329e5c6b",
+      "relevance_score": 1.2278
+    }
+  ],
+  "interpretation": {
+    "raw_response": {
+      "model": "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
+      "created_at": "2026-11-30T17:59:53.0116753Z",
+      "message": {
+        "role": "assistant",
+        "content": "{ \"claims\": [{\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"In this pre-post intervention study, a prospective observational study of neonatal and pediatric ECMO patients from September 2016, until January 2022, failed to demonstrate that the volume of red blood cells transfusion was predictive of increased mortality. Of particular importance is the lack of increased volume of red blood cells transfusion without consistent clinical benefit. Therapeutic-...\", \"uncertainty\": \": 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"In this pre-post intervention study, a prospective observational study of neonatal and pediatric ECMO patients from September 2016, until January 2022, failed to demonstrate that the volume of red blood cells transfusion was predictive of increased mortality. Of particular importance is the lack of increased volume of red blood cells transfusion without consistent clinical benefit. Therapeutic-...\", \"uncertainty\": \": 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"In this pre-post intervention study, a prospective observational study of neonatal and pediatric ECMO patients from September 2016, until January 2022, failed to demonstrate that the volume of red blood cells transfusion was predictive of increased mortality. Of particular importance is the lack of increased volume of red blood cells transfusion without consistent clinical benefit. Therapeutic-...\", \"uncertainty\": \": 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"In this pre-post intervention study, a prospective observational study of neonatal and pediatric E"
+      },
+      "done": true,
+      "done_reason": "length",
+      "total_duration": 77327481800,
+      "load_duration": 15457953300,
+      "prompt_eval_count": 2076,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration": 2385481000,
+      "eval_count": 900,
+      "eval_duration": 59389214000
+    },
+    "raw_content": "{ \"claims\": [{\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"In this pre-post intervention study, a prospective observational study of neonatal and pediatric ECMO patients from September 2016, until January 2022, failed to demonstrate that the volume of red blood cells transfusion was predictive of increased mortality. Of particular importance is the lack of increased volume of red blood cells transfusion without consistent clinical benefit. Therapeutic-...\", \"uncertainty\": \": 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"In this pre-post intervention study, a prospective observational study of neonatal and pediatric ECMO patients from September 2016, until January 2022, failed to demonstrate that the volume of red blood cells transfusion was predictive of increased mortality. Of particular importance is the lack of increased volume of red blood cells transfusion without consistent clinical benefit. Therapeutic-...\", \"uncertainty\": \": 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"In this pre-post intervention study, a prospective observational study of neonatal and pediatric ECMO patients from September 2016, until January 2022, failed to demonstrate that the volume of red blood cells transfusion was predictive of increased mortality. Of particular importance is the lack of increased volume of red blood cells transfusion without consistent clinical benefit. Therapeutic-...\", \"uncertainty\": \": 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"In this pre-post intervention study, a prospective observational study of neonatal and pediatric E"
+  },
+  "verification": null,
+  "judgment": null,
+  "stage_errors": {
+    "agent2": "Agent2OutputInvalid"
+  },
+  "audit_path": "C:\\Users\\Surendra Babu\\Downloads\\DrugCo\\data\\processed\\runs\\7e1daf9846024493853b22fab334f150.json",
+  "stage_timings_ms": {
+    "agent0": 16,
+    "agent1": 19011,
+    "agent2": 79934,
+    "total": 98994
+  },
+  "workflow": "B",
+  "compound_name": "patients",
+  "compound_cid": null,
+  "compound_smiles": null,
+  "compound_formula": null,
+  "compound_mw": null,
+  "structure_png_b64": null,
+  "source_records": [
+    {
+      "record_id": "fdf2e062-640a-4f10-932e-ef5810c520f5",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/43041672",
+      "title": "Perioperative Blood Management Strategies in Anemic Patients Undergoing Surgery: A Narrative Review.",
+      "content": "Perioperative anemia is a common occurrence in patients undergoing surgery. The severity and cause of anemia can vary in different clinical settings. Anemia can complicate surgical patients and adversely affect the recovery of these individuals after surgery. Some of the causes of perioperative anemia include microcytic anemia and acute blood loss due to gastrointestinal bleeding or trauma. Other causes include hemodilution after fluid resuscitation and physiological changes in pregnancy. Managing anemia in surgical patients is an important aspect of perioperative care. In this narrative review, the causes of perioperative anemia, its consequences, and the effects of anemia on postoperative care were examined. Two independent reviewers conducted a literature search for studies related to perioperative anemia. The studies reviewed were published between March 27th, 1997, and April 14th, 2026. The literature search included the terms \"perioperative anemia,\" \"preoperative anemia,\" \"postoperative anemia causes,\" and \"anemia in elective surgeries.\" Perioperative anemia is a problem in both elective and emergency surgeries. It may remain a problem for patients during the postoperative...",
+      "compound_name": "patients",
+      "pmid": "43041672",
+      "pmc_id": "PMC13771660",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T17:58:33.062300+00:00",
+      "content_hash": "4b9dd89fa07b3862d6b792e0aa820a4333258fc1ff330915d02354884d8b7c1f",
+      "relevance_score": 1.6828,
+      "metadata": {
+        "authors": [
+          "Ajal Loueian M",
+          "Madhusuthanan AK",
+          "Abucha JM",
+          "Turuzhbaeva D",
+          "Rahman H"
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.7759/cureus.118049"
+      }
+    },
+    {
+      "record_id": "4300d441-642a-4d37-a7f5-d00f00cc1d72",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42733843",
+      "title": "Efficacy and Safety of Single- Versus Double-Unit Red Blood Cell Transfusion in Trauma Patients With Asymptomatic Anemia.",
+      "content": "Introduction Optimal packed red blood cell (PRBC) transfusion strategies for stable, non-bleeding anemic trauma patients remain controversial. The goal of this study was to examine the need for repeat transfusion following a single-unit (one unit) or double-unit (two units) transfusion strategy in trauma patients with asymptomatic anemia. Methods A single-site retrospective study at a level 1 trauma center was conducted in trauma patients with asymptomatic anemia requiring transfusion during index admission. Patient characteristics, admission vital signs, lab values, total PRBC transfusions, and operative interventions were recorded. Outcomes, including the need for additional transfusions beyond the initial anemia transfusion, changes in hemoglobin/hematocrit levels, hospital length of stay (LOS), ICU LOS, and total number of PRBC units transfused, were collected. Multivariable logistic regression was then performed to determine the impact of transfusion strategy on the need for subsequent transfusion. Results A total of 344 patients were identified: 114 received a double-unit PRBC, and 230 received a single-unit PRBC for asymptomatic anemia. The double-unit transfusion group r...",
+      "compound_name": "patients",
+      "pmid": "42733843",
+      "pmc_id": "PMC13571645",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T17:58:33.062300+00:00",
+      "content_hash": "ab16da98219ee36d73ecf55ecff450f68f82e15f50a6ef53c854a58b72d0d55b",
+      "relevance_score": 1.6828,
+      "metadata": {
+        "authors": [
+          "Davis GR",
+          "Talebinejad S",
+          "Fury R",
+          "Kruger C",
+          "Lewis RH."
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.7759/cureus.114534"
+      }
+    },
+    {
+      "record_id": "59106070-8fbc-405a-9d20-71438bff7b20",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42822594",
+      "title": "Implementing patient blood management in a Brazilian public women's hospital: a pre-post implementation study.",
+      "content": "<h4>Background</h4>Patient Blood Management (PBM) is a personalized, evidence-based, and cost-effective approach. In surgery, the objective is to detect and treat anemia, minimal perioperative blood loss, and promote restrictive transfusion practices. It improves clinical outcomes, patient engagement, and reduces costs. We evaluated the effect of PBM on preoperative management of hysterectomies for uterine fibroids and Postpartum Hemorrhage (PPH) in a Brazilian public hospital.<h4>Methods</h4>In this pre-post intervention study, a PBM outpatient clinic was established, a Hemorrhage Management Protocol (HMP) was implemented, and low-cost educational initiatives were used. The study period was from 2016 to 2023.<h4>Results</h4>Overall, 36 patients were included; twenty-two returned to a 30-day appointment and had a mean preoperative hemoglobin increase of 2.48 g.dL<sup>-1</sup> (95% Confidence Interval: 1.8-3.16; p < 0.001). Twenty-five underwent surgery. No preoperative prophylactic transfusions were administered. Transfusions of Packed Red Blood Cells (PRBC) had a mean reduction of -77.4 (p = 0.253) before January 2020 and maintained its behavior until 2023 (1.9; p = 0.686). The...",
+      "compound_name": "patients",
+      "pmid": "42822594",
+      "pmc_id": "PMC13695121",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T17:58:33.062300+00:00",
+      "content_hash": "f601178db18a5d08e094d24ccb8b656477536bbfac4edebf1268bfac6474f6cb",
+      "relevance_score": 1.6828,
+      "metadata": {
+        "authors": [
+          "Corrêa LC",
+          "Paiva NAA",
+          "Almeida ACD",
+          "Montarroyos U",
+          "de Almeida-Neto C."
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.1016/j.bjane.2026.844839"
+      }
+    },
+    {
+      "record_id": "6a968f29-f598-4629-a1d0-049f7069358b",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42312926",
+      "title": "Transfusion of blood products to neonatal and pediatric extracorporeal membrane oxygenation patients: A prospective, observational study.",
+      "content": "<h4>Study question</h4>To describe the blood product utilization during neonatal and pediatric extracorporeal membrane oxygenation (ECMO) and to determine whether its usage correlates with clinical outcomes of bleeding, thrombosis or mortality.<h4>Design</h4>Prospective observational study of neonatal and pediatric ECMO patients from September 2016, until January 2022.<h4>Setting</h4>Tertiary center for pediatric and neonatal ECMO.<h4>Patients</h4>One hundred and ten runs of ECMO, nine patients had two runs of ECMO during the same hospital admission.<h4>Results</h4>All patients received at least one red blood cell (RBC) transfusion. RBCs, as well as fresh frozen plasma (FFP), platelets and cryoprecipitate transfusion, as well as total donor exposure did not predict increased mortality in ECMO patients. Increased volume of platelets was associated with patients who bled, but not those who had a thrombosis or died.<h4>Discussion</h4>This prospective cohort study failed to demonstrate that the volume of red blood cells, FFP and platelets or total donor exposure was predictive of increased mortality. Of particular importance is the lack of increased volume of red blood cells transfu...",
+      "compound_name": "patients",
+      "pmid": "42312926",
+      "pmc_id": "PMC13753056",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T17:58:33.062300+00:00",
+      "content_hash": "c65732ab49035899831b2c00c49e164022e493a657b0112220d3ea0033c8ad4a",
+      "relevance_score": 1.3939,
+      "metadata": {
+        "authors": [
+          "Barton R",
+          "Van Den Helm S",
+          "Yaw HP",
+          "Attard C",
+          "MacLaren G"
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.1111/trf.70154"
+      }
+    },
+    {
+      "record_id": "743739d5-a950-41a4-a737-a77cff55e8b0",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/43030889",
+      "title": "Patient Blood Management for Platelet Transfusion: Current Evidence, Safety Concerns and Practical Implementation in Hematology.",
+      "content": "Platelet transfusion is essential in hematology and oncology but remains characterized by practice variability, uneven certainty of evidence across clinical settings, short component shelf life and clinically relevant adverse effects. This narrative review integrates evidence on efficacy, thresholds and dosing, safety, and implementation of platelet-specific patient blood management (PBM). In stable non-bleeding therapy-induced thrombocytopenia, a restrictive prophylactic threshold of 10 × 10<sup>9</sup>/L is supported by randomized evidence and contemporary guidelines, whereas higher thresholds increase exposure without consistent clinical benefit. Therapeutic-only strategies reduce utilization but are not equally safe across populations, particularly in acute leukemia. Platelet PBM should therefore combine indication-specific protocols, a single-adult-dose policy with reassessment, audit and feedback, post-transfusion response monitoring, refractoriness management, inventory stewardship and multidisciplinary governance. The objective is not simply fewer transfusions but fewer unnecessary transfusions with preserved hemostatic safety.",
+      "compound_name": "patients",
+      "pmid": "43030889",
+      "pmc_id": "PMC13764472",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T17:58:33.062300+00:00",
+      "content_hash": "86bc6365f8d3da7a005ab8d80eaa3a7f8541dec3d3596bd943a68e08329e5c6b",
+      "relevance_score": 1.2278,
+      "metadata": {
+        "authors": [
+          "Mingot-Castellano ME",
+          "Cardesa Cabrera R",
+          "Dominguez Muñoz MA",
+          "Pimentel Villar MA",
+          "Rodriguez Torres N."
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.3390/jcm15218747"
+      }
+    }
+  ],
+  "source_status": {
+    "pubchem": "UNAVAILABLE",
+    "dailymed": "UNAVAILABLE",
+    "pubmed": "AVAILABLE",
+    "europepmc": "AVAILABLE"
+  },
+  "evidence_validation_score": null,
+  "answer_relevance_score": null,
+  "claim_verdicts": [],
+  "router_result": {
+    "original_query": "A restrictive transfusions strategy \nreduces death in patients with acute gastrointestinal \nbleeding.",
+    "compound_name": "patients",
+    "intent_type": "HYPOTHESIS_TEST",
+    "workflow": "B",
+    "confidence": 0.9,
+    "is_ambiguous": false,
+    "ambiguity_reason": null,
+    "routing_rationale": "Scientific hypothesis/comparative claim cues detected; routed to Workflow B."
+  },
+  "intent_type": "HYPOTHESIS_TEST",
+  "created_at": "2026-11-30T17:59:53.025343+00:00"
+}

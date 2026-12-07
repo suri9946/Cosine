@@ -1,0 +1,591 @@
+{
+  "request_id": "9022dffc3e6b49948096aceaffd32ee0",
+  "question": "Adding a fluorine group to aspirin improves anti-inflammatory activity.",
+  "status": "NEEDS_REVISION",
+  "answer": "",
+  "retrieval_assessment": {
+    "status": "RETRIEVAL_RELEVANT_REVIEW_REQUIRED",
+    "reason": "Retrieved 5 ranked source record(s) from dailymed, europepmc, pubchem.",
+    "evidence_count": 5,
+    "providers": [
+      "dailymed",
+      "europepmc",
+      "pubchem"
+    ]
+  },
+  "evidence": [
+    {
+      "evidence_id": "5fef8a78-a603-4eb3-b5de-2bdefb765b3d",
+      "chunk_id": "5fef8a78-a603-4eb3-b5de-2bdefb765b3d",
+      "rank": 1,
+      "source": "MSI: A Mahalanobis-Based Molecular Similarity Index for High-Dimensional Embeddings.",
+      "source_title": "MSI: A Mahalanobis-Based Molecular Similarity Index for High-Dimensional Embeddings.",
+      "source_id": "5fef8a78-a603-4eb3-b5de-2bdefb765b3d",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42661439",
+      "section": "EUROPEPMC",
+      "page": null,
+      "text": "Quantifying molecular similarity is crucial for drug discovery and for exploring chemical space. A similarity assessment always combines two independent ingredients: a molecular representation and a similarity coefficient. The most common pairing, binary substructure fingerprints scored with the Tanimoto coefficient, depends strongly on fingerprint bit density and, because it compares unweighted sets of substructure identifiers, is blind to the multiplicity of repeated fragments and frequently returns ranking ties that obscure meaningful chemical relationships. Here, we introduce the Mahalanobis Similarity Index (MSI), which pairs continuous Mol2Vec embeddings with a covariance-aware Mahalanobis distance (d<sub>M</sub>) and an associated Mahalanobis angle (θ<sub>M</sub>) to give a statistically grounded assessment that is invariant under invertible linear reparametrization of the descriptor space. We evaluated MSI on five chemically distinct reference compounds: aspirin, a salicylate nonsteroidal anti-inflammatory drug (NSAID); aniline, an industrial aromatic amine; curcumin, a polyphenolic natural product; ibuprofen, a propionic-acid NSAID; and digitoxin, a cardiac glycoside. R...",
+      "content": "Quantifying molecular similarity is crucial for drug discovery and for exploring chemical space. A similarity assessment always combines two independent ingredients: a molecular representation and a similarity coefficient. The most common pairing, binary substructure fingerprints scored with the Tanimoto coefficient, depends strongly on fingerprint bit density and, because it compares unweighted sets of substructure identifiers, is blind to the multiplicity of repeated fragments and frequently returns ranking ties that obscure meaningful chemical relationships. Here, we introduce the Mahalanobis Similarity Index (MSI), which pairs continuous Mol2Vec embeddings with a covariance-aware Mahalanobis distance (d<sub>M</sub>) and an associated Mahalanobis angle (θ<sub>M</sub>) to give a statistically grounded assessment that is invariant under invertible linear reparametrization of the descriptor space. We evaluated MSI on five chemically distinct reference compounds: aspirin, a salicylate nonsteroidal anti-inflammatory drug (NSAID); aniline, an industrial aromatic amine; curcumin, a polyphenolic natural product; ibuprofen, a propionic-acid NSAID; and digitoxin, a cardiac glycoside. R...",
+      "compound_name": "aspirin",
+      "pmid": "42661439",
+      "pmc_id": "PMC13522730",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T17:09:48.177596+00:00",
+      "content_hash": "06309159fecd0c5238b01d95490d6ccda0a82870bf7cbbe6a20cd278c700e005",
+      "relevance_score": 1.5925
+    },
+    {
+      "evidence_id": "d3b4fa68-a1ef-4e07-b7c4-1dcd8a70c7ec",
+      "chunk_id": "d3b4fa68-a1ef-4e07-b7c4-1dcd8a70c7ec",
+      "rank": 2,
+      "source": "DailyMed SPL Record: ASPIRIN ENTERIC COATED LOW DOSE (ASPIRIN) TABLET, DELAYED RELEASE [WALGREEN COMPANY]",
+      "source_title": "DailyMed SPL Record: ASPIRIN ENTERIC COATED LOW DOSE (ASPIRIN) TABLET, DELAYED RELEASE [WALGREEN COMPANY]",
+      "source_id": "d3b4fa68-a1ef-4e07-b7c4-1dcd8a70c7ec",
+      "provider": "dailymed",
+      "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=186a6270-e3de-4499-88a4-5f723fee3e34",
+      "section": "SPL_METADATA",
+      "page": null,
+      "text": "FDA Structured Product Labeling entry for aspirin (DailyMed setid: 186a6270-e3de-4499-88a4-5f723fee3e34).",
+      "content": "FDA Structured Product Labeling entry for aspirin (DailyMed setid: 186a6270-e3de-4499-88a4-5f723fee3e34).",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": "186a6270-e3de-4499-88a4-5f723fee3e34",
+      "retrieved_at": "2026-11-28T17:09:37.738817+00:00",
+      "content_hash": "43d9a94e15c44b24d29c976fad21c12b8cf24c1bf1c4eadc7f14016dc8c97583",
+      "relevance_score": 1.17
+    },
+    {
+      "evidence_id": "b5c24953-658b-4cdb-9f71-25fcecd72a86",
+      "chunk_id": "b5c24953-658b-4cdb-9f71-25fcecd72a86",
+      "rank": 3,
+      "source": "Exploiting the 2-(1,3,4,9-tetrahydropyrano[3,4-&lt;i&gt;b&lt;/i&gt;]indol-1-yl)acetic Acid Scaffold to Generate COXTRANs: A New Class of Dual Cyclooxygenase Inhibitors-Thromboxane Receptor Antagonists.",
+      "source_title": "Exploiting the 2-(1,3,4,9-tetrahydropyrano[3,4-&lt;i&gt;b&lt;/i&gt;]indol-1-yl)acetic Acid Scaffold to Generate COXTRANs: A New Class of Dual Cyclooxygenase Inhibitors-Thromboxane Receptor Antagonists.",
+      "source_id": "b5c24953-658b-4cdb-9f71-25fcecd72a86",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/41124679",
+      "section": "EUROPEPMC",
+      "page": null,
+      "text": "The use of traditional nonsteroidal anti-inflammatory drugs (NSAIDs) and coxibs is effective for the treatment of inflammatory pain and chronic inflammatory conditions. However, their use is associated with enhanced risk of cardiovascular toxicity and thrombotic events, particularly for the latter. The vascular side effects of these drugs could be mitigated by pharmacological inhibition of the thromboxane A<sub>2</sub> receptor (TP). Here we describe the development of a new class of dual cyclooxygenase (COX) inhibitors/thromboxane receptor antagonists (COXTRANs) based on the 2-(1,3,4,9-tetrahydropyrano[3,4-<i>b</i>]indol-1-yl)acetic acid scaffold. The in vitro evaluation of 50 newly synthesized compounds resulted in a set of well-balanced compounds exhibiting nanomolar activity on both COX-2 and TP receptor. Further studies in human whole blood and physicochemical profiling allowed the prioritization of <b>51</b> (CXT29) as a suitable candidate for in vivo studies. Compound <b>51</b>, after oral administration, was able to prevent TP receptor-mediated platelet aggregation and to reduce inflammatory pain in mice.",
+      "content": "The use of traditional nonsteroidal anti-inflammatory drugs (NSAIDs) and coxibs is effective for the treatment of inflammatory pain and chronic inflammatory conditions. However, their use is associated with enhanced risk of cardiovascular toxicity and thrombotic events, particularly for the latter. The vascular side effects of these drugs could be mitigated by pharmacological inhibition of the thromboxane A<sub>2</sub> receptor (TP). Here we describe the development of a new class of dual cyclooxygenase (COX) inhibitors/thromboxane receptor antagonists (COXTRANs) based on the 2-(1,3,4,9-tetrahydropyrano[3,4-<i>b</i>]indol-1-yl)acetic acid scaffold. The in vitro evaluation of 50 newly synthesized compounds resulted in a set of well-balanced compounds exhibiting nanomolar activity on both COX-2 and TP receptor. Further studies in human whole blood and physicochemical profiling allowed the prioritization of <b>51</b> (CXT29) as a suitable candidate for in vivo studies. Compound <b>51</b>, after oral administration, was able to prevent TP receptor-mediated platelet aggregation and to reduce inflammatory pain in mice.",
+      "compound_name": "aspirin",
+      "pmid": "41124679",
+      "pmc_id": "PMC12621201",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T17:09:48.177596+00:00",
+      "content_hash": "021dcc21d22bf71f942c40c0caf67c048ce6f707037b2b8e0522f036f1f392ae",
+      "relevance_score": 1.1375
+    },
+    {
+      "evidence_id": "486d1265-84b1-4b87-862e-63f5c4b9c418",
+      "chunk_id": "486d1265-84b1-4b87-862e-63f5c4b9c418",
+      "rank": 4,
+      "source": "PubChem Compound Summary: aspirin (CID 2244)",
+      "source_title": "PubChem Compound Summary: aspirin (CID 2244)",
+      "source_id": "486d1265-84b1-4b87-862e-63f5c4b9c418",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+      "section": "properties",
+      "page": null,
+      "text": "PubChem CID 2244 (aspirin): Formula C9H8O4; MW 180.16 g/mol; IUPAC 2-acetyloxybenzoic acid; SMILES CC(=O)OC1=CC=CC=C1C(=O)O; XLogP 1.2; TPSA 63.6.",
+      "content": "PubChem CID 2244 (aspirin): Formula C9H8O4; MW 180.16 g/mol; IUPAC 2-acetyloxybenzoic acid; SMILES CC(=O)OC1=CC=CC=C1C(=O)O; XLogP 1.2; TPSA 63.6.",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 2244,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T17:09:25.973858+00:00",
+      "content_hash": "bfcef6bf6cdd012f36b4db01d4321d7bd56180524b199e5a437b799c9579d33c",
+      "relevance_score": 1.1212
+    },
+    {
+      "evidence_id": "fa83630d-22b3-4d57-a963-39eada5424a0",
+      "chunk_id": "fa83630d-22b3-4d57-a963-39eada5424a0",
+      "rank": 5,
+      "source": "PubChem Pharmacology & Biochemistry: aspirin",
+      "source_title": "PubChem Pharmacology & Biochemistry: aspirin",
+      "source_id": "fa83630d-22b3-4d57-a963-39eada5424a0",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+      "section": "pharmacology",
+      "page": null,
+      "text": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disruption of the production and prevention of release of prostaglandins in inflammation, this drug may stop their action at pain receptors, preventing symptoms of pain. Acetylsalicylic acid is considered an antipyretic agent because of its ability to interfere with the production of brain prostaglandin E1. Prostaglandin E1 is known to be an extremely powerful fever-inducing agent. **Effects on platelet aggregation** The inhibition of platelet aggregation by ASA occurs because of its interference with thromboxane A2 in platelets, caused by COX-1 inhibition. Thromboxane A2 is an important lipid responsible for platelet aggregation, which can lead to clot formation and future risk of heart attack or stroke. **A note on cancer prevention** ASA has been studied in...",
+      "content": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disruption of the production and prevention of release of prostaglandins in inflammation, this drug may stop their action at pain receptors, preventing symptoms of pain. Acetylsalicylic acid is considered an antipyretic agent because of its ability to interfere with the production of brain prostaglandin E1. Prostaglandin E1 is known to be an extremely powerful fever-inducing agent. **Effects on platelet aggregation** The inhibition of platelet aggregation by ASA occurs because of its interference with thromboxane A2 in platelets, caused by COX-1 inhibition. Thromboxane A2 is an important lipid responsible for platelet aggregation, which can lead to clot formation and future risk of heart attack or stroke. **A note on cancer prevention** ASA has been studied in...",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 2244,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T17:09:25.974858+00:00",
+      "content_hash": "c5253d1c4b0b86abfcf193581c1d205ce0d05e11c8366a9f93b7b1c568bc2e31",
+      "relevance_score": 1.1212
+    }
+  ],
+  "interpretation": {
+    "status": "COMPLETED",
+    "model": "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
+    "answer": "Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disr\nAcetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disr",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "explanation": "",
+        "claim_type": "finding",
+        "requires_verification": false,
+        "text": "Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disr",
+        "uncertainty": "fewer than 10% of the population are affected by this condition. However, the exact prevalence of this condition is uncertain, as the exact,",
+        "evidence_ids": [
+          "5fef8a78-a603-4eb3-b5de-2bdefb765b3d"
+        ]
+      },
+      {
+        "claim_id": "a2-2",
+        "explanation": "",
+        "claim_type": "finding",
+        "requires_verification": false,
+        "text": "Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disr",
+        "uncertainty": "fewer than 10% of the population are affected by this condition. However, the exact prevalence of this condition is uncertain, as the exact,",
+        "evidence_ids": [
+          "d3b4fa68-a1ef-4e07-b7c4-1dcd8a70c7ec"
+        ]
+      }
+    ],
+    "warnings": [
+      "Agent 2 output is a draft interpretation, not scientific validation."
+    ],
+    "raw_response": {
+      "model": "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
+      "created_at": "2026-11-28T17:10:33.7879537Z",
+      "message": {
+        "role": "assistant",
+        "content": "{ \"claims\": [{\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\"], \"requires_verification\": false, \"text\": \"Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disr\",\"uncertainty\": \"fewer than 10% of the population are affected by this condition. However, the exact prevalence of this condition is uncertain, as the exact,\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E2\"], \"requires_verification\": false, \"text\": \"Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disr\",\"uncertainty\": \"fewer than 10% of the population are affected by this condition. However, the exact prevalence of this condition is uncertain, as the exact,\"}]}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 43482364300,
+      "load_duration": 16609334100,
+      "prompt_eval_count": 1804,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration": 2087208999,
+      "eval_count": 343,
+      "eval_duration": 24730067000
+    },
+    "raw_content": "{ \"claims\": [{\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\"], \"requires_verification\": false, \"text\": \"Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disr\",\"uncertainty\": \"fewer than 10% of the population are affected by this condition. However, the exact prevalence of this condition is uncertain, as the exact,\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E2\"], \"requires_verification\": false, \"text\": \"Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disr\",\"uncertainty\": \"fewer than 10% of the population are affected by this condition. However, the exact prevalence of this condition is uncertain, as the exact,\"}]}"
+  },
+  "verification": {
+    "status": "PARTIAL",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "status": "PARTIAL",
+        "query": "(\"aspirin\" OR \"ACETYLSALICYLIC ACID\" OR \"50-78-2\") AND \"acetylsalicylic\" AND \"acid\" AND \"disrupts\" AND \"production\"",
+        "records": [
+          {
+            "provider": "PubMed",
+            "title": "Adhesion receptor activation of phosphatidylinositol 3-kinase. von Willebrand factor stimulates the cytoskeletal association and activation of phosphatidylinositol 3-kinase and pp60c-src in human platelets.",
+            "authors": [
+              "Jackson SP",
+              "Schoenwaelder SM",
+              "Yuan Y",
+              "Rabinowitz I",
+              "Salem HH",
+              "Mitchell CA"
+            ],
+            "year": "1994",
+            "journal": "The Journal of biological chemistry",
+            "doi": "",
+            "pmid": "7523416",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/7523416/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          }
+        ],
+        "provider_errors": {
+          "Europe PMC": "ReadTimeout"
+        },
+        "attempt_count": 1,
+        "query_history": [
+          "(\"aspirin\" OR \"ACETYLSALICYLIC ACID\" OR \"50-78-2\") AND \"acetylsalicylic\" AND \"acid\" AND \"disrupts\" AND \"production\""
+        ]
+      },
+      {
+        "claim_id": "a2-2",
+        "status": "RECORDS_FOUND",
+        "query": "(\"aspirin\" OR \"ACETYLSALICYLIC ACID\" OR \"50-78-2\") AND \"acetylsalicylic\" AND \"acid\" AND \"disrupts\" AND \"production\"",
+        "records": [
+          {
+            "provider": "Europe PMC",
+            "title": "Potentially Hazardous Drugs in the Paediatric ICU: A Narrative Review on the Exemplary Cases of Propofol, Chloramphenicol, and Acetylsalicylic Acid.",
+            "authors": [
+              "Beckers L",
+              "Verbruggen J",
+              "Saldien V",
+              "De Dooy J",
+              "van Zanten E",
+              "Peros T",
+              "Wiggelinkhuizen M",
+              "Jorens PG."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.3390/children13040579",
+            "pmid": "42073156",
+            "pmcid": "PMC13114626",
+            "abstract": "<b>Background:</b> In the paediatric intensive care unit (PICU), certain drugs should be avoided or administered with strict precautions and close monitoring. This is due to their potential for toxicity or adverse effects or a lack of safety data, especially for critically ill children with organ failure. Additionally, practitioners must assess the unique pharmacokinetic and pharmacodynamic properties of drugs when treating critically ill children. In this narrative review, we highlight the risks, advantages, and disadvantages of three exemplary cases of drugs for paediatric patients hospitalised in the PICU: chloramphenicol, acetylsalicylic acid, and propofol. <b>Methods:</b> Apart from key papers on these drugs, a retrospective analysis of the English literature on chloramphenicol, acetylsalicylic acid (ASA), and propofol was performed on PubMed for papers from January 2014 to December 2025. <b>Results:</b> Chloramphenicol should be avoided in neonates due to the risk of grey baby syndrome. Acetylsalicylic acid (ASA) is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's syndrome, but remains essential for Kawasaki disease and post-cardiac surgery antiplatelet therapy. Propofol should be avoided when used for a longer period at high doses. With proper dosing and monitoring, propofol-related infusion syndrome (PRIS) is preventable, but high-risk patients should receive alternative treatment. <b>Conclusions:</b> This narrative review highlights the significant risks associated with the use of chloramphenicol, ASA, and propofol in paediatric intensive care settings. Their potential for life-threatening and severe adverse reactions emphasises the need for cautious and informed use. Clinicians must carefully consider the risks and benefits of these drugs. To minimise adverse events, strict monitoring, dose adjustments, and the use of safer alternatives are essential. However, it appears that their use in well-defined circumstances in acute illness in children is still warranted. The findings of this narrative review underscore the need for further research to focus on identifying high-risk biomarkers, genetic predispositions, and safer alternatives to improve evidence-based guidelines and reduce morbidity and mortality in paediatric intensive care.",
+            "source_url": "https://europepmc.org/article/MED/42073156",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Stimulation of plasmin activity by acetylsalicylic acid hinders prion propagation in vitro and in vivo.",
+            "authors": [
+              "Trinh THT",
+              "Yoo M",
+              "Byun S",
+              "Park H",
+              "Kim H",
+              "Shin HB",
+              "Kang Y",
+              "Lee S",
+              "Son YJ",
+              "Ryou C."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.1007/s00018-026-06406-8",
+            "pmid": "43052568",
+            "pmcid": "PMC13782158",
+            "abstract": "Autocatalytic propagation of PrP<sup>Sc</sup>, the misfolded isoform of the cellular prion protein (PrP<sup>C</sup>), is the hallmark of fatal, neurodegenerative disorders termed prion diseases. Physiologically, PrP<sup>C</sup> undergoes α-cleavage, generating C1 and N1 fragments, which disrupts the region necessary for conversion of PrP<sup>C</sup> to PrP<sup>Sc</sup>. Recently, we reported that plasmin, an enzyme that cleaves PrP<sup>C</sup> at the α-site, substantially inhibits PrP conversion and prion propagation. Here, we investigated whether stimulation of plasmin activity by acetylsalicylic acid (ASA) would enhance α-cleavage of PrP<sup>C</sup> and suppression of prion propagation in vitro and in vivo. ASA stimulated plasmin to induce α-cleavage of recombinant PrP, preventing its aggregation, in PrP cleavage and PrP self-aggregation assays. ASA enhanced plasmin-mediated suppression of PrP<sup>Sc</sup> propagation in protein misfolding cyclic amplification. Furthermore, ASA significantly enhanced endogenous plasmin activity, increased C1 fragment generation, and reduced the PrP<sup>Sc</sup> level in both prion-infected cultured cells and mouse brains. These events were translated to the reduction of prion infectivity in standard scrapie cell assay. In addition, ASA prolonged incubation time, prevented disease-associated neuropathology, and attenuated the reduction of synaptic marker proteins in a mouse model of prion disease. Our findings demonstrate that ASA-mediated activation of plasmin promotes α-cleavage of PrP<sup>C</sup>, hindering prion replication and disease progression in vitro and in vivo. These results suggest that prion suppression is feasible by control of plasmin activity associated with cellular processing of PrP<sup>C</sup> and propose a potential therapeutic target for prion diseases.",
+            "source_url": "https://europepmc.org/article/MED/43052568",
+            "open_access": true,
+            "license": "cc by-nc-nd",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Impact of low-dose aspirin on maternal haemoglobin levels during pregnancy: a protocol for a systematic review and meta-analysis.",
+            "authors": [
+              "Ngcobo NM",
+              "Dorsamy V",
+              "Bagwandeen C."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.1186/s13643-026-03219-5",
+            "pmid": "42321907",
+            "pmcid": "PMC13523184",
+            "abstract": "<h4>Background</h4>Aspirin, a cyclooxygenase (COX) inhibitor with anti-inflammatory and antiplatelet properties, is widely used during pregnancy to prevent preeclampsia (PE) and intrauterine growth restriction (IUGR). Despite its benefits, low-dose aspirin (LDA) has been linked to obstetric haemorrhage, including postpartum haemorrhage (PPH), and may influence haemoglobin (Hb) levels via its iron-chelating effects. The potential combined impact of LDA on Hb levels and pregnancy outcomes, however, remains unclear. This systematic review protocol aims to evaluate the effect of LDA on maternal Hb levels during pregnancy.<h4>Methods</h4>Following PRISMA-P guidelines, comprehensive searches will be conducted in PubMed, Cochrane Library, Embase, Scopus, Web of Science, and ClinicalTrials.gov, as well as grey literature sources. Eligible studies will include randomised controlled trials (RCTs), cohort studies, and case-control studies reporting Hb levels in pregnant women using LDA. Two independent reviewers will perform screening, data extraction, and quality appraisal. Data will be synthesised using meta-analysis where feasible, with subgroup analyses to explore heterogeneity, and narrative synthesis for studies not suitable for pooling.<h4>Results</h4>The systematic review will generate pooled evidence on how LDA affects maternal Hb levels and associated pregnancy outcomes such as PE and fetal growth.<h4>Conclusions</h4>The findings may assist in refining clinical recommendations for LDA use in pregnancy by balancing its preventive benefits with potential risks related to anaemia, and haemorrhage.<h4>Systematic review registration</h4>PROSPERO CRD42024556220.",
+            "source_url": "https://europepmc.org/article/MED/42321907",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "The Effect of Anti-Inflammatory Drugs on the Incidence of Colorectal Cancer.",
+            "authors": [
+              "Misiak M",
+              "Maciejowska A",
+              "Pałęga M",
+              "Burek R",
+              "Gołda A",
+              "Dworak M",
+              "Pawuła-Prgomet B",
+              "Forysiński K",
+              "Miłek T."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.3390/pharmaceutics18060643",
+            "pmid": "42357259",
+            "pmcid": "PMC13305832",
+            "abstract": "<b>Background/Objectives:</b> Chronic inflammation is a key factor in the development and progression of colorectal cancer (CRC). When COX-2 levels and PGE<sub>2</sub> production increase, nonsteroidal anti-inflammatory drugs (NSAIDs), including aspirin (ASA) and selective COX-2 inhibitors, such as celecoxib and rofecoxib, are commonly employed. This paper presents the effect of anti-inflammatory drugs, primarilyNSAIDs, on the incidence of CRC. <b>Methods:</b> A comprehensive literature search (119 articles) was conducted with databases such as PubMed. During our research, we used keywords such as colorectal cancer (CRC), nonsteroidal anti-inflammatory drugs (NSAIDs), ASA, COX, precision oncology, and personalized medicine. <b>Results:</b> The development of CRC is primarily associated with chronic inflammation and the actions of COX-2 and prostaglandin E2 (PGE<sub>2</sub>), which promote cancer cell proliferation and angiogenesis. Anti-inflammatory drugs act by inhibiting the secretion of COX-1 and COX-2 enzymes, which leads to reduced PGE<sub>2</sub> production and may limit tumor growth. Aspirin has the best-documented and studied anti-cancer effect; long-term use is associated with a reduced risk of CRC development and mortality through its anti-inflammatory and antiplatelet effects, thereby limiting metastasis. Particularly beneficial effects are observed in patients with mutations in the PIK3CA gene. Factors influencing the effectiveness of CRC treatment include molecular differences and tumor location. <b>Conclusions:</b> The future of CRC treatment and prevention lies in personalized medicine, which accounts for each patient's genetic profile. Decisions regarding NSAIDs use and CRC prevention should consider the potential benefits and risks of side effects.",
+            "source_url": "https://europepmc.org/article/MED/42357259",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "The Role of Immunoresolvents in Atherosclerosis: A Mini-Review on Their Biology and Therapeutic Opportunities.",
+            "authors": [
+              "Lotfi R",
+              "Nasirifar A",
+              "Rahmani H",
+              "Falahi S",
+              "Kashiri M."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.1002/hsr2.73012",
+            "pmid": "42577494",
+            "pmcid": "PMC13454377",
+            "abstract": "<h4>Background and aims</h4>Atherosclerosis is a lipid-induced chronic inflammatory cardiovascular disorder denoted by the infiltration of immune cells and the agglomeration of lipids in the intima, the innermost layer, of the arteries of large and medium sizes. Defective efferocytosis is a sign of insufficient inflammation resolution that results in the agglomeration of secondarily necrotic macrophages and foam cells, and constitutes an advanced lesion having a necrotic lipid core, indicating plaque vulnerability. The inflammation resolution is an active, highly coordinated process governed by specialized pro-resolving lipid mediators (SPMs) or immunoresolvents, a group of bioactive lipid mediators that encompass arachidonic acid-derived lipoxins, omega-3 fatty acid eicosapentaenoic acid-derived E-series resolvins, docosahexaenoic acid-derived D-series resolvins, protectins, and maresins. These endogenously produced lipid mediators are resolution ligands functioning on distinct G-protein coupled receptors, thereby exhibiting the anti-inflammatory and pro-resolving effects, restoring tissue homeostasis and healing. Given the involvement of lipids and their pro- and anti-inflammatory derivatives in the pathogenesis of inflammatory states such as atherosclerosis, in this mini-review, we have tried to give a glance at the role of immunoresolvents in illness pathophysiology and the potential for pro-resolving therapeutics in atherosclerosis.<h4>Methods</h4>This mini-review utilized published papers available in electronic databases, including PubMed, Science Direct, and Google Scholar, to recognize pertinent sources through the following search key terms: \"Atherosclerosis,\" \"SPM,\" \"Immunoresolvent,\" \"Lipoxin,\" \"Resolvin,\" \"Protectin,\" and \"Maresin\" until February 2026.<h4>Results</h4>Recent investigations have shown that imbalances between pro-inflammatory lipid mediators and immunoresolvents are intimately linked to failed resolution and several common human disorders, including atherosclerosis. Moreover, dysregulation of resolving inflammation in atherosclerosis and other inflammatory diseases has been delineated in recent decades.<h4>Conclusion</h4>Taken together, immunoresolvents could be regarded as new and hopeful therapeutic agents to be studied and utilized for treating atherosclerosis.",
+            "source_url": "https://europepmc.org/article/MED/42577494",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Adhesion receptor activation of phosphatidylinositol 3-kinase. von Willebrand factor stimulates the cytoskeletal association and activation of phosphatidylinositol 3-kinase and pp60c-src in human platelets.",
+            "authors": [
+              "Jackson SP",
+              "Schoenwaelder SM",
+              "Yuan Y",
+              "Rabinowitz I",
+              "Salem HH",
+              "Mitchell CA"
+            ],
+            "year": "1994",
+            "journal": "The Journal of biological chemistry",
+            "doi": "",
+            "pmid": "7523416",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/7523416/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          }
+        ],
+        "provider_errors": {},
+        "attempt_count": 1,
+        "query_history": [
+          "(\"aspirin\" OR \"ACETYLSALICYLIC ACID\" OR \"50-78-2\") AND \"acetylsalicylic\" AND \"acid\" AND \"disrupts\" AND \"production\""
+        ]
+      }
+    ],
+    "warnings": [
+      "Search results are candidate literature records; retrieval alone does not establish support or contradiction.",
+      "Only indexed abstracts/metadata are returned. No full text was downloaded; verify individual reuse terms before any later retrieval."
+    ]
+  },
+  "judgment": {
+    "status": "NEEDS_REVISION",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "decision": "NEEDS_REVISION",
+        "rationale": "The claim is not relevant to the topic of the article.",
+        "evidence_ids": [],
+        "warnings": [],
+        "claim_verdict": "NOT_EVALUABLE",
+        "evidence_validation_score": 0,
+        "answer_relevance_score": 0
+      },
+      {
+        "claim_id": "a2-2",
+        "decision": "NEEDS_REVISION",
+        "rationale": "The claim is not relevant to the topic of the article.",
+        "evidence_ids": [],
+        "warnings": [],
+        "claim_verdict": "NOT_EVALUABLE",
+        "evidence_validation_score": 0,
+        "answer_relevance_score": 0
+      }
+    ],
+    "answer": "",
+    "reasons": [
+      "Judge cited an unknown local evidence ID."
+    ],
+    "model": "llama3.2:3b",
+    "raw_response": {
+      "model": "llama3.2:3b",
+      "created_at": "2026-11-28T17:11:18.1549507Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"claims\": [{\"claim_id\": \"a2-1\", \"decision\": \"NEEDS_REVISION\", \"claim_verdict\": \"NOT_EVALUABLE\", \"evidence_validation_score\": 0, \"answer_relevance_score\": 0, \"rationale\": \"The claim is not relevant to the topic of the article.\", \"evidence_ids\": []}, {\"claim_id\": \"a2-2\", \"decision\": \"NEEDS_REVISION\", \"claim_verdict\": \"NOT_EVALUABLE\", \"evidence_validation_score\": 0, \"answer_relevance_score\": 0, \"rationale\": \"The claim is not relevant to the topic of the article.\", \"evidence_ids\": []}],\"answer\": \"The article does not contain any claims that can be evaluated or validated. The article appears to be a collection of research articles and reviews on various topics, including prion disease, aspirin, and atherosclerosis. The articles do not contain any specific claims that can be evaluated or validated. Therefore, it is not possible to provide an answer to the question based on the information provided in the article.\"}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 22468936800,
+      "load_duration": 14479614400,
+      "prompt_eval_count": 2050,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration": 920235000,
+      "eval_count": 267,
+      "eval_duration": 6932258000
+    },
+    "evidence_validation_score": 0,
+    "answer_relevance_score": 0
+  },
+  "stage_errors": {},
+  "audit_path": "C:\\Users\\Surendra Babu\\Downloads\\DrugCo\\data\\processed\\runs\\9022dffc3e6b49948096aceaffd32ee0.json",
+  "stage_timings_ms": {
+    "agent0": 21,
+    "agent1": 46730,
+    "agent2": 45596,
+    "agent3": 19736,
+    "agent4": 24608,
+    "total": 136778
+  },
+  "workflow": "B",
+  "compound_name": "aspirin",
+  "compound_cid": 2244,
+  "compound_smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+  "compound_formula": "C9H8O4",
+  "compound_mw": 180.16,
+  "structure_png_b64": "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",
+  "source_records": [
+    {
+      "record_id": "5fef8a78-a603-4eb3-b5de-2bdefb765b3d",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42661439",
+      "title": "MSI: A Mahalanobis-Based Molecular Similarity Index for High-Dimensional Embeddings.",
+      "content": "Quantifying molecular similarity is crucial for drug discovery and for exploring chemical space. A similarity assessment always combines two independent ingredients: a molecular representation and a similarity coefficient. The most common pairing, binary substructure fingerprints scored with the Tanimoto coefficient, depends strongly on fingerprint bit density and, because it compares unweighted sets of substructure identifiers, is blind to the multiplicity of repeated fragments and frequently returns ranking ties that obscure meaningful chemical relationships. Here, we introduce the Mahalanobis Similarity Index (MSI), which pairs continuous Mol2Vec embeddings with a covariance-aware Mahalanobis distance (d<sub>M</sub>) and an associated Mahalanobis angle (θ<sub>M</sub>) to give a statistically grounded assessment that is invariant under invertible linear reparametrization of the descriptor space. We evaluated MSI on five chemically distinct reference compounds: aspirin, a salicylate nonsteroidal anti-inflammatory drug (NSAID); aniline, an industrial aromatic amine; curcumin, a polyphenolic natural product; ibuprofen, a propionic-acid NSAID; and digitoxin, a cardiac glycoside. R...",
+      "compound_name": "aspirin",
+      "pmid": "42661439",
+      "pmc_id": "PMC13522730",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T17:09:48.177596+00:00",
+      "content_hash": "06309159fecd0c5238b01d95490d6ccda0a82870bf7cbbe6a20cd278c700e005",
+      "relevance_score": 1.5925,
+      "metadata": {
+        "authors": [
+          "Bernal-Jaquez R",
+          "Ridout-Buhl E",
+          "Montoya E",
+          "Alday-Toledo L",
+          "Aparicio F."
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.1002/minf.70051"
+      }
+    },
+    {
+      "record_id": "d3b4fa68-a1ef-4e07-b7c4-1dcd8a70c7ec",
+      "provider": "dailymed",
+      "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=186a6270-e3de-4499-88a4-5f723fee3e34",
+      "title": "DailyMed SPL Record: ASPIRIN ENTERIC COATED LOW DOSE (ASPIRIN) TABLET, DELAYED RELEASE [WALGREEN COMPANY]",
+      "content": "FDA Structured Product Labeling entry for aspirin (DailyMed setid: 186a6270-e3de-4499-88a4-5f723fee3e34).",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": "186a6270-e3de-4499-88a4-5f723fee3e34",
+      "retrieved_at": "2026-11-28T17:09:37.738817+00:00",
+      "content_hash": "43d9a94e15c44b24d29c976fad21c12b8cf24c1bf1c4eadc7f14016dc8c97583",
+      "relevance_score": 1.17,
+      "metadata": {
+        "section": "SPL_METADATA",
+        "published_date": "Nov 26, 2026"
+      }
+    },
+    {
+      "record_id": "b5c24953-658b-4cdb-9f71-25fcecd72a86",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/41124679",
+      "title": "Exploiting the 2-(1,3,4,9-tetrahydropyrano[3,4-&lt;i&gt;b&lt;/i&gt;]indol-1-yl)acetic Acid Scaffold to Generate COXTRANs: A New Class of Dual Cyclooxygenase Inhibitors-Thromboxane Receptor Antagonists.",
+      "content": "The use of traditional nonsteroidal anti-inflammatory drugs (NSAIDs) and coxibs is effective for the treatment of inflammatory pain and chronic inflammatory conditions. However, their use is associated with enhanced risk of cardiovascular toxicity and thrombotic events, particularly for the latter. The vascular side effects of these drugs could be mitigated by pharmacological inhibition of the thromboxane A<sub>2</sub> receptor (TP). Here we describe the development of a new class of dual cyclooxygenase (COX) inhibitors/thromboxane receptor antagonists (COXTRANs) based on the 2-(1,3,4,9-tetrahydropyrano[3,4-<i>b</i>]indol-1-yl)acetic acid scaffold. The in vitro evaluation of 50 newly synthesized compounds resulted in a set of well-balanced compounds exhibiting nanomolar activity on both COX-2 and TP receptor. Further studies in human whole blood and physicochemical profiling allowed the prioritization of <b>51</b> (CXT29) as a suitable candidate for in vivo studies. Compound <b>51</b>, after oral administration, was able to prevent TP receptor-mediated platelet aggregation and to reduce inflammatory pain in mice.",
+      "compound_name": "aspirin",
+      "pmid": "41124679",
+      "pmc_id": "PMC12621201",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T17:09:48.177596+00:00",
+      "content_hash": "021dcc21d22bf71f942c40c0caf67c048ce6f707037b2b8e0522f036f1f392ae",
+      "relevance_score": 1.1375,
+      "metadata": {
+        "authors": [
+          "Blua F",
+          "Boccato F",
+          "Buccellati C",
+          "Risè P",
+          "Barbieri S"
+        ],
+        "year": "2025",
+        "journal": "",
+        "doi": "10.1021/acs.jmedchem.5c02068"
+      }
+    },
+    {
+      "record_id": "486d1265-84b1-4b87-862e-63f5c4b9c418",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+      "title": "PubChem Compound Summary: aspirin (CID 2244)",
+      "content": "PubChem CID 2244 (aspirin): Formula C9H8O4; MW 180.16 g/mol; IUPAC 2-acetyloxybenzoic acid; SMILES CC(=O)OC1=CC=CC=C1C(=O)O; XLogP 1.2; TPSA 63.6.",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 2244,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T17:09:25.973858+00:00",
+      "content_hash": "bfcef6bf6cdd012f36b4db01d4321d7bd56180524b199e5a437b799c9579d33c",
+      "relevance_score": 1.1212,
+      "metadata": {
+        "section": "properties"
+      }
+    },
+    {
+      "record_id": "fa83630d-22b3-4d57-a963-39eada5424a0",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+      "title": "PubChem Pharmacology & Biochemistry: aspirin",
+      "content": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disruption of the production and prevention of release of prostaglandins in inflammation, this drug may stop their action at pain receptors, preventing symptoms of pain. Acetylsalicylic acid is considered an antipyretic agent because of its ability to interfere with the production of brain prostaglandin E1. Prostaglandin E1 is known to be an extremely powerful fever-inducing agent. **Effects on platelet aggregation** The inhibition of platelet aggregation by ASA occurs because of its interference with thromboxane A2 in platelets, caused by COX-1 inhibition. Thromboxane A2 is an important lipid responsible for platelet aggregation, which can lead to clot formation and future risk of heart attack or stroke. **A note on cancer prevention** ASA has been studied in...",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 2244,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T17:09:25.974858+00:00",
+      "content_hash": "c5253d1c4b0b86abfcf193581c1d205ce0d05e11c8366a9f93b7b1c568bc2e31",
+      "relevance_score": 1.1212,
+      "metadata": {
+        "section": "pharmacology"
+      }
+    }
+  ],
+  "source_status": {
+    "pubchem": "AVAILABLE",
+    "dailymed": "AVAILABLE",
+    "pubmed": "UNAVAILABLE",
+    "europepmc": "AVAILABLE"
+  },
+  "evidence_validation_score": 0,
+  "answer_relevance_score": 0,
+  "claim_verdicts": [
+    {
+      "claim_id": "a2-1",
+      "decision": "NEEDS_REVISION",
+      "claim_verdict": "NOT_EVALUABLE",
+      "evidence_validation_score": 0,
+      "answer_relevance_score": 0,
+      "rationale": "The claim is not relevant to the topic of the article.",
+      "evidence_ids": [],
+      "warnings": []
+    },
+    {
+      "claim_id": "a2-2",
+      "decision": "NEEDS_REVISION",
+      "claim_verdict": "NOT_EVALUABLE",
+      "evidence_validation_score": 0,
+      "answer_relevance_score": 0,
+      "rationale": "The claim is not relevant to the topic of the article.",
+      "evidence_ids": [],
+      "warnings": []
+    }
+  ],
+  "router_result": {
+    "original_query": "Adding a fluorine group to aspirin improves anti-inflammatory activity.",
+    "compound_name": "aspirin",
+    "intent_type": "HYPOTHESIS_TEST",
+    "workflow": "B",
+    "confidence": 0.9,
+    "is_ambiguous": false,
+    "ambiguity_reason": null,
+    "routing_rationale": "Scientific hypothesis/comparative claim cues detected; routed to Workflow B."
+  },
+  "intent_type": "HYPOTHESIS_TEST",
+  "created_at": "2026-11-28T17:11:18.198529+00:00"
+}

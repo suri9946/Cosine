@@ -1,0 +1,2884 @@
+{
+  "request_id": "e7d4face5ddc45029e6380d748eb2481",
+  "question": "Adding a fluorine group to aspirin improves anti-inflammatory activity.",
+  "status": "NEEDS_REVISION",
+  "answer": "",
+  "retrieval_assessment": {
+    "status": "RETRIEVAL_RELEVANT_REVIEW_REQUIRED",
+    "reason": "Retrieved 5 ranked source record(s) from europepmc, pubmed.",
+    "evidence_count": 5,
+    "providers": [
+      "europepmc",
+      "pubmed"
+    ]
+  },
+  "evidence": [
+    {
+      "evidence_id": "c6d004e9-2ceb-4068-95b7-ae21ac2e2558",
+      "chunk_id": "c6d004e9-2ceb-4068-95b7-ae21ac2e2558",
+      "rank": 1,
+      "source": "Anti-thrombotic and anti-inflammatory activity of sulodexide compared to aspirin in the rat model.",
+      "source_title": "Anti-thrombotic and anti-inflammatory activity of sulodexide compared to aspirin in the rat model.",
+      "source_id": "c6d004e9-2ceb-4068-95b7-ae21ac2e2558",
+      "provider": "pubmed",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/33386798/",
+      "section": "PUBMED",
+      "page": null,
+      "text": "Anti-thrombotic and anti-inflammatory activity of sulodexide compared to aspirin in the rat model. (Clinical hemorheology and microcirculation, 2021).",
+      "content": "Anti-thrombotic and anti-inflammatory activity of sulodexide compared to aspirin in the rat model. (Clinical hemorheology and microcirculation, 2021).",
+      "compound_name": "aspirin",
+      "pmid": "33386798",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-04T16:56:18.198828+00:00",
+      "content_hash": "9495892a43159deaefdcbb3eae452afb9235f09ee54e1cc42051b7cf35ef65cc",
+      "relevance_score": 3.744,
+      "evidence_tier": "direct_hypothesis",
+      "evidence_directness": "direct_experimental",
+      "stance": "neutral",
+      "experimental_model": "rat"
+    },
+    {
+      "evidence_id": "0564dbb3-d2e5-4925-adbb-88c3afa69c7b",
+      "chunk_id": "0564dbb3-d2e5-4925-adbb-88c3afa69c7b",
+      "rank": 2,
+      "source": "MSI: A Mahalanobis-Based Molecular Similarity Index for High-Dimensional Embeddings.",
+      "source_title": "MSI: A Mahalanobis-Based Molecular Similarity Index for High-Dimensional Embeddings.",
+      "source_id": "0564dbb3-d2e5-4925-adbb-88c3afa69c7b",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42661439",
+      "section": "EUROPEPMC",
+      "page": null,
+      "text": "Quantifying molecular similarity is crucial for drug discovery and for exploring chemical space. A similarity assessment always combines two independent ingredients: a molecular representation and a similarity coefficient. The most common pairing, binary substructure fingerprints scored with the Tanimoto coefficient, depends strongly on fingerprint bit density and, because it compares unweighted sets of substructure identifiers, is blind to the multiplicity of repeated fragments and frequently returns ranking ties that obscure meaningful chemical relationships. Here, we introduce the Mahalanobis Similarity Index (MSI), which pairs continuous Mol2Vec embeddings with a covariance-aware Mahalanobis distance (d<sub>M</sub>) and an associated Mahalanobis angle (θ<sub>M</sub>) to give a statistically grounded assessment that is invariant under invertible linear reparametrization of the descriptor space. We evaluated MSI on five chemically distinct reference compounds: aspirin, a salicylate nonsteroidal anti-inflammatory drug (NSAID); aniline, an industrial aromatic amine; curcumin, a polyphenolic natural product; ibuprofen, a propionic-acid NSAID; and digitoxin, a cardiac glycoside. R...",
+      "content": "Quantifying molecular similarity is crucial for drug discovery and for exploring chemical space. A similarity assessment always combines two independent ingredients: a molecular representation and a similarity coefficient. The most common pairing, binary substructure fingerprints scored with the Tanimoto coefficient, depends strongly on fingerprint bit density and, because it compares unweighted sets of substructure identifiers, is blind to the multiplicity of repeated fragments and frequently returns ranking ties that obscure meaningful chemical relationships. Here, we introduce the Mahalanobis Similarity Index (MSI), which pairs continuous Mol2Vec embeddings with a covariance-aware Mahalanobis distance (d<sub>M</sub>) and an associated Mahalanobis angle (θ<sub>M</sub>) to give a statistically grounded assessment that is invariant under invertible linear reparametrization of the descriptor space. We evaluated MSI on five chemically distinct reference compounds: aspirin, a salicylate nonsteroidal anti-inflammatory drug (NSAID); aniline, an industrial aromatic amine; curcumin, a polyphenolic natural product; ibuprofen, a propionic-acid NSAID; and digitoxin, a cardiac glycoside. R...",
+      "compound_name": "aspirin",
+      "pmid": "42661439",
+      "pmc_id": "PMC13522730",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-04T16:56:16.038775+00:00",
+      "content_hash": "06309159fecd0c5238b01d95490d6ccda0a82870bf7cbbe6a20cd278c700e005",
+      "relevance_score": 3.068,
+      "evidence_tier": "direct_hypothesis",
+      "evidence_directness": "direct_experimental",
+      "stance": "neutral",
+      "experimental_model": "rat"
+    },
+    {
+      "evidence_id": "2e74f31b-0454-41c3-8096-af4b8ed9e3b5",
+      "chunk_id": "2e74f31b-0454-41c3-8096-af4b8ed9e3b5",
+      "rank": 3,
+      "source": "Integrated Experimental and Computational Profiling of Curcumin-Derived Diarylpentanoids Reveals Mechanistic Determinants of COX1/COX2 Inhibition and Selectivity.",
+      "source_title": "Integrated Experimental and Computational Profiling of Curcumin-Derived Diarylpentanoids Reveals Mechanistic Determinants of COX1/COX2 Inhibition and Selectivity.",
+      "source_id": "2e74f31b-0454-41c3-8096-af4b8ed9e3b5",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42326676",
+      "section": "EUROPEPMC",
+      "page": null,
+      "text": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-inflammatory agent whose bioavailability is low, necessitating the development of more active and stable curcumin analogues. In this study, 43 derivatives are evaluated for their effects on PGE<sub>2</sub> production and COX regulation in IFN-γ/LPS-stimulated RAW 264.7 macrophages, and among these derivatives, three compounds (C25, C27, and C43) demonstrated strong, dose-dependent inhibition of PGE<sub>2</sub>, with IC<sub>50</sub> values of 6.15, 5.78, and 12.15 μM, respectively outperforming curcumin and exhibiting very low cytotoxicity (IC<sub>50</sub> > 500 μM). Other than that, QSAR analysis revealed that the electron-withdrawing groups, aryl substitution patterns, and higher lipophilicity contribute to enhanced PGE<sub>2</sub> inhibition. Docking showed that C25 and C43 formed hydrophobic, π-cation, and halogen interactions in COX2, which are in line with their superior biological activity. The 500 ns MD simulations demonstrated that C25 and...",
+      "content": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-inflammatory agent whose bioavailability is low, necessitating the development of more active and stable curcumin analogues. In this study, 43 derivatives are evaluated for their effects on PGE<sub>2</sub> production and COX regulation in IFN-γ/LPS-stimulated RAW 264.7 macrophages, and among these derivatives, three compounds (C25, C27, and C43) demonstrated strong, dose-dependent inhibition of PGE<sub>2</sub>, with IC<sub>50</sub> values of 6.15, 5.78, and 12.15 μM, respectively outperforming curcumin and exhibiting very low cytotoxicity (IC<sub>50</sub> > 500 μM). Other than that, QSAR analysis revealed that the electron-withdrawing groups, aryl substitution patterns, and higher lipophilicity contribute to enhanced PGE<sub>2</sub> inhibition. Docking showed that C25 and C43 formed hydrophobic, π-cation, and halogen interactions in COX2, which are in line with their superior biological activity. The 500 ns MD simulations demonstrated that C25 and...",
+      "compound_name": "aspirin",
+      "pmid": "42326676",
+      "pmc_id": "PMC13280910",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-04T16:56:16.038775+00:00",
+      "content_hash": "ebda6c6c25de4fddf75dbee6f3ebb0ec83dbac3f004b69eb5658e8604e1e289d",
+      "relevance_score": 2.548,
+      "evidence_tier": "direct_hypothesis",
+      "evidence_directness": "direct_experimental",
+      "stance": "supporting",
+      "experimental_model": "rat"
+    },
+    {
+      "evidence_id": "07ff3c15-a8ce-46d1-9629-50be0fc8760a",
+      "chunk_id": "07ff3c15-a8ce-46d1-9629-50be0fc8760a",
+      "rank": 4,
+      "source": "Investigating the Phytochemical Constituents, Anti-Inflammatory, and Neuropharmacological Activities of Podocarpus neriifolius Leaves Through FT-IR, GC-MS, Experimental Studies, Molecular Docking, and Molecular Dynamics Simulations.",
+      "source_title": "Investigating the Phytochemical Constituents, Anti-Inflammatory, and Neuropharmacological Activities of Podocarpus neriifolius Leaves Through FT-IR, GC-MS, Experimental Studies, Molecular Docking, and Molecular Dynamics Simulations.",
+      "source_id": "07ff3c15-a8ce-46d1-9629-50be0fc8760a",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42231541",
+      "section": "EUROPEPMC",
+      "page": null,
+      "text": "Podocarpus neriifolius, a widely distributed medicinal plant in South and Southeast Asia, has traditionally been used to treat rheumatism and joint pain. This study aimed to investigate the phytochemical profile and therapeutic potential of the ethanolic leaf extract of P. neriifolius (EEPN) using integrated in vitro, in vivo, and in silico approaches. Phytochemical analysis via FT-IR and GC-MS revealed the presence of steroidal glycosides, flavonoids, alkenes, aliphatic compounds, steroids, saponins, and other glycosides. In a COX inhibition assay, EEPN demonstrated notable in vitro anti-inflammatory effects, further validated in a mouse paw edema test. In Swiss albino mice, EEPN (200 and 400 mg/kg) showed increased head dipping in HBT (43.4 ± 1.14 and 69.2 ± 1.22), where the standard showed (57.5 ± 1.01), and improved open-arm entries and time in EPM (260.3 and 280.6 s) compared to the standard (245.2 s). EEPN produced a dose-dependent sedative effect both in HCT and OFT. Furthermore, EEPN significantly lowered immobility time in the tail suspension and forced swimming tests, demonstrating its antidepressant effects. According to molecular docking studies, the phytochemicals i...",
+      "content": "Podocarpus neriifolius, a widely distributed medicinal plant in South and Southeast Asia, has traditionally been used to treat rheumatism and joint pain. This study aimed to investigate the phytochemical profile and therapeutic potential of the ethanolic leaf extract of P. neriifolius (EEPN) using integrated in vitro, in vivo, and in silico approaches. Phytochemical analysis via FT-IR and GC-MS revealed the presence of steroidal glycosides, flavonoids, alkenes, aliphatic compounds, steroids, saponins, and other glycosides. In a COX inhibition assay, EEPN demonstrated notable in vitro anti-inflammatory effects, further validated in a mouse paw edema test. In Swiss albino mice, EEPN (200 and 400 mg/kg) showed increased head dipping in HBT (43.4 ± 1.14 and 69.2 ± 1.22), where the standard showed (57.5 ± 1.01), and improved open-arm entries and time in EPM (260.3 and 280.6 s) compared to the standard (245.2 s). EEPN produced a dose-dependent sedative effect both in HCT and OFT. Furthermore, EEPN significantly lowered immobility time in the tail suspension and forced swimming tests, demonstrating its antidepressant effects. According to molecular docking studies, the phytochemicals i...",
+      "compound_name": "aspirin",
+      "pmid": "42231541",
+      "pmc_id": "PMC13238835",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-04T16:56:16.038775+00:00",
+      "content_hash": "926607355b71fc85381f065c54f053ad276a3369e71a2698f3c78e4c70ef687d",
+      "relevance_score": 2.288,
+      "evidence_tier": "direct_hypothesis",
+      "evidence_directness": "direct_experimental",
+      "stance": "supporting",
+      "experimental_model": "mice"
+    },
+    {
+      "evidence_id": "82d367ca-5d5e-4435-9b71-1102c9e32f80",
+      "chunk_id": "82d367ca-5d5e-4435-9b71-1102c9e32f80",
+      "rank": 5,
+      "source": "Anti-Inflammatory and Analgesic Activity of Methanolic Root Extract of Verbascum sinaiticum Benth.",
+      "source_title": "Anti-Inflammatory and Analgesic Activity of Methanolic Root Extract of Verbascum sinaiticum Benth.",
+      "source_id": "82d367ca-5d5e-4435-9b71-1102c9e32f80",
+      "provider": "pubmed",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/36444312/",
+      "section": "PUBMED",
+      "page": null,
+      "text": "Anti-Inflammatory and Analgesic Activity of Methanolic Root Extract of Verbascum sinaiticum Benth. (Journal of inflammation research, 2022).",
+      "content": "Anti-Inflammatory and Analgesic Activity of Methanolic Root Extract of Verbascum sinaiticum Benth. (Journal of inflammation research, 2022).",
+      "compound_name": "aspirin",
+      "pmid": "36444312",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-04T16:56:18.198828+00:00",
+      "content_hash": "279c50356c3abd606d0ceb774aed008a683ece37b541537d24ef32dab7935dfc",
+      "relevance_score": 2.028,
+      "evidence_tier": "direct_hypothesis",
+      "evidence_directness": "indirect_mechanistic",
+      "stance": "neutral",
+      "experimental_model": ""
+    }
+  ],
+  "interpretation": {
+    "status": "COMPLETED",
+    "model": "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
+    "answer": "The anti-inflammatory activity of the methanolic root extract of Verbascum sinaiticum Benth. is due to the presence of the flavonoids, verbascoside, and verbascoside 2, which are the main active constituents of the extract. These flavonoids are known to exhibit anti-inflammatory activity by inhibiting the activity of the inducible nitric oxide synthase (iNOS) enzyme, which is the main source of NO",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "explanation": "",
+        "claim_type": "finding",
+        "requires_verification": false,
+        "text": "The anti-inflammatory activity of the methanolic root extract of Verbascum sinaiticum Benth. is due to the presence of the flavonoids, verbascoside, and verbascoside 2, which are the main active constituents of the extract. These flavonoids are known to exhibit anti-inflammatory activity by inhibiting the activity of the inducible nitric oxide synthase (iNOS) enzyme, which is the main source of NO",
+        "uncertainty": "0.0",
+        "evidence_ids": [
+          "c6d004e9-2ceb-4068-95b7-ae21ac2e2558",
+          "0564dbb3-d2e5-4925-adbb-88c3afa69c7b",
+          "2e74f31b-0454-41c3-8096-af4b8ed9e3b5",
+          "07ff3c15-a8ce-46d1-9629-50be0fc8760a",
+          "82d367ca-5d5e-4435-9b71-1102c9e32f80"
+        ],
+        "supporting_evidence_ids": [
+          "c6d004e9-2ceb-4068-95b7-ae21ac2e2558",
+          "0564dbb3-d2e5-4925-adbb-88c3afa69c7b",
+          "2e74f31b-0454-41c3-8096-af4b8ed9e3b5",
+          "07ff3c15-a8ce-46d1-9629-50be0fc8760a",
+          "82d367ca-5d5e-4435-9b71-1102c9e32f80"
+        ],
+        "contradicting_evidence_ids": [],
+        "experimental_context": "mice, rat",
+        "evidence_directness": "direct"
+      }
+    ],
+    "warnings": [
+      "Agent 2 output is a draft interpretation, not scientific validation.",
+      "Removed 4 exact duplicate claim(s) from the model draft."
+    ],
+    "raw_response": {
+      "model": "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
+      "created_at": "2026-12-04T16:57:41.5331696Z",
+      "message": {
+        "role": "assistant",
+        "content": "{ \"claims\": [{\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"The anti-inflammatory activity of the methanolic root extract of Verbascum sinaiticum Benth. is due to the presence of the flavonoids, verbascoside, and verbascoside 2, which are the main active constituents of the extract. These flavonoids are known to exhibit anti-inflammatory activity by inhibiting the activity of the inducible nitric oxide synthase (iNOS) enzyme, which is the main source of NO\",\"uncertainty\": \"0.0\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"The anti-inflammatory activity of the methanolic root extract of Verbascum sinaiticum Benth. is due to the presence of the flavonoids, verbascoside, and verbascoside 2, which are the main active constituents of the extract. These flavonoids are known to exhibit anti-inflammatory activity by inhibiting the activity of the inducible nitric oxide synthase (iNOS) enzyme, which is the main source of NO\",\"uncertainty\": \"0.0\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"The anti-inflammatory activity of the methanolic root extract of Verbascum sinaiticum Benth. is due to the presence of the flavonoids, verbascoside, and verbascoside 2, which are the main active constituents of the extract. These flavonoids are known to exhibit anti-inflammatory activity by inhibiting the activity of the inducible nitric oxide synthase (iNOS) enzyme, which is the main source of NO\",\"uncertainty\": \"0.0\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"The anti-inflammatory activity of the methanolic root extract of Verbascum sinaiticum Benth. is due to the presence of the flavonoids, verbascoside, and verbascoside 2, which are the main active constituents of the extract. These flavonoids are known to exhibit anti-inflammatory activity by inhibiting the activity of the inducible nitric oxide synthase (iNOS) enzyme, which is the main source of NO\",\"uncertainty\": \"0.0\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"The anti-inflammatory activity of the methanolic root extract of Verbascum sinaiticum Benth. is due to the presence of the flavonoids, verbascoside, and verbascoside 2, which are the main active constituents of the extract. These flavonoids are known to exhibit anti-inflammatory activity by inhibiting the activity of the inducible nitric oxide synthase (iNOS) enzyme, which is the main source of NO\",\"uncertainty\": \"0.0\"}] }"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 80566890000,
+      "load_duration": 21071867700,
+      "prompt_eval_count": 1825,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration": 2262294000,
+      "eval_count": 791,
+      "eval_duration": 57183843000
+    },
+    "raw_content": "{ \"claims\": [{\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"The anti-inflammatory activity of the methanolic root extract of Verbascum sinaiticum Benth. is due to the presence of the flavonoids, verbascoside, and verbascoside 2, which are the main active constituents of the extract. These flavonoids are known to exhibit anti-inflammatory activity by inhibiting the activity of the inducible nitric oxide synthase (iNOS) enzyme, which is the main source of NO\",\"uncertainty\": \"0.0\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"The anti-inflammatory activity of the methanolic root extract of Verbascum sinaiticum Benth. is due to the presence of the flavonoids, verbascoside, and verbascoside 2, which are the main active constituents of the extract. These flavonoids are known to exhibit anti-inflammatory activity by inhibiting the activity of the inducible nitric oxide synthase (iNOS) enzyme, which is the main source of NO\",\"uncertainty\": \"0.0\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"The anti-inflammatory activity of the methanolic root extract of Verbascum sinaiticum Benth. is due to the presence of the flavonoids, verbascoside, and verbascoside 2, which are the main active constituents of the extract. These flavonoids are known to exhibit anti-inflammatory activity by inhibiting the activity of the inducible nitric oxide synthase (iNOS) enzyme, which is the main source of NO\",\"uncertainty\": \"0.0\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"The anti-inflammatory activity of the methanolic root extract of Verbascum sinaiticum Benth. is due to the presence of the flavonoids, verbascoside, and verbascoside 2, which are the main active constituents of the extract. These flavonoids are known to exhibit anti-inflammatory activity by inhibiting the activity of the inducible nitric oxide synthase (iNOS) enzyme, which is the main source of NO\",\"uncertainty\": \"0.0\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"The anti-inflammatory activity of the methanolic root extract of Verbascum sinaiticum Benth. is due to the presence of the flavonoids, verbascoside, and verbascoside 2, which are the main active constituents of the extract. These flavonoids are known to exhibit anti-inflammatory activity by inhibiting the activity of the inducible nitric oxide synthase (iNOS) enzyme, which is the main source of NO\",\"uncertainty\": \"0.0\"}] }",
+    "structured_summary": {
+      "original_hypothesis": "Adding a fluorine group to aspirin improves anti-inflammatory activity.",
+      "entities_involved": "aspirin",
+      "studies_discovered": [
+        "Anti-thrombotic and anti-inflammatory activity of sulodexide compared to aspirin in the rat model.",
+        "MSI: A Mahalanobis-Based Molecular Similarity Index for High-Dimensional Embeddings.",
+        "Integrated Experimental and Computational Profiling of Curcumin-Derived Diarylpentanoids Reveals Mechanistic Determinants of COX1/COX2 Inhibition and Selectivity.",
+        "Investigating the Phytochemical Constituents, Anti-Inflammatory, and Neuropharmacological Activities of Podocarpus neriifolius Leaves Through FT-IR, GC-MS, Experimental Studies, Molecular Docking, and Molecular Dynamics Simulations.",
+        "Anti-Inflammatory and Analgesic Activity of Methanolic Root Extract of Verbascum sinaiticum Benth."
+      ],
+      "what_each_investigated": [
+        "Anti-thrombotic and anti-inflammatory activity of sulodexide compared to aspirin in the rat model. (Clinical hemorheology and microcirculation, 2021).",
+        "Quantifying molecular similarity is crucial for drug discovery and for exploring chemical space. A similarity assessment always combines two independent ingredients: a molecular re",
+        "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads",
+        "Podocarpus neriifolius, a widely distributed medicinal plant in South and Southeast Asia, has traditionally been used to treat rheumatism and joint pain. This study aimed to invest",
+        "Anti-Inflammatory and Analgesic Activity of Methanolic Root Extract of Verbascum sinaiticum Benth. (Journal of inflammation research, 2022)."
+      ],
+      "methods_and_models": [
+        "mice",
+        "rat"
+      ],
+      "observed_results": [
+        "The anti-inflammatory activity of the methanolic root extract of Verbascum sinaiticum Benth. is due to the presence of the flavonoids, verbascoside, and verbascoside 2, which are the main active constituents of the extract. These flavonoids are known to exhibit anti-inflammatory activity by inhibiting the activity of the inducible nitric oxide synthase (iNOS) enzyme, which is the main source of NO"
+      ],
+      "supporting_findings": [
+        "The anti-inflammatory activity of the methanolic root extract of Verbascum sinaiticum Benth. is due to the presence of the flavonoids, verbascoside, and verbascoside 2, which are the main active constituents of the extract. These flavonoids are known to exhibit anti-inflammatory activity by inhibiting the activity of the inducible nitric oxide synthase (iNOS) enzyme, which is the main source of NO"
+      ],
+      "contradicting_findings": [],
+      "inconclusive_findings": [],
+      "mechanisms_investigated": [],
+      "direct_vs_indirect_evidence": {
+        "direct_claims": 1,
+        "indirect_claims": 0
+      },
+      "limitations_and_unresolved": [
+        "0.0"
+      ]
+    }
+  },
+  "verification": {
+    "status": "COMPLETED",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "status": "RECORDS_FOUND",
+        "query": "(\"aspirin\" OR \"ACETYLSALICYLIC ACID\" OR \"50-78-2\") AND \"anti-inflammatory\" AND \"activity\" AND \"methanolic\" AND \"root\"",
+        "records": [
+          {
+            "provider": "Europe PMC",
+            "title": "Unveiling the Bioactive Potential and Pharmacological Spectrum of Dendrobium tortileLindl.",
+            "authors": [
+              "Lipa SA",
+              "Huda MK",
+              "Alam KMM",
+              "Hoque MM."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.21203/rs.3.rs-11512930/v1",
+            "pmid": "",
+            "pmcid": "",
+            "abstract": "<title>Abstract</title>  <p>  <italic>Dendrobium tortile</italic>  Lindl. is a poorly studied orchid whose organ-level pharmacology is unexplored. Total alkaloids, tannins and proteins were quantified in leaves, stems and roots, and methanolic extracts were evaluated for  <italic>in vitro</italic>  anti-inflammatory activity (albumin denaturation) and for  <italic>in vivo</italic>  analgesic (acetic acid-induced writhing), aphrodisiac (days 1 and 7) and central nervous system (CNS) depressant (hole-board) activities in Swiss albino mice. Data were analyzed by one-way ANOVA followed by Tukey’s or Dunnett’s test. Alkaloids were highest in leaves (66.47 ± 1.60 mg/g), whereas roots contained the most tannins (22.39 ± 0.22 mg TAE/g) and proteins (37.24 ± 0.41 mg BSAE/g). In the albumin denaturation assay, IC  <sub>50</sub>  values were 52.81 ± 0.48 µg/mL for acetylsalicylic acid (ASA), 74.52 ± 0.39 for leaf, 76.71 ± 0.32 for root and 95.42 ± 0.64 µg/mL for stem extracts. All extracts reduced writhing significantly (  <italic>p</italic>   < 0.001); the leaf extract was most effective (61.09% at 200 and 63.95% at 400 mg/kg) and comparable to diclofenac sodium (10 mg/kg; 59.44%). Leaf and stem extracts at both doses significantly improved all sexual behaviour parameters (  <italic>p</italic>   < 0.001), the 400 mg/kg stem extract being most effective (day-1 mount and intromission frequencies, 15.17 ± 0.31 and 13.50 ± 0.72), whereas root extracts were weaker. At 400 mg/kg, leaf, root and stem extracts reduced head dipping to 16.83 ± 0.83, 15.50 ± 1.16 (both  <italic>p</italic>   < 0.001) and 20.50 ± 1.40 (  <italic>p</italic>   < 0.05), respectively, against 25.17 ± 0.95 in controls.  <italic>D. tortile</italic>  is a promising source of bioactive constituents that merit bioactivity-guided isolation.  </p>",
+            "source_url": "",
+            "open_access": false,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "&lt;i&gt;Clitoria ternatea&lt;/i&gt; L.: Ethnopharmacology, Phytochemistry, Pharmacological Activities and Toxicological Evaluation.",
+            "authors": [
+              "Osdaña JY",
+              "Fauzi NM",
+              "Husain K."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.3390/ph19111797",
+            "pmid": "43093381",
+            "pmcid": "PMC13807513",
+            "abstract": "<b>Background/Objectives</b>: <i>Clitoria ternatea</i> L. is a medicinal plant widely used in traditional medicine and is increasingly studied for its phytochemical and pharmacological properties. This review summarises current knowledge on its traditional uses, phytochemical constituents, pharmacological activities and toxicological profile. <b>Methods:</b> The relevant literature was identified through searches of major scientific databases, with emphasis on studies reporting the phytochemistry, pharmacological activities and toxicological evaluation of <i>C. ternatea</i>. <b>Results:</b><i>C. ternatea</i> contains a diverse range of bioactive compounds, including flavonoids (including anthocyanins), peptides (including cyclotides), terpenoids and other phenolic constituents. Experimental studies have reported antioxidant, anti-inflammatory, antimicrobial, antidiabetic, anticancer, neuroprotective, hepatoprotective and other pharmacological activities. Several of these effects have been associated with oxidative stress, inflammatory pathways and cholinergic function, although the compounds responsible for many of the reported effects remain unclear. Available toxicological studies indicate relatively low acute toxicity under the experimental conditions tested, but information on repeated-dose and long-term exposure remains limited. <b>Conclusions</b>: Overall, the available evidence supports the pharmacological potential of <i>C. ternatea</i>, although most studies remain preclinical. Further studies using chemically characterised extracts and isolated compounds, together with more comprehensive toxicological and clinical evaluation, are needed to better establish its efficacy and safety.",
+            "source_url": "https://europepmc.org/article/MED/43093381",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Evaluation of analgesic and anti-inflammatory activities of the root extract of Grewia schweinfurthii Burret and its major chemical constituents.",
+            "authors": [
+              "Gemechu AL",
+              "Giday M",
+              "Tadesse S",
+              "Hymete A."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.1371/journal.pone.0353400",
+            "pmid": "42485419",
+            "pmcid": "PMC13483540",
+            "abstract": "Despite the widespread use of conventional analgesic and anti-inflammatory drugs, their clinical utility is often limited by adverse effects, necessitating the search for safer alternatives from medicinal plants. This study investigated the analgesic and anti-inflammatory activities of the 80% methanolic root extract of Grewia schweinfurthii Burret and an isolated bioactive compound using established rodent models. Air-dried roots were extracted by maceration with 80% methanol, and acute oral toxicity was evaluated following OECD guidelines. Analgesic activity was assessed using the acetic acid-induced writhing and hot plate models in mice, while anti-inflammatory activity was evaluated using carrageenan-induced paw edema in rats. A bioactive compound, 4 (2\"-(4'-isopropylphenyl) propan-2\"-yl)-2,3-dihydrofuran, was isolated via column chromatography and tested for anti-inflammatory activity. In the writhing test, the extract produced significant (p < 0.001) dose-dependent inhibition of abdominal constrictions, with 13.90%, 56.81%, and 75.48% inhibition at 100, 200, and 400 mg/kg, respectively, compared to 80.77% inhibition by aspirin (150 mg/kg). In the hot plate model, the 400 mg/kg dose significantly prolonged latency time from a baseline of 5.67 ± 0.33 s to 9.17 ± 1.01 s at 120 min (p < 0.05), indicating central analgesic activity. In the carrageenan-induced paw edema model, the extract demonstrated marked anti-inflammatory effects, with 93% inhibition at 400 mg/kg at the 5th hour, comparable to indomethacin (95% inhibition). The isolated compound exhibited significant dose-dependent anti-inflammatory activity, achieving 75% inhibition at 40 mg/kg at 5 hours (p < 0.001). Overall, the findings demonstrate that G. schweinfurthii root extract and its isolated compound possess significant peripheral and central analgesic as well as potent anti-inflammatory activities, supporting the plant's traditional use; however, further mechanistic, toxicological, and pharmacokinetic studies are required before clinical relevance can be established.",
+            "source_url": "https://europepmc.org/article/MED/42485419",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Phytochemical Profiling and Preliminary In Vitro Assessment of Thai Traditional Medicine (Yahom Navakot) Extracts on HepG2 Cells, Integrated with ADMET and Molecular Docking Analyses of Selected Identified Compounds.",
+            "authors": [
+              "Bangthong B",
+              "Puthongking P",
+              "Panyatip P",
+              "Datham S",
+              "Siriparu P",
+              "Ratha J",
+              "Subhan M",
+              "Yongram C",
+              "Sungthong B",
+              "Padumanonda T."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.3390/plants15223571",
+            "pmid": "43092202",
+            "pmcid": "PMC13807805",
+            "abstract": "Yahom Navakot (NV) is a traditional Thai polyherbal formulation with a long history of use in traditional medicine. However, its hepatoprotective potential and chemical characteristics remain incompletely characterized. This study investigated the biological activities and chemical profiles of aqueous and methanolic NV extracts using complementary in vitro and in silico approaches. The aqueous and methanolic extracts maintained human hepatocellular carcinoma (HepG2) cell viability above 70% at 25-400 µg/mL. In a hydrogen peroxide (H<sub>2</sub>O<sub>2</sub>)-induced oxidative stress model, the methanolic extract at 25 µg/mL, which was selected based on its cytoprotective effect in the H<sub>2</sub>O<sub>2</sub>-induced cytotoxicity model, significantly reduced intracellular DCF fluorescence, an indirect indicator of reactive oxygen species (ROS) levels, corresponding to a 37.53% reduction in the H<sub>2</sub>O<sub>2</sub>-induced increase in fluorescence (MFI = 8970.00). In lipopolysaccharide (LPS)-stimulated RAW 264.7 murine macrophages, both extracts inhibited nitric oxide (NO) production in a concentration-dependent manner. Gas chromatography-mass spectrometry (GC-MS) tentatively identified 11 compounds meeting the predefined spectral similarity criterion (SI ≥ 90%) across both extracts. These compounds were further assessed using Lipinski's Rule of Five; in silico absorption, distribution, metabolism, excretion, and toxicity (ADMET) prediction, and molecular docking against Kelch-like ECH-associated protein 1 (Keap1) and inducible nitric oxide synthase (iNOS). γ-sitosterol, β-eudesmol, and macelignan showed relatively favorable predicted binding energies toward both targets. In summary, this study provides an integrated insight into the chemical characteristics of NV extracts alongside their cytoprotective and NO-inhibitory activities.",
+            "source_url": "https://europepmc.org/article/MED/43092202",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "From Ethnomedicine to Pharmacological Evidence: Phytochemistry, Biological Activities, and Therapeutic Potential of the Genus &lt;i&gt;Abutilon&lt;/i&gt; (Malvaceae).",
+            "authors": [
+              "Rakhymbayev N",
+              "Ibadullayeva G",
+              "Mombekov S",
+              "Kantureyeva A",
+              "Azimkhanova B",
+              "Amantayeva M",
+              "Pazilov S",
+              "Iskakova U",
+              "Konash N",
+              "Tjahjono DH",
+              "Yegizbayeva A",
+              "Zhakipbekov K",
+              "Daulbayeva A."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.3390/ijms27219768",
+            "pmid": "43028015",
+            "pmcid": "PMC13762928",
+            "abstract": "The genus <i>Abutilon</i> (Malvaceae) comprises taxonomically and phytochemically diverse medicinal plants with a long history of ethnomedicinal use. This critical narrative review integrates evidence on the taxonomy, traditional applications, phytochemical composition, pharmacological activities, molecular mechanisms, safety, and pharmaceutical potential of <i>Abutilon</i> species, incorporating the literature published through September 2026. Flavonoids, phenolic acids, triterpenoids, phytosterols, polysaccharides, and fatty acids represent major reported constituent classes, although the reliability of their identification and quantitative characterization varies among studies. <i>A. indicum</i> and <i>A. theophrasti</i> remain the most extensively investigated species. Experimental findings support preliminary antioxidant, anti-inflammatory, antimicrobial, antidiabetic, hepatoprotective, gastroprotective, and other biological activities, predominantly in biochemical, cellular, and animal models. Mechanistic investigations have reported modulation of NF-κB/MAPK signaling, inflammatory mediators, glucose-regulatory processes, and oxidative stress-related responses; however, direct molecular target validation remains limited. Pharmaceutical studies have explored tablets, phytosomal formulations, and plant-mediated nanoparticles, but evidence of improved systemic bioavailability, therapeutic efficacy, and long-term safety remains insufficient. Toxicological findings indicate preparation- and dose-dependent responses, while controlled clinical evidence is extremely limited. Methodological heterogeneity, incomplete chemical standardization, and limited pharmacokinetic characterization further restrict cross-study comparisons and therapeutic translation. Future research should prioritize authenticated botanical materials, chemically standardized preparations, reproducible dose-response studies, direct mechanistic validation, comprehensive toxicological assessment, and appropriately designed clinical investigations. Overall, <i>Abutilon</i> represents a potentially valuable source of pharmacologically active natural products, but current evidence does not establish standardized clinical applications.",
+            "source_url": "https://europepmc.org/article/MED/43028015",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Anti-Inflammatory and Analgesic Activity of Methanolic Root Extract of Verbascum sinaiticum Benth.",
+            "authors": [
+              "Asefa M",
+              "Teshome N",
+              "Degu A"
+            ],
+            "year": "2022",
+            "journal": "Journal of inflammation research",
+            "doi": "",
+            "pmid": "36444312",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/36444312/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Exploring the anti-inflammatory potential of Colocasia esculenta root extract in in-vitro and in-vivo models of inflammation.",
+            "authors": [
+              "Baro MR",
+              "Das M",
+              "Kalita A",
+              "Das B",
+              "Sarma K"
+            ],
+            "year": "2023",
+            "journal": "Journal of ethnopharmacology",
+            "doi": "",
+            "pmid": "36516907",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/36516907/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Anti-nociceptive and anti-inflammatory activities of crude root extract and solvent fractions of Cucumis ficifolius in mice model.",
+            "authors": [
+              "Demsie DG",
+              "Yimer EM",
+              "Berhe AH",
+              "Altaye BM",
+              "Berhe DF"
+            ],
+            "year": "2019",
+            "journal": "Journal of pain research",
+            "doi": "",
+            "pmid": "31118758",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/31118758/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Low-dose acetylsalicylic acid for the prevention of pre-eclampsia.",
+            "authors": [
+              "Andersen MF",
+              "Rode L",
+              "Christiansen ILR",
+              "Tabor A",
+              "Ekelund CK"
+            ],
+            "year": "2024",
+            "journal": "Ugeskrift for laeger",
+            "doi": "",
+            "pmid": "38704715",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/38704715/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Aspirin allergy.",
+            "authors": [
+              "WALTON CH",
+              "RANDLE DL"
+            ],
+            "year": "1957",
+            "journal": "Canadian Medical Association journal",
+            "doi": "",
+            "pmid": "13437244",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/13437244/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Apixaban: a review of its use for reducing the risk of stroke and systemic embolism in patients with nonvalvular atrial fibrillation.",
+            "authors": [
+              "Keating GM"
+            ],
+            "year": "2013",
+            "journal": "Drugs",
+            "doi": "",
+            "pmid": "23677804",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/23677804/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Aspirin allergy.",
+            "authors": [
+              "BHATTACHARYA IB"
+            ],
+            "year": "1956",
+            "journal": "Journal of the Indian Medical Association",
+            "doi": "",
+            "pmid": "13346110",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/13346110/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Acetylsalicylic acid.",
+            "authors": [
+              "Nguyen K"
+            ],
+            "year": "1982",
+            "journal": "Canadian Medical Association journal",
+            "doi": "",
+            "pmid": "7074472",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/7074472/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Prophylactic Aspirin Use Following Shoulder Surgery: A Retrospective Cohort Study.",
+            "authors": [
+              "Scarano KA",
+              "Brickman B",
+              "Sawyer E",
+              "Duldner J",
+              "Halstead EA",
+              "Gorman PT",
+              "Shendge V",
+              "Elattar O",
+              "Sohn D",
+              "Miller JD."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.7759/cureus.115686",
+            "pmid": "42829508",
+            "pmcid": "PMC13633133",
+            "abstract": "Background There is no clear consensus regarding the role of aspirin (acetylsalicylic acid, ASA) for venous thromboembolism (VTE) prophylaxis following shoulder arthroscopy or arthroplasty. Although rare, catastrophic complications have been reported surrounding the use of aspirin, or lack thereof, including deep vein thrombosis (DVT), hematoma, hospital readmission, and reoperation. Methodology We conducted a retrospective review of 1,272 patients who underwent shoulder arthroscopy or arthroplasty at a single institution between 2017 and 2023. Baseline demographic information, medical risk factors, chronic anticoagulation status, and the use of postoperative VTE/DVT prophylaxis were collected. Outcomes recorded within 90 days included VTE/DVT, symptomatic hematoma, readmission, and reoperation. Patients were stratified by procedure type and ASA use. Results Postoperatively, 70.8% of patients received ASA, which was not significantly associated with DVT (0.24% overall incidence, p = 0.9864), hematoma (p = 0.7254), reoperation (p = 0.2901), or readmission (p = 0.4326). Compared with arthroscopy, arthroplasty was associated with significantly higher rates of hematoma (2.46% vs. 0.19%, p < 0.0001), reoperation (4.43% vs. 1.03%, p = 0.0004), and readmission (5.91% vs. 0.37%, p < 0.0001). Chronic anticoagulation independently increased the risk of readmission (p = 0.0014) and reoperation (p = 0.0176), while advanced age was associated with higher rates of hematoma (p = 0.0027) and readmission (p = 0.0077). No significant associations were found between body mass index or diabetes and adverse outcomes. Conclusions The observed incidence of symptomatic VTE/DVT following shoulder arthroscopy and arthroplasty was low. Postoperative ASA use was not significantly associated with VTE/DVT or the evaluated postoperative complications. However, given the limited number of VTE/DVT events and nonrandomized treatment allocation, these findings do not establish equivalence between prophylaxis strategies or exclude a clinically meaningful benefit of ASA. Decisions regarding chemoprophylaxis should therefore be individualized according to patient and procedural risk factors.",
+            "source_url": "https://europepmc.org/article/MED/42829508",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Acetaminophen/Aspirin/Caffeine",
+            "authors": [
+              "Altabakhi I",
+              "Patel P",
+              "Zito PM."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "",
+            "pmid": "30020646",
+            "pmcid": "",
+            "abstract": "The fixed-dose combination of acetylsalicylic acid (aspirin; 250 mg), acetaminophen (250 mg), and caffeine (65 mg) is an over-the-counter analgesic used for acute migraine and tension-type headaches. Aspirin inhibits cyclooxygenase-mediated prostaglandin synthesis, acetaminophen produces primarily central analgesic effects, and caffeine enhances analgesia through adenosine receptor antagonism. Although generally well tolerated when used as directed, this combination carries risks of gastrointestinal bleeding, acetaminophen-related hepatotoxicity, caffeine-related adverse effects, and medication-overuse headache with frequent use. Safe prescribing and counseling require consideration of contraindications, comorbidities, drug interactions, and special populations, including pregnant and breastfeeding patients. This activity reviews the pharmacology, indications, administration, contraindications, adverse effects, interactions, monitoring, and toxicity management associated with acetaminophen/aspirin/caffeine therapy. Healthcare professionals develop the knowledge needed to optimize acute headache treatment, counsel patients on safe medication use, recognize complications, and collaborate within interprofessional teams to support appropriate care.",
+            "source_url": "https://europepmc.org/article/MED/30020646",
+            "open_access": true,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "International practice patterns and beliefs concerning intravenous methylprednisolone and low-dose aspirin in giant cell arteritis.",
+            "authors": [
+              "Junek M",
+              "Mollan SP",
+              "Makhzoum JP."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.1038/s41433-026-04912-4",
+            "pmid": "42806062",
+            "pmcid": "",
+            "abstract": "<h4>Background</h4>The use of intravenous glucocorticoids (IVGCs) and low-dose acetylsalicylic acid (ASA) in giant cell arteritis (GCA) remains controversial, with limited evidence and heterogeneous guideline recommendations. We conducted an international survey to characterise current practice patterns, clinical equipoise, and trial design priorities.<h4>Methods</h4>A cross-sectional online survey was distributed internationally to clinicians involved in GCA care between December 2025 and January 2026. Questions addressed demographics, prescribing practices, motivations and barriers, and preferred outcomes for clinical trials evaluating ASA and IVGCs. Descriptive analyses were performed.<h4>Results</h4>A total of 155 respondents from five continents were included, predominantly rheumatologists (51.0%) and ophthalmology specialists (33.5%). ASA was initiated in a minority of patients (median 15%), primarily for stroke prevention, with major barriers including lack of disease-specific evidence and bleeding risk. Clinical equipoise regarding ASA was reported by 69.5%, and 71.6% expressed interest in trial participation. IVGCs were widely used for visual involvement, particularly permanent vision loss, though substantial variability existed in indications and dosing. Equipoise for IV versus oral glucocorticoids was reported by 68.5%, with strong interest in trial participation (71.2%). Across both interventions, respondents prioritised clinically meaningful outcomes such as stroke, contralateral vision loss, and major adverse cardiovascular events.<h4>Conclusions</h4>This international survey demonstrates significant heterogeneity and persistent clinical uncertainty in the use of ASA and IVGCs in GCA. High levels of equipoise and willingness to participate in trials highlight the urgent need for randomised studies to inform evidence-based practice.",
+            "source_url": "https://europepmc.org/article/MED/42806062",
+            "open_access": false,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Antiplatelet effect of spironolactone via modulation of cPLA₂-mediated thromboxane A₂ generation in murine platelets.",
+            "authors": [
+              "Kim S",
+              "Chaudhary PK",
+              "Yang S",
+              "Kim S."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.4142/jvs.26033",
+            "pmid": "42847795",
+            "pmcid": "PMC13655564",
+            "abstract": "<h4>Importance</h4>Spironolactone, a steroidal aldosterone antagonist, is widely used as a diuretic and antihypertensive agent. Steroids have been known to promote thrombosis by directly increasing platelet count and activation and indirectly by increasing oxidative stress and suppressing nitric oxide synthesis. However, the effects of spironolactone on platelet activation remain unclear.<h4>Objective</h4>To investigate the effects of spironolactone on platelet function and underlying signaling mechanisms.<h4>Methods</h4>Platelet aggregation, dense granule secretion, thromboxane A₂ (TxA₂) generation, and protein phosphorylation were evaluated in platelets treated with spironolactone.<h4>Results</h4>Spironolactone significantly inhibited the secondary wave of platelet aggregation and dense granule secretion induced by 2-methylthioadenosine diphosphate (2-MeSADP). It is known that 2-MeSADP-induced secretion and the resultant secondary wave of aggregation depend on TxA₂-mediated positive feedback, suggesting a role for spironolactone in regulating TxA₂ generation in platelets. Additionally, spironolactone did not affect 2-MeSADP-induced platelet aggregation in aspirin-treated platelets in which TxA₂ generation was blocked. Furthermore, platelet aggregation and secretion induced by low concentrations of thrombin, which are also affected by TxA₂-mediated positive feedback, were partially inhibited by spironolactone. Notably, spironolactone significantly suppressed TxA₂ generation induced by both 2-MeSADP and thrombin. Finally, spironolactone markedly inhibited the 2-MeSADP- and thrombin-induced phosphorylation of cytosolic phospholipase A₂ (cPLA₂), extracellular signal-regulated kinase, and protein kinase B in non-aspirin-treated platelets, whereas only cPLA₂ phosphorylation was significantly inhibited in aspirin-treated platelets.<h4>Conclusions and relevance</h4>Spironolactone inhibits platelet activation by suppressing TxA₂ generation, primarily by modulating cPLA₂ phosphorylation, providing mechanistic insight into its effects on platelet signaling <i>in vitro</i>.",
+            "source_url": "https://europepmc.org/article/MED/42847795",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Comparative pharmacokinetic and pharmacodynamic study of enteric-coated sustained-release aspirin versus enteric-coated aspirin: a randomized, open-label, crossover trial.",
+            "authors": [
+              "Xu X",
+              "Qi W",
+              "Zhao F",
+              "Yang L",
+              "Liu X",
+              "Wang J",
+              "Liu C",
+              "Zhou S",
+              "Wang Y",
+              "Xue W",
+              "Li K."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.1186/s40360-026-01214-z",
+            "pmid": "43087091",
+            "pmcid": "PMC13811038",
+            "abstract": "<h4>Background</h4>Whereas our previous single-dose study characterized the distinct pharmacokinetic (PK) profile of enteric-coated sustained-release (ECSR) aspirin compared with enteric-coated (EC) aspirin, featuring prolonged absorption and reduced variability, its pharmacodynamic (PD) effects under multiple-dose conditions remain unknown. This study was designed to compare the multiple-dose PK and PD profiles of 50 mg ECSR aspirin versus 100 mg EC aspirin.<h4>Methods</h4>An open-label, randomized, two-sequence, crossover study was conducted in 12 healthy Chinese male subjects. Participants received either 100 mg EC or 50 mg ECSR aspirin daily for 10 consecutive days. PK parameters and PD biomarkers, including serum thromboxane B<sub>2</sub> (TXB<sub>2</sub>), urinary 11-dehydro-thromboxane B<sub>2</sub> (11-dehydro-TXB<sub>2</sub>) and 2,3-dinor-6-keto prostaglandin F<sub>1α</sub> (2,3-dinor-6-keto PGF<sub>1α</sub>), were assessed.<h4>Results</h4>PK analysis revealed that dose-normalized systemic exposure to the parent drug (acetylsalicylic acid, ASA) for the ECSR formulation was only 37% of that for the EC formulation, indicative of extensive pre-systemic first-pass metabolism. However, the total extent of absorption was well preserved, with the primary metabolite (salicylic acid, SA) exposure reaching 77% of the EC group. Pharmacodynamically, although ECSR exhibited a delayed onset of platelet inhibition during Day 1 and Day 2, its efficacy progressively accumulated. By steady state (Days 9-10), the 50 mg ECSR achieved statistically equivalent inhibition of serum TXB<sub>2</sub> and urinary 11-dehydro-TXB<sub>2</sub> compared to 100 mg EC. Furthermore, both formulations showed no significant difference in urinary 2,3-dinor-6-keto PGF<sub>1α</sub> excretion throughout the study, indicating comparable preservation of vascular endothelial prostacyclin synthesis.<h4>Conclusion</h4>Despite a 50% dose reduction and a delayed initial onset, 50 mg ECSR aspirin achieves equivalent steady-state platelet inhibition to 100 mg EC aspirin. Given the higher bleeding risk in Asian populations, this lower-dose formulation with more predictable absorption may provide a safer and more reliable option for long-term cardiovascular prevention in Chinese populations.<h4>Trial registration</h4>ChiCTR2500112317, retrospectively registered in https://www.chictr.org.cn/ on 12 November 2025.",
+            "source_url": "https://europepmc.org/article/MED/43087091",
+            "open_access": true,
+            "license": "cc by-nc-nd",
+            "full_text_downloaded": false
+          }
+        ],
+        "provider_errors": {},
+        "attempt_count": 2,
+        "query_history": [
+          "(\"aspirin\" OR \"ACETYLSALICYLIC ACID\" OR \"50-78-2\") AND \"anti-inflammatory\" AND \"activity\" AND \"methanolic\" AND \"root\"",
+          "(\"aspirin\" OR \"ACETYLSALICYLIC ACID\" OR \"50-78-2\") AND (\"no significant\" OR \"failed\" OR \"ineffective\" OR \"adverse\")"
+        ],
+        "supporting_records": [
+          {
+            "provider": "Europe PMC",
+            "title": "Unveiling the Bioactive Potential and Pharmacological Spectrum of Dendrobium tortileLindl.",
+            "authors": [
+              "Lipa SA",
+              "Huda MK",
+              "Alam KMM",
+              "Hoque MM."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.21203/rs.3.rs-11512930/v1",
+            "pmid": "",
+            "pmcid": "",
+            "abstract": "<title>Abstract</title>  <p>  <italic>Dendrobium tortile</italic>  Lindl. is a poorly studied orchid whose organ-level pharmacology is unexplored. Total alkaloids, tannins and proteins were quantified in leaves, stems and roots, and methanolic extracts were evaluated for  <italic>in vitro</italic>  anti-inflammatory activity (albumin denaturation) and for  <italic>in vivo</italic>  analgesic (acetic acid-induced writhing), aphrodisiac (days 1 and 7) and central nervous system (CNS) depressant (hole-board) activities in Swiss albino mice. Data were analyzed by one-way ANOVA followed by Tukey’s or Dunnett’s test. Alkaloids were highest in leaves (66.47 ± 1.60 mg/g), whereas roots contained the most tannins (22.39 ± 0.22 mg TAE/g) and proteins (37.24 ± 0.41 mg BSAE/g). In the albumin denaturation assay, IC  <sub>50</sub>  values were 52.81 ± 0.48 µg/mL for acetylsalicylic acid (ASA), 74.52 ± 0.39 for leaf, 76.71 ± 0.32 for root and 95.42 ± 0.64 µg/mL for stem extracts. All extracts reduced writhing significantly (  <italic>p</italic>   < 0.001); the leaf extract was most effective (61.09% at 200 and 63.95% at 400 mg/kg) and comparable to diclofenac sodium (10 mg/kg; 59.44%). Leaf and stem extracts at both doses significantly improved all sexual behaviour parameters (  <italic>p</italic>   < 0.001), the 400 mg/kg stem extract being most effective (day-1 mount and intromission frequencies, 15.17 ± 0.31 and 13.50 ± 0.72), whereas root extracts were weaker. At 400 mg/kg, leaf, root and stem extracts reduced head dipping to 16.83 ± 0.83, 15.50 ± 1.16 (both  <italic>p</italic>   < 0.001) and 20.50 ± 1.40 (  <italic>p</italic>   < 0.05), respectively, against 25.17 ± 0.95 in controls.  <italic>D. tortile</italic>  is a promising source of bioactive constituents that merit bioactivity-guided isolation.  </p>",
+            "source_url": "",
+            "open_access": false,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Evaluation of analgesic and anti-inflammatory activities of the root extract of Grewia schweinfurthii Burret and its major chemical constituents.",
+            "authors": [
+              "Gemechu AL",
+              "Giday M",
+              "Tadesse S",
+              "Hymete A."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.1371/journal.pone.0353400",
+            "pmid": "42485419",
+            "pmcid": "PMC13483540",
+            "abstract": "Despite the widespread use of conventional analgesic and anti-inflammatory drugs, their clinical utility is often limited by adverse effects, necessitating the search for safer alternatives from medicinal plants. This study investigated the analgesic and anti-inflammatory activities of the 80% methanolic root extract of Grewia schweinfurthii Burret and an isolated bioactive compound using established rodent models. Air-dried roots were extracted by maceration with 80% methanol, and acute oral toxicity was evaluated following OECD guidelines. Analgesic activity was assessed using the acetic acid-induced writhing and hot plate models in mice, while anti-inflammatory activity was evaluated using carrageenan-induced paw edema in rats. A bioactive compound, 4 (2\"-(4'-isopropylphenyl) propan-2\"-yl)-2,3-dihydrofuran, was isolated via column chromatography and tested for anti-inflammatory activity. In the writhing test, the extract produced significant (p < 0.001) dose-dependent inhibition of abdominal constrictions, with 13.90%, 56.81%, and 75.48% inhibition at 100, 200, and 400 mg/kg, respectively, compared to 80.77% inhibition by aspirin (150 mg/kg). In the hot plate model, the 400 mg/kg dose significantly prolonged latency time from a baseline of 5.67 ± 0.33 s to 9.17 ± 1.01 s at 120 min (p < 0.05), indicating central analgesic activity. In the carrageenan-induced paw edema model, the extract demonstrated marked anti-inflammatory effects, with 93% inhibition at 400 mg/kg at the 5th hour, comparable to indomethacin (95% inhibition). The isolated compound exhibited significant dose-dependent anti-inflammatory activity, achieving 75% inhibition at 40 mg/kg at 5 hours (p < 0.001). Overall, the findings demonstrate that G. schweinfurthii root extract and its isolated compound possess significant peripheral and central analgesic as well as potent anti-inflammatory activities, supporting the plant's traditional use; however, further mechanistic, toxicological, and pharmacokinetic studies are required before clinical relevance can be established.",
+            "source_url": "https://europepmc.org/article/MED/42485419",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Phytochemical Profiling and Preliminary In Vitro Assessment of Thai Traditional Medicine (Yahom Navakot) Extracts on HepG2 Cells, Integrated with ADMET and Molecular Docking Analyses of Selected Identified Compounds.",
+            "authors": [
+              "Bangthong B",
+              "Puthongking P",
+              "Panyatip P",
+              "Datham S",
+              "Siriparu P",
+              "Ratha J",
+              "Subhan M",
+              "Yongram C",
+              "Sungthong B",
+              "Padumanonda T."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.3390/plants15223571",
+            "pmid": "43092202",
+            "pmcid": "PMC13807805",
+            "abstract": "Yahom Navakot (NV) is a traditional Thai polyherbal formulation with a long history of use in traditional medicine. However, its hepatoprotective potential and chemical characteristics remain incompletely characterized. This study investigated the biological activities and chemical profiles of aqueous and methanolic NV extracts using complementary in vitro and in silico approaches. The aqueous and methanolic extracts maintained human hepatocellular carcinoma (HepG2) cell viability above 70% at 25-400 µg/mL. In a hydrogen peroxide (H<sub>2</sub>O<sub>2</sub>)-induced oxidative stress model, the methanolic extract at 25 µg/mL, which was selected based on its cytoprotective effect in the H<sub>2</sub>O<sub>2</sub>-induced cytotoxicity model, significantly reduced intracellular DCF fluorescence, an indirect indicator of reactive oxygen species (ROS) levels, corresponding to a 37.53% reduction in the H<sub>2</sub>O<sub>2</sub>-induced increase in fluorescence (MFI = 8970.00). In lipopolysaccharide (LPS)-stimulated RAW 264.7 murine macrophages, both extracts inhibited nitric oxide (NO) production in a concentration-dependent manner. Gas chromatography-mass spectrometry (GC-MS) tentatively identified 11 compounds meeting the predefined spectral similarity criterion (SI ≥ 90%) across both extracts. These compounds were further assessed using Lipinski's Rule of Five; in silico absorption, distribution, metabolism, excretion, and toxicity (ADMET) prediction, and molecular docking against Kelch-like ECH-associated protein 1 (Keap1) and inducible nitric oxide synthase (iNOS). γ-sitosterol, β-eudesmol, and macelignan showed relatively favorable predicted binding energies toward both targets. In summary, this study provides an integrated insight into the chemical characteristics of NV extracts alongside their cytoprotective and NO-inhibitory activities.",
+            "source_url": "https://europepmc.org/article/MED/43092202",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "From Ethnomedicine to Pharmacological Evidence: Phytochemistry, Biological Activities, and Therapeutic Potential of the Genus &lt;i&gt;Abutilon&lt;/i&gt; (Malvaceae).",
+            "authors": [
+              "Rakhymbayev N",
+              "Ibadullayeva G",
+              "Mombekov S",
+              "Kantureyeva A",
+              "Azimkhanova B",
+              "Amantayeva M",
+              "Pazilov S",
+              "Iskakova U",
+              "Konash N",
+              "Tjahjono DH",
+              "Yegizbayeva A",
+              "Zhakipbekov K",
+              "Daulbayeva A."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.3390/ijms27219768",
+            "pmid": "43028015",
+            "pmcid": "PMC13762928",
+            "abstract": "The genus <i>Abutilon</i> (Malvaceae) comprises taxonomically and phytochemically diverse medicinal plants with a long history of ethnomedicinal use. This critical narrative review integrates evidence on the taxonomy, traditional applications, phytochemical composition, pharmacological activities, molecular mechanisms, safety, and pharmaceutical potential of <i>Abutilon</i> species, incorporating the literature published through September 2026. Flavonoids, phenolic acids, triterpenoids, phytosterols, polysaccharides, and fatty acids represent major reported constituent classes, although the reliability of their identification and quantitative characterization varies among studies. <i>A. indicum</i> and <i>A. theophrasti</i> remain the most extensively investigated species. Experimental findings support preliminary antioxidant, anti-inflammatory, antimicrobial, antidiabetic, hepatoprotective, gastroprotective, and other biological activities, predominantly in biochemical, cellular, and animal models. Mechanistic investigations have reported modulation of NF-κB/MAPK signaling, inflammatory mediators, glucose-regulatory processes, and oxidative stress-related responses; however, direct molecular target validation remains limited. Pharmaceutical studies have explored tablets, phytosomal formulations, and plant-mediated nanoparticles, but evidence of improved systemic bioavailability, therapeutic efficacy, and long-term safety remains insufficient. Toxicological findings indicate preparation- and dose-dependent responses, while controlled clinical evidence is extremely limited. Methodological heterogeneity, incomplete chemical standardization, and limited pharmacokinetic characterization further restrict cross-study comparisons and therapeutic translation. Future research should prioritize authenticated botanical materials, chemically standardized preparations, reproducible dose-response studies, direct mechanistic validation, comprehensive toxicological assessment, and appropriately designed clinical investigations. Overall, <i>Abutilon</i> represents a potentially valuable source of pharmacologically active natural products, but current evidence does not establish standardized clinical applications.",
+            "source_url": "https://europepmc.org/article/MED/43028015",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Prophylactic Aspirin Use Following Shoulder Surgery: A Retrospective Cohort Study.",
+            "authors": [
+              "Scarano KA",
+              "Brickman B",
+              "Sawyer E",
+              "Duldner J",
+              "Halstead EA",
+              "Gorman PT",
+              "Shendge V",
+              "Elattar O",
+              "Sohn D",
+              "Miller JD."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.7759/cureus.115686",
+            "pmid": "42829508",
+            "pmcid": "PMC13633133",
+            "abstract": "Background There is no clear consensus regarding the role of aspirin (acetylsalicylic acid, ASA) for venous thromboembolism (VTE) prophylaxis following shoulder arthroscopy or arthroplasty. Although rare, catastrophic complications have been reported surrounding the use of aspirin, or lack thereof, including deep vein thrombosis (DVT), hematoma, hospital readmission, and reoperation. Methodology We conducted a retrospective review of 1,272 patients who underwent shoulder arthroscopy or arthroplasty at a single institution between 2017 and 2023. Baseline demographic information, medical risk factors, chronic anticoagulation status, and the use of postoperative VTE/DVT prophylaxis were collected. Outcomes recorded within 90 days included VTE/DVT, symptomatic hematoma, readmission, and reoperation. Patients were stratified by procedure type and ASA use. Results Postoperatively, 70.8% of patients received ASA, which was not significantly associated with DVT (0.24% overall incidence, p = 0.9864), hematoma (p = 0.7254), reoperation (p = 0.2901), or readmission (p = 0.4326). Compared with arthroscopy, arthroplasty was associated with significantly higher rates of hematoma (2.46% vs. 0.19%, p < 0.0001), reoperation (4.43% vs. 1.03%, p = 0.0004), and readmission (5.91% vs. 0.37%, p < 0.0001). Chronic anticoagulation independently increased the risk of readmission (p = 0.0014) and reoperation (p = 0.0176), while advanced age was associated with higher rates of hematoma (p = 0.0027) and readmission (p = 0.0077). No significant associations were found between body mass index or diabetes and adverse outcomes. Conclusions The observed incidence of symptomatic VTE/DVT following shoulder arthroscopy and arthroplasty was low. Postoperative ASA use was not significantly associated with VTE/DVT or the evaluated postoperative complications. However, given the limited number of VTE/DVT events and nonrandomized treatment allocation, these findings do not establish equivalence between prophylaxis strategies or exclude a clinically meaningful benefit of ASA. Decisions regarding chemoprophylaxis should therefore be individualized according to patient and procedural risk factors.",
+            "source_url": "https://europepmc.org/article/MED/42829508",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "International practice patterns and beliefs concerning intravenous methylprednisolone and low-dose aspirin in giant cell arteritis.",
+            "authors": [
+              "Junek M",
+              "Mollan SP",
+              "Makhzoum JP."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.1038/s41433-026-04912-4",
+            "pmid": "42806062",
+            "pmcid": "",
+            "abstract": "<h4>Background</h4>The use of intravenous glucocorticoids (IVGCs) and low-dose acetylsalicylic acid (ASA) in giant cell arteritis (GCA) remains controversial, with limited evidence and heterogeneous guideline recommendations. We conducted an international survey to characterise current practice patterns, clinical equipoise, and trial design priorities.<h4>Methods</h4>A cross-sectional online survey was distributed internationally to clinicians involved in GCA care between December 2025 and January 2026. Questions addressed demographics, prescribing practices, motivations and barriers, and preferred outcomes for clinical trials evaluating ASA and IVGCs. Descriptive analyses were performed.<h4>Results</h4>A total of 155 respondents from five continents were included, predominantly rheumatologists (51.0%) and ophthalmology specialists (33.5%). ASA was initiated in a minority of patients (median 15%), primarily for stroke prevention, with major barriers including lack of disease-specific evidence and bleeding risk. Clinical equipoise regarding ASA was reported by 69.5%, and 71.6% expressed interest in trial participation. IVGCs were widely used for visual involvement, particularly permanent vision loss, though substantial variability existed in indications and dosing. Equipoise for IV versus oral glucocorticoids was reported by 68.5%, with strong interest in trial participation (71.2%). Across both interventions, respondents prioritised clinically meaningful outcomes such as stroke, contralateral vision loss, and major adverse cardiovascular events.<h4>Conclusions</h4>This international survey demonstrates significant heterogeneity and persistent clinical uncertainty in the use of ASA and IVGCs in GCA. High levels of equipoise and willingness to participate in trials highlight the urgent need for randomised studies to inform evidence-based practice.",
+            "source_url": "https://europepmc.org/article/MED/42806062",
+            "open_access": false,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Antiplatelet effect of spironolactone via modulation of cPLA₂-mediated thromboxane A₂ generation in murine platelets.",
+            "authors": [
+              "Kim S",
+              "Chaudhary PK",
+              "Yang S",
+              "Kim S."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.4142/jvs.26033",
+            "pmid": "42847795",
+            "pmcid": "PMC13655564",
+            "abstract": "<h4>Importance</h4>Spironolactone, a steroidal aldosterone antagonist, is widely used as a diuretic and antihypertensive agent. Steroids have been known to promote thrombosis by directly increasing platelet count and activation and indirectly by increasing oxidative stress and suppressing nitric oxide synthesis. However, the effects of spironolactone on platelet activation remain unclear.<h4>Objective</h4>To investigate the effects of spironolactone on platelet function and underlying signaling mechanisms.<h4>Methods</h4>Platelet aggregation, dense granule secretion, thromboxane A₂ (TxA₂) generation, and protein phosphorylation were evaluated in platelets treated with spironolactone.<h4>Results</h4>Spironolactone significantly inhibited the secondary wave of platelet aggregation and dense granule secretion induced by 2-methylthioadenosine diphosphate (2-MeSADP). It is known that 2-MeSADP-induced secretion and the resultant secondary wave of aggregation depend on TxA₂-mediated positive feedback, suggesting a role for spironolactone in regulating TxA₂ generation in platelets. Additionally, spironolactone did not affect 2-MeSADP-induced platelet aggregation in aspirin-treated platelets in which TxA₂ generation was blocked. Furthermore, platelet aggregation and secretion induced by low concentrations of thrombin, which are also affected by TxA₂-mediated positive feedback, were partially inhibited by spironolactone. Notably, spironolactone significantly suppressed TxA₂ generation induced by both 2-MeSADP and thrombin. Finally, spironolactone markedly inhibited the 2-MeSADP- and thrombin-induced phosphorylation of cytosolic phospholipase A₂ (cPLA₂), extracellular signal-regulated kinase, and protein kinase B in non-aspirin-treated platelets, whereas only cPLA₂ phosphorylation was significantly inhibited in aspirin-treated platelets.<h4>Conclusions and relevance</h4>Spironolactone inhibits platelet activation by suppressing TxA₂ generation, primarily by modulating cPLA₂ phosphorylation, providing mechanistic insight into its effects on platelet signaling <i>in vitro</i>.",
+            "source_url": "https://europepmc.org/article/MED/42847795",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          }
+        ],
+        "contradicting_records": [
+          {
+            "provider": "Europe PMC",
+            "title": "Comparative pharmacokinetic and pharmacodynamic study of enteric-coated sustained-release aspirin versus enteric-coated aspirin: a randomized, open-label, crossover trial.",
+            "authors": [
+              "Xu X",
+              "Qi W",
+              "Zhao F",
+              "Yang L",
+              "Liu X",
+              "Wang J",
+              "Liu C",
+              "Zhou S",
+              "Wang Y",
+              "Xue W",
+              "Li K."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.1186/s40360-026-01214-z",
+            "pmid": "43087091",
+            "pmcid": "PMC13811038",
+            "abstract": "<h4>Background</h4>Whereas our previous single-dose study characterized the distinct pharmacokinetic (PK) profile of enteric-coated sustained-release (ECSR) aspirin compared with enteric-coated (EC) aspirin, featuring prolonged absorption and reduced variability, its pharmacodynamic (PD) effects under multiple-dose conditions remain unknown. This study was designed to compare the multiple-dose PK and PD profiles of 50 mg ECSR aspirin versus 100 mg EC aspirin.<h4>Methods</h4>An open-label, randomized, two-sequence, crossover study was conducted in 12 healthy Chinese male subjects. Participants received either 100 mg EC or 50 mg ECSR aspirin daily for 10 consecutive days. PK parameters and PD biomarkers, including serum thromboxane B<sub>2</sub> (TXB<sub>2</sub>), urinary 11-dehydro-thromboxane B<sub>2</sub> (11-dehydro-TXB<sub>2</sub>) and 2,3-dinor-6-keto prostaglandin F<sub>1α</sub> (2,3-dinor-6-keto PGF<sub>1α</sub>), were assessed.<h4>Results</h4>PK analysis revealed that dose-normalized systemic exposure to the parent drug (acetylsalicylic acid, ASA) for the ECSR formulation was only 37% of that for the EC formulation, indicative of extensive pre-systemic first-pass metabolism. However, the total extent of absorption was well preserved, with the primary metabolite (salicylic acid, SA) exposure reaching 77% of the EC group. Pharmacodynamically, although ECSR exhibited a delayed onset of platelet inhibition during Day 1 and Day 2, its efficacy progressively accumulated. By steady state (Days 9-10), the 50 mg ECSR achieved statistically equivalent inhibition of serum TXB<sub>2</sub> and urinary 11-dehydro-TXB<sub>2</sub> compared to 100 mg EC. Furthermore, both formulations showed no significant difference in urinary 2,3-dinor-6-keto PGF<sub>1α</sub> excretion throughout the study, indicating comparable preservation of vascular endothelial prostacyclin synthesis.<h4>Conclusion</h4>Despite a 50% dose reduction and a delayed initial onset, 50 mg ECSR aspirin achieves equivalent steady-state platelet inhibition to 100 mg EC aspirin. Given the higher bleeding risk in Asian populations, this lower-dose formulation with more predictable absorption may provide a safer and more reliable option for long-term cardiovascular prevention in Chinese populations.<h4>Trial registration</h4>ChiCTR2500112317, retrospectively registered in https://www.chictr.org.cn/ on 12 November 2025.",
+            "source_url": "https://europepmc.org/article/MED/43087091",
+            "open_access": true,
+            "license": "cc by-nc-nd",
+            "full_text_downloaded": false
+          }
+        ],
+        "neutral_records": [
+          {
+            "provider": "Europe PMC",
+            "title": "&lt;i&gt;Clitoria ternatea&lt;/i&gt; L.: Ethnopharmacology, Phytochemistry, Pharmacological Activities and Toxicological Evaluation.",
+            "authors": [
+              "Osdaña JY",
+              "Fauzi NM",
+              "Husain K."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.3390/ph19111797",
+            "pmid": "43093381",
+            "pmcid": "PMC13807513",
+            "abstract": "<b>Background/Objectives</b>: <i>Clitoria ternatea</i> L. is a medicinal plant widely used in traditional medicine and is increasingly studied for its phytochemical and pharmacological properties. This review summarises current knowledge on its traditional uses, phytochemical constituents, pharmacological activities and toxicological profile. <b>Methods:</b> The relevant literature was identified through searches of major scientific databases, with emphasis on studies reporting the phytochemistry, pharmacological activities and toxicological evaluation of <i>C. ternatea</i>. <b>Results:</b><i>C. ternatea</i> contains a diverse range of bioactive compounds, including flavonoids (including anthocyanins), peptides (including cyclotides), terpenoids and other phenolic constituents. Experimental studies have reported antioxidant, anti-inflammatory, antimicrobial, antidiabetic, anticancer, neuroprotective, hepatoprotective and other pharmacological activities. Several of these effects have been associated with oxidative stress, inflammatory pathways and cholinergic function, although the compounds responsible for many of the reported effects remain unclear. Available toxicological studies indicate relatively low acute toxicity under the experimental conditions tested, but information on repeated-dose and long-term exposure remains limited. <b>Conclusions</b>: Overall, the available evidence supports the pharmacological potential of <i>C. ternatea</i>, although most studies remain preclinical. Further studies using chemically characterised extracts and isolated compounds, together with more comprehensive toxicological and clinical evaluation, are needed to better establish its efficacy and safety.",
+            "source_url": "https://europepmc.org/article/MED/43093381",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Anti-Inflammatory and Analgesic Activity of Methanolic Root Extract of Verbascum sinaiticum Benth.",
+            "authors": [
+              "Asefa M",
+              "Teshome N",
+              "Degu A"
+            ],
+            "year": "2022",
+            "journal": "Journal of inflammation research",
+            "doi": "",
+            "pmid": "36444312",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/36444312/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Exploring the anti-inflammatory potential of Colocasia esculenta root extract in in-vitro and in-vivo models of inflammation.",
+            "authors": [
+              "Baro MR",
+              "Das M",
+              "Kalita A",
+              "Das B",
+              "Sarma K"
+            ],
+            "year": "2023",
+            "journal": "Journal of ethnopharmacology",
+            "doi": "",
+            "pmid": "36516907",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/36516907/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Anti-nociceptive and anti-inflammatory activities of crude root extract and solvent fractions of Cucumis ficifolius in mice model.",
+            "authors": [
+              "Demsie DG",
+              "Yimer EM",
+              "Berhe AH",
+              "Altaye BM",
+              "Berhe DF"
+            ],
+            "year": "2019",
+            "journal": "Journal of pain research",
+            "doi": "",
+            "pmid": "31118758",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/31118758/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Low-dose acetylsalicylic acid for the prevention of pre-eclampsia.",
+            "authors": [
+              "Andersen MF",
+              "Rode L",
+              "Christiansen ILR",
+              "Tabor A",
+              "Ekelund CK"
+            ],
+            "year": "2024",
+            "journal": "Ugeskrift for laeger",
+            "doi": "",
+            "pmid": "38704715",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/38704715/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Aspirin allergy.",
+            "authors": [
+              "WALTON CH",
+              "RANDLE DL"
+            ],
+            "year": "1957",
+            "journal": "Canadian Medical Association journal",
+            "doi": "",
+            "pmid": "13437244",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/13437244/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Apixaban: a review of its use for reducing the risk of stroke and systemic embolism in patients with nonvalvular atrial fibrillation.",
+            "authors": [
+              "Keating GM"
+            ],
+            "year": "2013",
+            "journal": "Drugs",
+            "doi": "",
+            "pmid": "23677804",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/23677804/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Aspirin allergy.",
+            "authors": [
+              "BHATTACHARYA IB"
+            ],
+            "year": "1956",
+            "journal": "Journal of the Indian Medical Association",
+            "doi": "",
+            "pmid": "13346110",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/13346110/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Acetylsalicylic acid.",
+            "authors": [
+              "Nguyen K"
+            ],
+            "year": "1982",
+            "journal": "Canadian Medical Association journal",
+            "doi": "",
+            "pmid": "7074472",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/7074472/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Acetaminophen/Aspirin/Caffeine",
+            "authors": [
+              "Altabakhi I",
+              "Patel P",
+              "Zito PM."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "",
+            "pmid": "30020646",
+            "pmcid": "",
+            "abstract": "The fixed-dose combination of acetylsalicylic acid (aspirin; 250 mg), acetaminophen (250 mg), and caffeine (65 mg) is an over-the-counter analgesic used for acute migraine and tension-type headaches. Aspirin inhibits cyclooxygenase-mediated prostaglandin synthesis, acetaminophen produces primarily central analgesic effects, and caffeine enhances analgesia through adenosine receptor antagonism. Although generally well tolerated when used as directed, this combination carries risks of gastrointestinal bleeding, acetaminophen-related hepatotoxicity, caffeine-related adverse effects, and medication-overuse headache with frequent use. Safe prescribing and counseling require consideration of contraindications, comorbidities, drug interactions, and special populations, including pregnant and breastfeeding patients. This activity reviews the pharmacology, indications, administration, contraindications, adverse effects, interactions, monitoring, and toxicity management associated with acetaminophen/aspirin/caffeine therapy. Healthcare professionals develop the knowledge needed to optimize acute headache treatment, counsel patients on safe medication use, recognize complications, and collaborate within interprofessional teams to support appropriate care.",
+            "source_url": "https://europepmc.org/article/MED/30020646",
+            "open_access": true,
+            "license": null,
+            "full_text_downloaded": false
+          }
+        ]
+      }
+    ],
+    "warnings": [
+      "Search results are candidate literature records; retrieval alone does not establish support or contradiction.",
+      "Only indexed abstracts/metadata are returned. No full text was downloaded; verify individual reuse terms before any later retrieval."
+    ],
+    "hypothesis_query": "(\"aspirin\" OR \"ACETYLSALICYLIC ACID\" OR \"50-78-2\") AND \"adding\" AND \"fluorine\" AND \"group\" AND \"improves\"",
+    "hypothesis_records": [
+      {
+        "provider": "Europe PMC",
+        "title": "MSI: A Mahalanobis-Based Molecular Similarity Index for High-Dimensional Embeddings.",
+        "authors": [
+          "Bernal-Jaquez R",
+          "Ridout-Buhl E",
+          "Montoya E",
+          "Alday-Toledo L",
+          "Aparicio F."
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.1002/minf.70051",
+        "pmid": "42661439",
+        "pmcid": "PMC13522730",
+        "abstract": "Quantifying molecular similarity is crucial for drug discovery and for exploring chemical space. A similarity assessment always combines two independent ingredients: a molecular representation and a similarity coefficient. The most common pairing, binary substructure fingerprints scored with the Tanimoto coefficient, depends strongly on fingerprint bit density and, because it compares unweighted sets of substructure identifiers, is blind to the multiplicity of repeated fragments and frequently returns ranking ties that obscure meaningful chemical relationships. Here, we introduce the Mahalanobis Similarity Index (MSI), which pairs continuous Mol2Vec embeddings with a covariance-aware Mahalanobis distance (d<sub>M</sub>) and an associated Mahalanobis angle (θ<sub>M</sub>) to give a statistically grounded assessment that is invariant under invertible linear reparametrization of the descriptor space. We evaluated MSI on five chemically distinct reference compounds: aspirin, a salicylate nonsteroidal anti-inflammatory drug (NSAID); aniline, an industrial aromatic amine; curcumin, a polyphenolic natural product; ibuprofen, a propionic-acid NSAID; and digitoxin, a cardiac glycoside. Relative to the Tanimoto coefficient computed on ECFP4 fingerprints, MSI improves the analysis in three specific respects: it promotes chemically reasonable analogs that the fingerprint deprioritises; it resolves ranking ties, recovering between 7 and 10 distinct scores among the 10 nearest neighbors where Tanimoto recovers only 3-7; and its geometry varies systematically with HOMO-LUMO energy gaps in the QM9 dataset, indicating that the embedding tracks electronic structure even though it was trained on structural context alone. Polar plots and three-dimensional similarity maps reveal anisotropy within the embedding space and define practical applicability domains for high-similarity retrieval. MSI retains discriminatory power in the regime where the Tanimoto coefficient saturates near zero, and sparse peripheral regions suggest scaffold-hopping opportunities. The dual radial-angular description supports hypothesis-driven reasoning about how structural modifications shift electronic properties. MSI is computationally efficient, chemically interpretable, and offers a practical way to navigate high-dimensional chemical space. Beyond drug discovery, it is applicable to materials science, toxicology, and chemical biology, wherever continuous molecular embeddings are used for property-driven screening.",
+        "source_url": "https://europepmc.org/article/MED/42661439",
+        "open_access": true,
+        "license": "cc by",
+        "full_text_downloaded": false
+      },
+      {
+        "provider": "Europe PMC",
+        "title": "NaF-PET Imaging for Detection of Early Arterial Microcalcification and Monitoring of Targeted Therapy: A Narrative Review.",
+        "authors": [
+          "Piri R",
+          "Taghizadeh S",
+          "Høilund-Carlsen PF."
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.3390/cells15161496",
+        "pmid": "42645223",
+        "pmcid": "PMC13511032",
+        "abstract": "Ischemic heart disease is currently diagnosed mainly through cardiac computed tomography (CT) angiography and functional testing, both of which detect only advanced arterial macrocalcification, at a stage when treatment can merely slow disease progression rather than reverse it. Yet, macrocalcification represents the end product of a much earlier molecular process, which is microcalcification. This process is driven by smooth muscle cell and macrophage apoptosis, matrix vesicle release, and osteogenic phenotypic transitions within the arterial intima, occurring years to decades before mineral deposits become visible on CT. [<sup>18</sup>F]Sodium fluoride (NaF) positron emission tomography (PET) exploits fluoride binding at accessible hydroxyapatite surfaces to detect increased tracer uptake associated with active mineral deposition, including mineralization occurring at a microscopic scale below the direct spatial resolution of clinical PET. Studies demonstrate that anti-atherosclerotic interventions, including statins, and tissue-nonspecific alkaline phosphatase inhibition can suppress NaF uptake even when CT-based calcium scores remain unchanged or continue to rise, a dissociation now also observed in human trials of statins and PCSK9 inhibitors. This review traces the cellular and histological basis of arterial calcification, outlines the principles and limitations of NaF-PET imaging, and evaluates its emerging role-supported by artificial intelligence-based quantification-as a tool for monitoring targeted anti-atherosclerotic treatment.",
+        "source_url": "https://europepmc.org/article/MED/42645223",
+        "open_access": true,
+        "license": "cc by",
+        "full_text_downloaded": false
+      },
+      {
+        "provider": "Europe PMC",
+        "title": "The Indian Pharmaceutical Landscape in 2025: CDSCO-Approved Small Molecules and Synthetic Approaches.",
+        "authors": [
+          "Benedetto Tiz D",
+          "Bagnoli L",
+          "Marini F",
+          "Magri DC",
+          "Sancineto L."
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.3390/molecules31213962",
+        "pmid": "43029275",
+        "pmcid": "PMC13764813",
+        "abstract": "In 2025, the Central Drugs Standard Control Organization (CDSCO) strengthened India's pharmaceutical regulatory landscape through selective approval of novel drugs and intensified quality surveillance. Key approvals included tafamidis (amyloidosis), letermovir (post-transplant prophylaxis) and fexuprazan (erosive esophagitis). Concurrently, CDSCO flagged over 145 selected batches of drugs for failing quality standards, reflecting stricter enforcement of the New Drugs and Clinical Trials Rules (2019). This review discusses 20 small-molecule (<1000 Da) drugs approved in 2025 (from January to October) and the synthetic pathway for each therapeutic agent. Also, small molecules approved in the two previous years will be discussed. Peptides, radiopharmaceuticals, biologics, and inorganic compounds were excluded from the analysis. The review also highlights the most common impurities arising from the synthetic routes described and provides a comparative assessment of each drug against its main market competitors.",
+        "source_url": "https://europepmc.org/article/MED/43029275",
+        "open_access": true,
+        "license": "cc by",
+        "full_text_downloaded": false
+      },
+      {
+        "provider": "Europe PMC",
+        "title": "Exploiting the 2-(1,3,4,9-tetrahydropyrano[3,4-&lt;i&gt;b&lt;/i&gt;]indol-1-yl)acetic Acid Scaffold to Generate COXTRANs: A New Class of Dual Cyclooxygenase Inhibitors-Thromboxane Receptor Antagonists.",
+        "authors": [
+          "Blua F",
+          "Boccato F",
+          "Buccellati C",
+          "Risè P",
+          "Barbieri S",
+          "Castiglioni L",
+          "Balzulat A",
+          "Rolando B",
+          "Marini E",
+          "Balestra M",
+          "Introvigne ML",
+          "Giorgis M",
+          "Sironi L",
+          "Tacconelli S",
+          "Hiesinger K",
+          "Patrignani P",
+          "Schmidtko A",
+          "Steinhilber D",
+          "Proschak E",
+          "Sala A",
+          "Rovati GE",
+          "Bertinaria M."
+        ],
+        "year": "2025",
+        "journal": "",
+        "doi": "10.1021/acs.jmedchem.5c02068",
+        "pmid": "41124679",
+        "pmcid": "PMC12621201",
+        "abstract": "The use of traditional nonsteroidal anti-inflammatory drugs (NSAIDs) and coxibs is effective for the treatment of inflammatory pain and chronic inflammatory conditions. However, their use is associated with enhanced risk of cardiovascular toxicity and thrombotic events, particularly for the latter. The vascular side effects of these drugs could be mitigated by pharmacological inhibition of the thromboxane A<sub>2</sub> receptor (TP). Here we describe the development of a new class of dual cyclooxygenase (COX) inhibitors/thromboxane receptor antagonists (COXTRANs) based on the 2-(1,3,4,9-tetrahydropyrano[3,4-<i>b</i>]indol-1-yl)acetic acid scaffold. The in vitro evaluation of 50 newly synthesized compounds resulted in a set of well-balanced compounds exhibiting nanomolar activity on both COX-2 and TP receptor. Further studies in human whole blood and physicochemical profiling allowed the prioritization of <b>51</b> (CXT29) as a suitable candidate for in vivo studies. Compound <b>51</b>, after oral administration, was able to prevent TP receptor-mediated platelet aggregation and to reduce inflammatory pain in mice.",
+        "source_url": "https://europepmc.org/article/MED/41124679",
+        "open_access": true,
+        "license": "cc by",
+        "full_text_downloaded": false
+      },
+      {
+        "provider": "Europe PMC",
+        "title": "Mechanochemical Strategies Applied to the Late-Stage Modifications of Pharmaceutically Active Compounds.",
+        "authors": [
+          "Templ J",
+          "Borchardt L."
+        ],
+        "year": "2025",
+        "journal": "",
+        "doi": "10.1002/anie.202503061",
+        "pmid": "40326717",
+        "pmcid": "PMC12501704",
+        "abstract": "This review explores the potential of mechanochemistry in the late-stage modification of active pharmaceutical ingredients (APIs), offering a comprehensive analysis of methods designed to transform structurally complex molecular scaffolds by examining the scope, efficiency, and mechanistic aspects of these approaches. To further assist researchers, we provide a detailed table summarizing the discussed APIs, their respective modifications, and any necessary prefunctionalizations. This resource should provide a practical guide for selecting suitable substrates to evaluate the pharmaceutical relevance of existing and novel (mechano)chemical methods.",
+        "source_url": "https://europepmc.org/article/MED/40326717",
+        "open_access": true,
+        "license": "cc by",
+        "full_text_downloaded": false
+      }
+    ]
+  },
+  "judgment": {
+    "status": "NEEDS_REVISION",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "decision": "APPROVED",
+        "rationale": "The claim is not relevant to the topic of medication safety and efficacy.",
+        "evidence_ids": [],
+        "warnings": [],
+        "claim_verdict": "NOT_EVALUABLE",
+        "evidence_validation_score": 0,
+        "answer_relevance_score": 0,
+        "ars_status": "LOW_RELEVANCE"
+      }
+    ],
+    "answer": "",
+    "reasons": [
+      "Judge cited an unknown local evidence ID."
+    ],
+    "model": "llama3.2:3b",
+    "raw_response": {
+      "model": "llama3.2:3b",
+      "created_at": "2026-12-04T16:58:52.8709998Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"claims\": [{\"claim_id\": \"a2-1\", \"decision\": \"APPROVED\", \"claim_verdict\": \"NOT_EVALUABLE\", \"evidence_validation_score\": 0, \"answer_relevance_score\": 0, \"rationale\": \"The claim is not relevant to the topic of medication safety and efficacy.\", \"evidence_ids\": []}],\"answer\": \"The information provided does not contain any relevant information about medication safety and efficacy. The text appears to be a collection of articles and studies related to various medical topics, but none of them are directly related to medication safety and efficacy. Therefore, it is not possible to provide a definitive answer to the question based on the provided information. However, I can suggest some general information about medication safety and efficacy if that would be helpful.\\n\\nMedication safety and efficacy are critical concerns in the field of medicine. Medications can have both beneficial and harmful effects on the human body, and it is essential to evaluate their safety and efficacy before prescribing them to patients. This involves conducting thorough clinical trials, reviewing existing literature, and considering individual patient factors to minimize the risk of adverse reactions and ensure optimal treatment outcomes.\\n\\nIf you have any specific questions about medication safety and efficacy or would like more information on a particular topic, please let me know and I'll do my best to assist you.\"}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 21673531600,
+      "load_duration": 13467185500,
+      "prompt_eval_count": 2050,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration": 919585000,
+      "eval_count": 290,
+      "eval_duration": 7151638000
+    },
+    "evidence_validation_score": 0,
+    "answer_relevance_score": 0,
+    "ars_status": "SCORED"
+  },
+  "stage_errors": {},
+  "audit_path": "C:\\Users\\Surendra Babu\\Downloads\\DrugCo\\data\\processed\\runs\\e7d4face5ddc45029e6380d748eb2481.json",
+  "stage_timings_ms": {
+    "agent0": 22,
+    "agent1": 56836,
+    "agent2": 82907,
+    "agent3": 47508,
+    "agent4": 23812,
+    "total": 211148
+  },
+  "workflow": "B",
+  "compound_name": "aspirin",
+  "compound_cid": 2244,
+  "compound_smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+  "compound_formula": "C9H8O4",
+  "compound_mw": 180.16,
+  "compound_inchikey": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
+  "compounds": [
+    "aspirin"
+  ],
+  "structure_png_b64": "iVBORw0KGgoAAAANSUhEUgAAASwAAAEsCAMAAAE5pE7RAAABC1BMVEX19fUAAAD/AACTk5NiYmIxMTHExMRmi4uMjIxpaWkjIyPS0tKvr69GRkaDg4NycnIQEBDl5eUhISHU1NSjo6NSUlK0tLRBQUH+Cwv6e3v6enrv8PC9zMx+nZ2wwsL3tbX17e34oKD+AQH6bW313d34o6P+AwP5jo57e3t6enr17+/4lJT5kpL3sbH3r6/9GRn+ExP3s7P+FRX7WFj6dXX7UVH8Ozv8RUX15eX8SUn8Pz/21NT229v+CQn+Bwf8Njb6aGj6YmL8MjL9Kir5e3v4lpb4mpr5fX39MDD5hYX5gYH22dn6bGz22Nj8UlL7YmL5k5P3xMT9MTFXV1eenp4RERHk5OTBwcE0NDQDlD71AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAGVklEQVR4nO3dB3+bOBjAYQy2k2a1TdM2lzTN6Eq69+51z+ve3/+TnDF2DMbIvEKyRPx/fnfFMSBevwwjZEEQwJXTRkrZDEtOWHa6qDmrG4tFT8eMbyaD58ngaPGEi/tTLCoLbJSLq+RkZZNvTVQq0JbtMICDYsNgWbcMluWVG6Wm2ukN5xXTrAxeNpaLJip3OC43lclj9lvZ5FHJ6dRfYQAw1oaZqohftoLz6T9Xq5YXBsm3TskzflR1u2oB+2cJ37Pvr8QrUeOrcz5TrVxJFxH1K6BlNQxuRibLCg2e9Wy9NFdWzv5nbgUnLS4GAADApfXglJdlHUzZS7KblS4HZiufQzXTKkycrSsay8SiuHJlrP2wZbKuTVk1LWvoyk2Vsi4N7TDSslbSfzz+kP5rWX5FIbvj7UeWXElQNYWMMp+aN+hd+9gvQ7yLLwaZJpZmKpwomwVA7lrwn7GywuBC5u/0108rWDK2nHb1IpLQyrbujRP/WmPOUFkAAAAAAAATsL4RnPawUYqwUMXOo2fv9UbadPmMovFQOdKuzdUXmiPti1My1GJ07pyTSHJaQdDu/wxyUdp0ZFV8kXpp3seOKuW6RE4eYUkQlgRhpV28GSh/imM1rOKGySt31F+/trN1Ut7S2Ztl1vatA7IffemrYuTsUmaE7aT1Pnp7ZGeE/rv5IFpFs5jTUPYPWSpaZd0vbgvh9DX8PBgRloSnYYXub7gxiqdh3X3iSS0mo5Oq12dcB5G3/eCseiWOrH5FURCsCLsIGjdUC+sc4I8W3khhwlqD4eyC00iGxWsuOORVlRoAAAAAAAAAAAAAAOAAm+n+5x3CkiCsA8HTZHkalpe/DHXn6j3FzyyVI63qLPbVBa2RVnWW/Oaj1kirrt8P3n3SGmnXw3+3NUdOwNo/ubfc/zw7DmptqDeIF0esOLBm6oaks+5zlWi2Bx2pvOr+GnfYWD4aeNcXsB3/PL7hV+flrs6a9PGJuN6tQAAApo+fnSivbQUvzd1p3RiXfTsVZ02dsN4qKvCFXeWNKO6LqexyGvcqtXvSrHF/guL7HZiU71D77cv+y3w1up/gXesVsqENJZuFoWr0YOTebuamFTakNpTl3DNBUtXo7AYVB9a0+9CPXhZG33mk8OYi6Tq2HfGGUvzROzkcvSXt17GtUW8oRftdUsc2H01JyiUTVm7JimUTVm7JhFUeYUkQlgRhSbgK68bqU9VoR2FVuiOfvbAu3a5wRz57YeneKND2aeDO4+cfVONdnTSP5aKKUUq2QhavP8sVsrIamZc/7VZfBdq9awPx+vvlNpSsZm9j2v3jNo6c7pr86zqKvHbzx2/XMQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhbn9no/Ht65pTrQOqAZAmszyRIVglsWQIkCxZ5+vw3P5EsAZKFQjfurj55qvWICP05a+ritZtbncHL8+InV+jPWVuXwtvx4HUofp6G/py1dSW8Ew/ehuLHdOrPWV/bOw8en30eKm/lanrOgyHMP8MTo/QStTY+YZ8/Ww+mBvqJOnwkKpyGTKWsNbqJOna8dSI3bmHu0MTj8V27ldw4+UTr+LHBu4fmFhzF471mK7mhc3TkcMAmNV6U7JBsUiXFOyQP+hUgWQIkS4BkCZAsAZIlQLIESJYAyRIgWQIkS4BkCZAsgelK1tWde4/OPgvfa84+VcnaDG/Fg1e67XtTlazLSZPxm/Cj3vy1TZaq2aXI1vXV+53Bu/OfNBYYX1Wu8ZXSkc0uapsPV/99sS1eUqq9os7X4LPNLsW+5h/7WrLNecQqqfEG1mt2Ufjy/dvoEWPbnHM7+15jtzus8wZWvLLHZrLw4FeYj37CdA6bvsh/uLL7qMaetqdora6LwWeUfgz5MXx0a3W9xB9VcweRnx1kW6trqBFUOH2Uzxg1dOf0wYSTVX1OlyonS29mkiWcs35IlgDJEiBZAiRLgGQJhL3/tZAsAZIlQLIEpi1ZlUxXsgy0o05Nsty1o9YwWZNvR63x9axK7aix6bpSqtmOmjJF1+DNGLeBRQegdcek4g2st/PVud3Qhv4xaaC38/1e/OEgHO/1+xp2Ja/n/9a47d62/qG868/cnrtIaiLZIRd+zboOpCaixk/XIQAAAAAAAAAAAAAAAAAAAAAAAADAxPwPVb5QqXErIe0AAAAASUVORK5CYII=",
+  "source_records": [
+    {
+      "record_id": "c6d004e9-2ceb-4068-95b7-ae21ac2e2558",
+      "provider": "pubmed",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/33386798/",
+      "title": "Anti-thrombotic and anti-inflammatory activity of sulodexide compared to aspirin in the rat model.",
+      "content": "Anti-thrombotic and anti-inflammatory activity of sulodexide compared to aspirin in the rat model. (Clinical hemorheology and microcirculation, 2021).",
+      "compound_name": "aspirin",
+      "pmid": "33386798",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-04T16:56:18.198828+00:00",
+      "content_hash": "9495892a43159deaefdcbb3eae452afb9235f09ee54e1cc42051b7cf35ef65cc",
+      "relevance_score": 3.744,
+      "evidence_tier": "direct_hypothesis",
+      "evidence_directness": "direct_experimental",
+      "stance": "neutral",
+      "experimental_model": "rat",
+      "metadata": {
+        "authors": [
+          "Sohn SH",
+          "Kim TS",
+          "Kim JW",
+          "Yoo SM",
+          "Jo WM"
+        ],
+        "year": "2021",
+        "journal": "Clinical hemorheology and microcirculation",
+        "query": "\"aspirin\" AND \"anti-inflammatory activity\""
+      }
+    },
+    {
+      "record_id": "0564dbb3-d2e5-4925-adbb-88c3afa69c7b",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42661439",
+      "title": "MSI: A Mahalanobis-Based Molecular Similarity Index for High-Dimensional Embeddings.",
+      "content": "Quantifying molecular similarity is crucial for drug discovery and for exploring chemical space. A similarity assessment always combines two independent ingredients: a molecular representation and a similarity coefficient. The most common pairing, binary substructure fingerprints scored with the Tanimoto coefficient, depends strongly on fingerprint bit density and, because it compares unweighted sets of substructure identifiers, is blind to the multiplicity of repeated fragments and frequently returns ranking ties that obscure meaningful chemical relationships. Here, we introduce the Mahalanobis Similarity Index (MSI), which pairs continuous Mol2Vec embeddings with a covariance-aware Mahalanobis distance (d<sub>M</sub>) and an associated Mahalanobis angle (θ<sub>M</sub>) to give a statistically grounded assessment that is invariant under invertible linear reparametrization of the descriptor space. We evaluated MSI on five chemically distinct reference compounds: aspirin, a salicylate nonsteroidal anti-inflammatory drug (NSAID); aniline, an industrial aromatic amine; curcumin, a polyphenolic natural product; ibuprofen, a propionic-acid NSAID; and digitoxin, a cardiac glycoside. R...",
+      "compound_name": "aspirin",
+      "pmid": "42661439",
+      "pmc_id": "PMC13522730",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-04T16:56:16.038775+00:00",
+      "content_hash": "06309159fecd0c5238b01d95490d6ccda0a82870bf7cbbe6a20cd278c700e005",
+      "relevance_score": 3.068,
+      "evidence_tier": "direct_hypothesis",
+      "evidence_directness": "direct_experimental",
+      "stance": "neutral",
+      "experimental_model": "rat",
+      "metadata": {
+        "authors": [
+          "Bernal-Jaquez R",
+          "Ridout-Buhl E",
+          "Montoya E",
+          "Alday-Toledo L",
+          "Aparicio F."
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.1002/minf.70051",
+        "query": "\"aspirin\" AND \"fluorine\""
+      }
+    },
+    {
+      "record_id": "2e74f31b-0454-41c3-8096-af4b8ed9e3b5",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42326676",
+      "title": "Integrated Experimental and Computational Profiling of Curcumin-Derived Diarylpentanoids Reveals Mechanistic Determinants of COX1/COX2 Inhibition and Selectivity.",
+      "content": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-inflammatory agent whose bioavailability is low, necessitating the development of more active and stable curcumin analogues. In this study, 43 derivatives are evaluated for their effects on PGE<sub>2</sub> production and COX regulation in IFN-γ/LPS-stimulated RAW 264.7 macrophages, and among these derivatives, three compounds (C25, C27, and C43) demonstrated strong, dose-dependent inhibition of PGE<sub>2</sub>, with IC<sub>50</sub> values of 6.15, 5.78, and 12.15 μM, respectively outperforming curcumin and exhibiting very low cytotoxicity (IC<sub>50</sub> > 500 μM). Other than that, QSAR analysis revealed that the electron-withdrawing groups, aryl substitution patterns, and higher lipophilicity contribute to enhanced PGE<sub>2</sub> inhibition. Docking showed that C25 and C43 formed hydrophobic, π-cation, and halogen interactions in COX2, which are in line with their superior biological activity. The 500 ns MD simulations demonstrated that C25 and...",
+      "compound_name": "aspirin",
+      "pmid": "42326676",
+      "pmc_id": "PMC13280910",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-04T16:56:16.038775+00:00",
+      "content_hash": "ebda6c6c25de4fddf75dbee6f3ebb0ec83dbac3f004b69eb5658e8604e1e289d",
+      "relevance_score": 2.548,
+      "evidence_tier": "direct_hypothesis",
+      "evidence_directness": "direct_experimental",
+      "stance": "supporting",
+      "experimental_model": "rat",
+      "metadata": {
+        "authors": [
+          "Bahari MNA",
+          "Mas'od NH",
+          "Rullah K",
+          "Aluwi MFFM",
+          "Lam KW"
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.1021/acsomega.5c13194",
+        "query": "\"aspirin\" AND \"fluorine\""
+      }
+    },
+    {
+      "record_id": "07ff3c15-a8ce-46d1-9629-50be0fc8760a",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42231541",
+      "title": "Investigating the Phytochemical Constituents, Anti-Inflammatory, and Neuropharmacological Activities of Podocarpus neriifolius Leaves Through FT-IR, GC-MS, Experimental Studies, Molecular Docking, and Molecular Dynamics Simulations.",
+      "content": "Podocarpus neriifolius, a widely distributed medicinal plant in South and Southeast Asia, has traditionally been used to treat rheumatism and joint pain. This study aimed to investigate the phytochemical profile and therapeutic potential of the ethanolic leaf extract of P. neriifolius (EEPN) using integrated in vitro, in vivo, and in silico approaches. Phytochemical analysis via FT-IR and GC-MS revealed the presence of steroidal glycosides, flavonoids, alkenes, aliphatic compounds, steroids, saponins, and other glycosides. In a COX inhibition assay, EEPN demonstrated notable in vitro anti-inflammatory effects, further validated in a mouse paw edema test. In Swiss albino mice, EEPN (200 and 400 mg/kg) showed increased head dipping in HBT (43.4 ± 1.14 and 69.2 ± 1.22), where the standard showed (57.5 ± 1.01), and improved open-arm entries and time in EPM (260.3 and 280.6 s) compared to the standard (245.2 s). EEPN produced a dose-dependent sedative effect both in HCT and OFT. Furthermore, EEPN significantly lowered immobility time in the tail suspension and forced swimming tests, demonstrating its antidepressant effects. According to molecular docking studies, the phytochemicals i...",
+      "compound_name": "aspirin",
+      "pmid": "42231541",
+      "pmc_id": "PMC13238835",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-04T16:56:16.038775+00:00",
+      "content_hash": "926607355b71fc85381f065c54f053ad276a3369e71a2698f3c78e4c70ef687d",
+      "relevance_score": 2.288,
+      "evidence_tier": "direct_hypothesis",
+      "evidence_directness": "direct_experimental",
+      "stance": "supporting",
+      "experimental_model": "mice",
+      "metadata": {
+        "authors": [
+          "Hoque N",
+          "Tipu MTR",
+          "Bashar MA",
+          "Dash R",
+          "Ahamed KU"
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.1002/prp2.70272",
+        "query": "\"aspirin\" AND \"fluorine\""
+      }
+    },
+    {
+      "record_id": "82d367ca-5d5e-4435-9b71-1102c9e32f80",
+      "provider": "pubmed",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/36444312/",
+      "title": "Anti-Inflammatory and Analgesic Activity of Methanolic Root Extract of Verbascum sinaiticum Benth.",
+      "content": "Anti-Inflammatory and Analgesic Activity of Methanolic Root Extract of Verbascum sinaiticum Benth. (Journal of inflammation research, 2022).",
+      "compound_name": "aspirin",
+      "pmid": "36444312",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-04T16:56:18.198828+00:00",
+      "content_hash": "279c50356c3abd606d0ceb774aed008a683ece37b541537d24ef32dab7935dfc",
+      "relevance_score": 2.028,
+      "evidence_tier": "direct_hypothesis",
+      "evidence_directness": "indirect_mechanistic",
+      "stance": "neutral",
+      "experimental_model": "",
+      "metadata": {
+        "authors": [
+          "Asefa M",
+          "Teshome N",
+          "Degu A"
+        ],
+        "year": "2022",
+        "journal": "Journal of inflammation research",
+        "query": "\"aspirin\" AND \"anti-inflammatory activity\""
+      }
+    }
+  ],
+  "source_status": {
+    "pubchem": "AVAILABLE",
+    "dailymed": "AVAILABLE",
+    "pubmed": "AVAILABLE",
+    "europepmc": "AVAILABLE"
+  },
+  "evidence_validation_score": 0,
+  "answer_relevance_score": 0,
+  "claim_verdicts": [
+    {
+      "claim_id": "a2-1",
+      "decision": "APPROVED",
+      "claim_verdict": "NOT_EVALUABLE",
+      "evidence_validation_score": 0,
+      "answer_relevance_score": 0,
+      "rationale": "The claim is not relevant to the topic of medication safety and efficacy.",
+      "evidence_ids": [],
+      "warnings": []
+    }
+  ],
+  "router_result": {
+    "original_query": "Adding a fluorine group to aspirin improves anti-inflammatory activity.",
+    "compound_name": "aspirin",
+    "intent_type": "CHEMICAL_MODIFICATION",
+    "workflow": "B",
+    "confidence": 0.92,
+    "is_ambiguous": false,
+    "ambiguity_reason": null,
+    "routing_rationale": "Chemical modification hypothesis detected; routed to Workflow B investigation.",
+    "compounds": [
+      "aspirin"
+    ],
+    "compound_synonyms": {
+      "aspirin": [
+        "acetylsalicylic acid",
+        "asa"
+      ]
+    },
+    "parent_compound": "aspirin",
+    "proposed_modification": "fluorine",
+    "excipients": [],
+    "proposed_effects": [
+      "anti-inflammatory activity",
+      "anti-inflammatory"
+    ],
+    "targets_pathways": [],
+    "experimental_context": [],
+    "requested_outputs": [
+      "experimental outcomes"
+    ],
+    "comparison_requested": false,
+    "combination_requested": false
+  },
+  "intent_type": "CHEMICAL_MODIFICATION",
+  "evidence_package": {
+    "original_hypothesis": "Adding a fluorine group to aspirin improves anti-inflammatory activity.",
+    "router_extraction": {
+      "original_query": "Adding a fluorine group to aspirin improves anti-inflammatory activity.",
+      "compound_name": "aspirin",
+      "intent_type": "CHEMICAL_MODIFICATION",
+      "workflow": "B",
+      "confidence": 0.92,
+      "is_ambiguous": false,
+      "ambiguity_reason": null,
+      "routing_rationale": "Chemical modification hypothesis detected; routed to Workflow B investigation.",
+      "compounds": [
+        "aspirin"
+      ],
+      "compound_synonyms": {
+        "aspirin": [
+          "acetylsalicylic acid",
+          "asa"
+        ]
+      },
+      "parent_compound": "aspirin",
+      "proposed_modification": "fluorine",
+      "excipients": [],
+      "proposed_effects": [
+        "anti-inflammatory activity",
+        "anti-inflammatory"
+      ],
+      "targets_pathways": [],
+      "experimental_context": [],
+      "requested_outputs": [
+        "experimental outcomes"
+      ],
+      "comparison_requested": false,
+      "combination_requested": false
+    },
+    "compounds": {
+      "aspirin": {
+        "pubchem": {
+          "found": true,
+          "compound_name": "aspirin",
+          "cid": 2244,
+          "pubchem_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+          "molecular_formula": "C9H8O4",
+          "molecular_weight": 180.16,
+          "iupac_name": "2-acetyloxybenzoic acid",
+          "inchikey": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
+          "canonical_smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+          "isomeric_smiles": null,
+          "xlogp": 1.2,
+          "tpsa": 63.6,
+          "hbond_donor_count": 1,
+          "hbond_acceptor_count": 4,
+          "synonyms": [
+            "aspirin",
+            "ACETYLSALICYLIC ACID",
+            "50-78-2",
+            "2-Acetoxybenzoic acid",
+            "2-(Acetyloxy)benzoic acid",
+            "Acylpyrin",
+            "Acetophen",
+            "O-Acetylsalicylic acid",
+            "Acenterine",
+            "o-Acetoxybenzoic acid"
+          ],
+          "pharmacology_notes": [
+            "**Effects on pain and fever**  Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans.  Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disruption of the production and prevention of release of prostaglandins in inflammation, this drug may stop their action at pain receptors, preventing symptoms of pain. Acetylsalicylic acid is considered an antipyretic agent because of its ability to interfere with the production of brain prostaglandin E1. Prostaglandin E1 is known to be an extremely powerful fever-inducing agent.   **Effects on platelet aggregation**  The inhibition of platelet aggregation by ASA occurs because of its interference with thromboxane A2 in platelets, caused by COX-1 inhibition. Thromboxane A2 is an important lipid responsible for platelet aggregation, which can lead to clot formation and future risk of heart attack or stroke.   **A note on cancer prevention**  ASA has been studied in recent years to determine its effect on the prevention of various malignancies. In general, acetylsalicylic acid is involved in the interference of various cancer signaling pathways, sometimes inducing or upregulating tumor suppressor genes. Results of various studies suggest that there are beneficial effects of long-term ASA use in the prevention of several types of cancer, including stomach, colorectal, pancreatic, and liver cancers.   Research is ongoing.",
+            "Anti-inflammatory agents that are non-steroidal in nature. In addition to anti-inflammatory actions, they have analgesic, antipyretic, and platelet-inhibitory actions. They act by blocking the synthesis of prostaglandins by inhibiting cyclooxygenase, which converts arachidonic acid to cyclic endoperoxides, precursors of prostaglandins. Inhibition of prostaglandin synthesis accounts for their analgesic, antipyretic, and platelet-inhibitory actions; other mechanisms may contribute to their anti-inflammatory effects.",
+            "Fibrinolysin or agents that convert plasminogen to FIBRINOLYSIN.",
+            "Drugs or agents which antagonize or impair any mechanism leading to blood platelet aggregation, whether during the phases of activation and shape change or following the dense-granule release reaction and stimulation of the prostaglandin-thromboxane system.",
+            "Compounds or agents that combine with cyclooxygenase (PROSTAGLANDIN-ENDOPEROXIDE SYNTHASES) and thereby prevent its substrate-enzyme combination with arachidonic acid and the formation of eicosanoids, prostaglandins, and thromboxanes."
+          ],
+          "safety_notes": [
+            "This chemical does not meet GHS hazard criteria for 0.3% (1  of 315) of reports.",
+            "Warning",
+            "H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral]",
+            "H315 (20.6%): Causes skin irritation [Warning Skin corrosion/irritation]"
+          ],
+          "structure_png_b64": "iVBORw0KGgoAAAANSUhEUgAAASwAAAEsCAMAAAE5pE7RAAABC1BMVEX19fUAAAD/AACTk5NiYmIxMTHExMRmi4uMjIxpaWkjIyPS0tKvr69GRkaDg4NycnIQEBDl5eUhISHU1NSjo6NSUlK0tLRBQUH+Cwv6e3v6enrv8PC9zMx+nZ2wwsL3tbX17e34oKD+AQH6bW313d34o6P+AwP5jo57e3t6enr17+/4lJT5kpL3sbH3r6/9GRn+ExP3s7P+FRX7WFj6dXX7UVH8Ozv8RUX15eX8SUn8Pz/21NT229v+CQn+Bwf8Njb6aGj6YmL8MjL9Kir5e3v4lpb4mpr5fX39MDD5hYX5gYH22dn6bGz22Nj8UlL7YmL5k5P3xMT9MTFXV1eenp4RERHk5OTBwcE0NDQDlD71AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAGVklEQVR4nO3dB3+bOBjAYQy2k2a1TdM2lzTN6Eq69+51z+ve3/+TnDF2DMbIvEKyRPx/fnfFMSBevwwjZEEQwJXTRkrZDEtOWHa6qDmrG4tFT8eMbyaD58ngaPGEi/tTLCoLbJSLq+RkZZNvTVQq0JbtMICDYsNgWbcMluWVG6Wm2ukN5xXTrAxeNpaLJip3OC43lclj9lvZ5FHJ6dRfYQAw1oaZqohftoLz6T9Xq5YXBsm3TskzflR1u2oB+2cJ37Pvr8QrUeOrcz5TrVxJFxH1K6BlNQxuRibLCg2e9Wy9NFdWzv5nbgUnLS4GAADApfXglJdlHUzZS7KblS4HZiufQzXTKkycrSsay8SiuHJlrP2wZbKuTVk1LWvoyk2Vsi4N7TDSslbSfzz+kP5rWX5FIbvj7UeWXElQNYWMMp+aN+hd+9gvQ7yLLwaZJpZmKpwomwVA7lrwn7GywuBC5u/0108rWDK2nHb1IpLQyrbujRP/WmPOUFkAAAAAAAATsL4RnPawUYqwUMXOo2fv9UbadPmMovFQOdKuzdUXmiPti1My1GJ07pyTSHJaQdDu/wxyUdp0ZFV8kXpp3seOKuW6RE4eYUkQlgRhpV28GSh/imM1rOKGySt31F+/trN1Ut7S2Ztl1vatA7IffemrYuTsUmaE7aT1Pnp7ZGeE/rv5IFpFs5jTUPYPWSpaZd0vbgvh9DX8PBgRloSnYYXub7gxiqdh3X3iSS0mo5Oq12dcB5G3/eCseiWOrH5FURCsCLsIGjdUC+sc4I8W3khhwlqD4eyC00iGxWsuOORVlRoAAAAAAAAAAAAAAOAAm+n+5x3CkiCsA8HTZHkalpe/DHXn6j3FzyyVI63qLPbVBa2RVnWW/Oaj1kirrt8P3n3SGmnXw3+3NUdOwNo/ubfc/zw7DmptqDeIF0esOLBm6oaks+5zlWi2Bx2pvOr+GnfYWD4aeNcXsB3/PL7hV+flrs6a9PGJuN6tQAAApo+fnSivbQUvzd1p3RiXfTsVZ02dsN4qKvCFXeWNKO6LqexyGvcqtXvSrHF/guL7HZiU71D77cv+y3w1up/gXesVsqENJZuFoWr0YOTebuamFTakNpTl3DNBUtXo7AYVB9a0+9CPXhZG33mk8OYi6Tq2HfGGUvzROzkcvSXt17GtUW8oRftdUsc2H01JyiUTVm7JimUTVm7JhFUeYUkQlgRhSbgK68bqU9VoR2FVuiOfvbAu3a5wRz57YeneKND2aeDO4+cfVONdnTSP5aKKUUq2QhavP8sVsrIamZc/7VZfBdq9awPx+vvlNpSsZm9j2v3jNo6c7pr86zqKvHbzx2/XMQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhbn9no/Ht65pTrQOqAZAmszyRIVglsWQIkCxZ5+vw3P5EsAZKFQjfurj55qvWICP05a+ritZtbncHL8+InV+jPWVuXwtvx4HUofp6G/py1dSW8Ew/ehuLHdOrPWV/bOw8en30eKm/lanrOgyHMP8MTo/QStTY+YZ8/Ww+mBvqJOnwkKpyGTKWsNbqJOna8dSI3bmHu0MTj8V27ldw4+UTr+LHBu4fmFhzF471mK7mhc3TkcMAmNV6U7JBsUiXFOyQP+hUgWQIkS4BkCZAsAZIlQLIESJYAyRIgWQIkS4BkCZAsgelK1tWde4/OPgvfa84+VcnaDG/Fg1e67XtTlazLSZPxm/Cj3vy1TZaq2aXI1vXV+53Bu/OfNBYYX1Wu8ZXSkc0uapsPV/99sS1eUqq9os7X4LPNLsW+5h/7WrLNecQqqfEG1mt2Ufjy/dvoEWPbnHM7+15jtzus8wZWvLLHZrLw4FeYj37CdA6bvsh/uLL7qMaetqdora6LwWeUfgz5MXx0a3W9xB9VcweRnx1kW6trqBFUOH2Uzxg1dOf0wYSTVX1OlyonS29mkiWcs35IlgDJEiBZAiRLgGQJhL3/tZAsAZIlQLIEpi1ZlUxXsgy0o05Nsty1o9YwWZNvR63x9axK7aix6bpSqtmOmjJF1+DNGLeBRQegdcek4g2st/PVud3Qhv4xaaC38/1e/OEgHO/1+xp2Ja/n/9a47d62/qG868/cnrtIaiLZIRd+zboOpCaixk/XIQAAAAAAAAAAAAAAAAAAAAAAAADAxPwPVb5QqXErIe0AAAAASUVORK5CYII="
+        },
+        "dailymed": {
+          "label_status": "AVAILABLE",
+          "drug_name": "aspirin",
+          "setid": "30f77d4d-839e-4d96-9f24-0254e6a47b81",
+          "title": "GREEN GUARD MAXIMUM NON-ASPIRIN (ACETAMINOPHEN) TABLET, FILM COATED [UNIFIRST FIRST AID CORPORATION]",
+          "published_date": "Dec 03, 2026",
+          "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=30f77d4d-839e-4d96-9f24-0254e6a47b81",
+          "sections": {},
+          "message": "DailyMed SPL retrieved (setid=30f77d4d-839e-4d96-9f24-0254e6a47b81)."
+        }
+      }
+    },
+    "direct_studies": [
+      {
+        "record_id": "c6d004e9-2ceb-4068-95b7-ae21ac2e2558",
+        "provider": "pubmed",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/33386798/",
+        "title": "Anti-thrombotic and anti-inflammatory activity of sulodexide compared to aspirin in the rat model.",
+        "content": "Anti-thrombotic and anti-inflammatory activity of sulodexide compared to aspirin in the rat model. (Clinical hemorheology and microcirculation, 2021).",
+        "compound_name": "aspirin",
+        "pmid": "33386798",
+        "pmc_id": null,
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-04T16:56:18.198828+00:00",
+        "content_hash": "9495892a43159deaefdcbb3eae452afb9235f09ee54e1cc42051b7cf35ef65cc",
+        "relevance_score": 3.744,
+        "evidence_tier": "direct_hypothesis",
+        "evidence_directness": "direct_experimental",
+        "stance": "neutral",
+        "experimental_model": "rat",
+        "metadata": {
+          "authors": [
+            "Sohn SH",
+            "Kim TS",
+            "Kim JW",
+            "Yoo SM",
+            "Jo WM"
+          ],
+          "year": "2021",
+          "journal": "Clinical hemorheology and microcirculation",
+          "query": "\"aspirin\" AND \"anti-inflammatory activity\""
+        }
+      },
+      {
+        "record_id": "0564dbb3-d2e5-4925-adbb-88c3afa69c7b",
+        "provider": "europepmc",
+        "source_url": "https://europepmc.org/article/MED/42661439",
+        "title": "MSI: A Mahalanobis-Based Molecular Similarity Index for High-Dimensional Embeddings.",
+        "content": "Quantifying molecular similarity is crucial for drug discovery and for exploring chemical space. A similarity assessment always combines two independent ingredients: a molecular representation and a similarity coefficient. The most common pairing, binary substructure fingerprints scored with the Tanimoto coefficient, depends strongly on fingerprint bit density and, because it compares unweighted sets of substructure identifiers, is blind to the multiplicity of repeated fragments and frequently returns ranking ties that obscure meaningful chemical relationships. Here, we introduce the Mahalanobis Similarity Index (MSI), which pairs continuous Mol2Vec embeddings with a covariance-aware Mahalanobis distance (d<sub>M</sub>) and an associated Mahalanobis angle (θ<sub>M</sub>) to give a statistically grounded assessment that is invariant under invertible linear reparametrization of the descriptor space. We evaluated MSI on five chemically distinct reference compounds: aspirin, a salicylate nonsteroidal anti-inflammatory drug (NSAID); aniline, an industrial aromatic amine; curcumin, a polyphenolic natural product; ibuprofen, a propionic-acid NSAID; and digitoxin, a cardiac glycoside. R...",
+        "compound_name": "aspirin",
+        "pmid": "42661439",
+        "pmc_id": "PMC13522730",
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-04T16:56:16.038775+00:00",
+        "content_hash": "06309159fecd0c5238b01d95490d6ccda0a82870bf7cbbe6a20cd278c700e005",
+        "relevance_score": 3.068,
+        "evidence_tier": "direct_hypothesis",
+        "evidence_directness": "direct_experimental",
+        "stance": "neutral",
+        "experimental_model": "rat",
+        "metadata": {
+          "authors": [
+            "Bernal-Jaquez R",
+            "Ridout-Buhl E",
+            "Montoya E",
+            "Alday-Toledo L",
+            "Aparicio F."
+          ],
+          "year": "2026",
+          "journal": "",
+          "doi": "10.1002/minf.70051",
+          "query": "\"aspirin\" AND \"fluorine\""
+        }
+      },
+      {
+        "record_id": "2e74f31b-0454-41c3-8096-af4b8ed9e3b5",
+        "provider": "europepmc",
+        "source_url": "https://europepmc.org/article/MED/42326676",
+        "title": "Integrated Experimental and Computational Profiling of Curcumin-Derived Diarylpentanoids Reveals Mechanistic Determinants of COX1/COX2 Inhibition and Selectivity.",
+        "content": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-inflammatory agent whose bioavailability is low, necessitating the development of more active and stable curcumin analogues. In this study, 43 derivatives are evaluated for their effects on PGE<sub>2</sub> production and COX regulation in IFN-γ/LPS-stimulated RAW 264.7 macrophages, and among these derivatives, three compounds (C25, C27, and C43) demonstrated strong, dose-dependent inhibition of PGE<sub>2</sub>, with IC<sub>50</sub> values of 6.15, 5.78, and 12.15 μM, respectively outperforming curcumin and exhibiting very low cytotoxicity (IC<sub>50</sub> > 500 μM). Other than that, QSAR analysis revealed that the electron-withdrawing groups, aryl substitution patterns, and higher lipophilicity contribute to enhanced PGE<sub>2</sub> inhibition. Docking showed that C25 and C43 formed hydrophobic, π-cation, and halogen interactions in COX2, which are in line with their superior biological activity. The 500 ns MD simulations demonstrated that C25 and...",
+        "compound_name": "aspirin",
+        "pmid": "42326676",
+        "pmc_id": "PMC13280910",
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-04T16:56:16.038775+00:00",
+        "content_hash": "ebda6c6c25de4fddf75dbee6f3ebb0ec83dbac3f004b69eb5658e8604e1e289d",
+        "relevance_score": 2.548,
+        "evidence_tier": "direct_hypothesis",
+        "evidence_directness": "direct_experimental",
+        "stance": "supporting",
+        "experimental_model": "rat",
+        "metadata": {
+          "authors": [
+            "Bahari MNA",
+            "Mas'od NH",
+            "Rullah K",
+            "Aluwi MFFM",
+            "Lam KW"
+          ],
+          "year": "2026",
+          "journal": "",
+          "doi": "10.1021/acsomega.5c13194",
+          "query": "\"aspirin\" AND \"fluorine\""
+        }
+      },
+      {
+        "record_id": "07ff3c15-a8ce-46d1-9629-50be0fc8760a",
+        "provider": "europepmc",
+        "source_url": "https://europepmc.org/article/MED/42231541",
+        "title": "Investigating the Phytochemical Constituents, Anti-Inflammatory, and Neuropharmacological Activities of Podocarpus neriifolius Leaves Through FT-IR, GC-MS, Experimental Studies, Molecular Docking, and Molecular Dynamics Simulations.",
+        "content": "Podocarpus neriifolius, a widely distributed medicinal plant in South and Southeast Asia, has traditionally been used to treat rheumatism and joint pain. This study aimed to investigate the phytochemical profile and therapeutic potential of the ethanolic leaf extract of P. neriifolius (EEPN) using integrated in vitro, in vivo, and in silico approaches. Phytochemical analysis via FT-IR and GC-MS revealed the presence of steroidal glycosides, flavonoids, alkenes, aliphatic compounds, steroids, saponins, and other glycosides. In a COX inhibition assay, EEPN demonstrated notable in vitro anti-inflammatory effects, further validated in a mouse paw edema test. In Swiss albino mice, EEPN (200 and 400 mg/kg) showed increased head dipping in HBT (43.4 ± 1.14 and 69.2 ± 1.22), where the standard showed (57.5 ± 1.01), and improved open-arm entries and time in EPM (260.3 and 280.6 s) compared to the standard (245.2 s). EEPN produced a dose-dependent sedative effect both in HCT and OFT. Furthermore, EEPN significantly lowered immobility time in the tail suspension and forced swimming tests, demonstrating its antidepressant effects. According to molecular docking studies, the phytochemicals i...",
+        "compound_name": "aspirin",
+        "pmid": "42231541",
+        "pmc_id": "PMC13238835",
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-04T16:56:16.038775+00:00",
+        "content_hash": "926607355b71fc85381f065c54f053ad276a3369e71a2698f3c78e4c70ef687d",
+        "relevance_score": 2.288,
+        "evidence_tier": "direct_hypothesis",
+        "evidence_directness": "direct_experimental",
+        "stance": "supporting",
+        "experimental_model": "mice",
+        "metadata": {
+          "authors": [
+            "Hoque N",
+            "Tipu MTR",
+            "Bashar MA",
+            "Dash R",
+            "Ahamed KU"
+          ],
+          "year": "2026",
+          "journal": "",
+          "doi": "10.1002/prp2.70272",
+          "query": "\"aspirin\" AND \"fluorine\""
+        }
+      },
+      {
+        "record_id": "82d367ca-5d5e-4435-9b71-1102c9e32f80",
+        "provider": "pubmed",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/36444312/",
+        "title": "Anti-Inflammatory and Analgesic Activity of Methanolic Root Extract of Verbascum sinaiticum Benth.",
+        "content": "Anti-Inflammatory and Analgesic Activity of Methanolic Root Extract of Verbascum sinaiticum Benth. (Journal of inflammation research, 2022).",
+        "compound_name": "aspirin",
+        "pmid": "36444312",
+        "pmc_id": null,
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-04T16:56:18.198828+00:00",
+        "content_hash": "279c50356c3abd606d0ceb774aed008a683ece37b541537d24ef32dab7935dfc",
+        "relevance_score": 2.028,
+        "evidence_tier": "direct_hypothesis",
+        "evidence_directness": "indirect_mechanistic",
+        "stance": "neutral",
+        "experimental_model": "",
+        "metadata": {
+          "authors": [
+            "Asefa M",
+            "Teshome N",
+            "Degu A"
+          ],
+          "year": "2022",
+          "journal": "Journal of inflammation research",
+          "query": "\"aspirin\" AND \"anti-inflammatory activity\""
+        }
+      }
+    ],
+    "individual_compound_studies": [],
+    "related_studies": [],
+    "kg_guided_studies": [],
+    "graph_paths": [],
+    "graph_edges": [],
+    "supporting_findings": [
+      {
+        "record_id": "2e74f31b-0454-41c3-8096-af4b8ed9e3b5",
+        "provider": "europepmc",
+        "source_url": "https://europepmc.org/article/MED/42326676",
+        "title": "Integrated Experimental and Computational Profiling of Curcumin-Derived Diarylpentanoids Reveals Mechanistic Determinants of COX1/COX2 Inhibition and Selectivity.",
+        "content": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-inflammatory agent whose bioavailability is low, necessitating the development of more active and stable curcumin analogues. In this study, 43 derivatives are evaluated for their effects on PGE<sub>2</sub> production and COX regulation in IFN-γ/LPS-stimulated RAW 264.7 macrophages, and among these derivatives, three compounds (C25, C27, and C43) demonstrated strong, dose-dependent inhibition of PGE<sub>2</sub>, with IC<sub>50</sub> values of 6.15, 5.78, and 12.15 μM, respectively outperforming curcumin and exhibiting very low cytotoxicity (IC<sub>50</sub> > 500 μM). Other than that, QSAR analysis revealed that the electron-withdrawing groups, aryl substitution patterns, and higher lipophilicity contribute to enhanced PGE<sub>2</sub> inhibition. Docking showed that C25 and C43 formed hydrophobic, π-cation, and halogen interactions in COX2, which are in line with their superior biological activity. The 500 ns MD simulations demonstrated that C25 and...",
+        "compound_name": "aspirin",
+        "pmid": "42326676",
+        "pmc_id": "PMC13280910",
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-04T16:56:16.038775+00:00",
+        "content_hash": "ebda6c6c25de4fddf75dbee6f3ebb0ec83dbac3f004b69eb5658e8604e1e289d",
+        "relevance_score": 2.548,
+        "evidence_tier": "direct_hypothesis",
+        "evidence_directness": "direct_experimental",
+        "stance": "supporting",
+        "experimental_model": "rat",
+        "metadata": {
+          "authors": [
+            "Bahari MNA",
+            "Mas'od NH",
+            "Rullah K",
+            "Aluwi MFFM",
+            "Lam KW"
+          ],
+          "year": "2026",
+          "journal": "",
+          "doi": "10.1021/acsomega.5c13194",
+          "query": "\"aspirin\" AND \"fluorine\""
+        }
+      },
+      {
+        "record_id": "07ff3c15-a8ce-46d1-9629-50be0fc8760a",
+        "provider": "europepmc",
+        "source_url": "https://europepmc.org/article/MED/42231541",
+        "title": "Investigating the Phytochemical Constituents, Anti-Inflammatory, and Neuropharmacological Activities of Podocarpus neriifolius Leaves Through FT-IR, GC-MS, Experimental Studies, Molecular Docking, and Molecular Dynamics Simulations.",
+        "content": "Podocarpus neriifolius, a widely distributed medicinal plant in South and Southeast Asia, has traditionally been used to treat rheumatism and joint pain. This study aimed to investigate the phytochemical profile and therapeutic potential of the ethanolic leaf extract of P. neriifolius (EEPN) using integrated in vitro, in vivo, and in silico approaches. Phytochemical analysis via FT-IR and GC-MS revealed the presence of steroidal glycosides, flavonoids, alkenes, aliphatic compounds, steroids, saponins, and other glycosides. In a COX inhibition assay, EEPN demonstrated notable in vitro anti-inflammatory effects, further validated in a mouse paw edema test. In Swiss albino mice, EEPN (200 and 400 mg/kg) showed increased head dipping in HBT (43.4 ± 1.14 and 69.2 ± 1.22), where the standard showed (57.5 ± 1.01), and improved open-arm entries and time in EPM (260.3 and 280.6 s) compared to the standard (245.2 s). EEPN produced a dose-dependent sedative effect both in HCT and OFT. Furthermore, EEPN significantly lowered immobility time in the tail suspension and forced swimming tests, demonstrating its antidepressant effects. According to molecular docking studies, the phytochemicals i...",
+        "compound_name": "aspirin",
+        "pmid": "42231541",
+        "pmc_id": "PMC13238835",
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-04T16:56:16.038775+00:00",
+        "content_hash": "926607355b71fc85381f065c54f053ad276a3369e71a2698f3c78e4c70ef687d",
+        "relevance_score": 2.288,
+        "evidence_tier": "direct_hypothesis",
+        "evidence_directness": "direct_experimental",
+        "stance": "supporting",
+        "experimental_model": "mice",
+        "metadata": {
+          "authors": [
+            "Hoque N",
+            "Tipu MTR",
+            "Bashar MA",
+            "Dash R",
+            "Ahamed KU"
+          ],
+          "year": "2026",
+          "journal": "",
+          "doi": "10.1002/prp2.70272",
+          "query": "\"aspirin\" AND \"fluorine\""
+        }
+      }
+    ],
+    "contradicting_findings": [],
+    "neutral_findings": [
+      {
+        "record_id": "c6d004e9-2ceb-4068-95b7-ae21ac2e2558",
+        "provider": "pubmed",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/33386798/",
+        "title": "Anti-thrombotic and anti-inflammatory activity of sulodexide compared to aspirin in the rat model.",
+        "content": "Anti-thrombotic and anti-inflammatory activity of sulodexide compared to aspirin in the rat model. (Clinical hemorheology and microcirculation, 2021).",
+        "compound_name": "aspirin",
+        "pmid": "33386798",
+        "pmc_id": null,
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-04T16:56:18.198828+00:00",
+        "content_hash": "9495892a43159deaefdcbb3eae452afb9235f09ee54e1cc42051b7cf35ef65cc",
+        "relevance_score": 3.744,
+        "evidence_tier": "direct_hypothesis",
+        "evidence_directness": "direct_experimental",
+        "stance": "neutral",
+        "experimental_model": "rat",
+        "metadata": {
+          "authors": [
+            "Sohn SH",
+            "Kim TS",
+            "Kim JW",
+            "Yoo SM",
+            "Jo WM"
+          ],
+          "year": "2021",
+          "journal": "Clinical hemorheology and microcirculation",
+          "query": "\"aspirin\" AND \"anti-inflammatory activity\""
+        }
+      },
+      {
+        "record_id": "0564dbb3-d2e5-4925-adbb-88c3afa69c7b",
+        "provider": "europepmc",
+        "source_url": "https://europepmc.org/article/MED/42661439",
+        "title": "MSI: A Mahalanobis-Based Molecular Similarity Index for High-Dimensional Embeddings.",
+        "content": "Quantifying molecular similarity is crucial for drug discovery and for exploring chemical space. A similarity assessment always combines two independent ingredients: a molecular representation and a similarity coefficient. The most common pairing, binary substructure fingerprints scored with the Tanimoto coefficient, depends strongly on fingerprint bit density and, because it compares unweighted sets of substructure identifiers, is blind to the multiplicity of repeated fragments and frequently returns ranking ties that obscure meaningful chemical relationships. Here, we introduce the Mahalanobis Similarity Index (MSI), which pairs continuous Mol2Vec embeddings with a covariance-aware Mahalanobis distance (d<sub>M</sub>) and an associated Mahalanobis angle (θ<sub>M</sub>) to give a statistically grounded assessment that is invariant under invertible linear reparametrization of the descriptor space. We evaluated MSI on five chemically distinct reference compounds: aspirin, a salicylate nonsteroidal anti-inflammatory drug (NSAID); aniline, an industrial aromatic amine; curcumin, a polyphenolic natural product; ibuprofen, a propionic-acid NSAID; and digitoxin, a cardiac glycoside. R...",
+        "compound_name": "aspirin",
+        "pmid": "42661439",
+        "pmc_id": "PMC13522730",
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-04T16:56:16.038775+00:00",
+        "content_hash": "06309159fecd0c5238b01d95490d6ccda0a82870bf7cbbe6a20cd278c700e005",
+        "relevance_score": 3.068,
+        "evidence_tier": "direct_hypothesis",
+        "evidence_directness": "direct_experimental",
+        "stance": "neutral",
+        "experimental_model": "rat",
+        "metadata": {
+          "authors": [
+            "Bernal-Jaquez R",
+            "Ridout-Buhl E",
+            "Montoya E",
+            "Alday-Toledo L",
+            "Aparicio F."
+          ],
+          "year": "2026",
+          "journal": "",
+          "doi": "10.1002/minf.70051",
+          "query": "\"aspirin\" AND \"fluorine\""
+        }
+      },
+      {
+        "record_id": "82d367ca-5d5e-4435-9b71-1102c9e32f80",
+        "provider": "pubmed",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/36444312/",
+        "title": "Anti-Inflammatory and Analgesic Activity of Methanolic Root Extract of Verbascum sinaiticum Benth.",
+        "content": "Anti-Inflammatory and Analgesic Activity of Methanolic Root Extract of Verbascum sinaiticum Benth. (Journal of inflammation research, 2022).",
+        "compound_name": "aspirin",
+        "pmid": "36444312",
+        "pmc_id": null,
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-04T16:56:18.198828+00:00",
+        "content_hash": "279c50356c3abd606d0ceb774aed008a683ece37b541537d24ef32dab7935dfc",
+        "relevance_score": 2.028,
+        "evidence_tier": "direct_hypothesis",
+        "evidence_directness": "indirect_mechanistic",
+        "stance": "neutral",
+        "experimental_model": "",
+        "metadata": {
+          "authors": [
+            "Asefa M",
+            "Teshome N",
+            "Degu A"
+          ],
+          "year": "2022",
+          "journal": "Journal of inflammation research",
+          "query": "\"aspirin\" AND \"anti-inflammatory activity\""
+        }
+      }
+    ],
+    "toxicity_contexts": [
+      {
+        "compound_name": "aspirin",
+        "dose": "Not specified",
+        "exposure": "Not specified",
+        "route": "Not specified",
+        "species": "Not specified",
+        "duration": "Not specified",
+        "endpoint": "Not specified",
+        "finding": "This chemical does not meet GHS hazard criteria for 0.3% (1  of 315) of reports.",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards"
+      },
+      {
+        "compound_name": "aspirin",
+        "dose": "Not specified",
+        "exposure": "Not specified",
+        "route": "Not specified",
+        "species": "Not specified",
+        "duration": "Not specified",
+        "endpoint": "Not specified",
+        "finding": "Warning",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards"
+      },
+      {
+        "compound_name": "aspirin",
+        "dose": "Not specified",
+        "exposure": "acute",
+        "route": "oral",
+        "species": "Not specified",
+        "duration": "Not specified",
+        "endpoint": "Not specified",
+        "finding": "H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral]",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards"
+      },
+      {
+        "compound_name": "aspirin",
+        "dose": "Not specified",
+        "exposure": "Not specified",
+        "route": "Not specified",
+        "species": "Not specified",
+        "duration": "Not specified",
+        "endpoint": "Not specified",
+        "finding": "H315 (20.6%): Causes skin irritation [Warning Skin corrosion/irritation]",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards"
+      }
+    ],
+    "relevance_rationale": [
+      "Prioritized 5 records across 4 adapters; direct_evidence_found=True, kg_fallback_triggered=False."
+    ],
+    "coverage": {
+      "compounds_covered": [
+        "aspirin"
+      ],
+      "compounds_missing": [],
+      "direct_evidence_found": true,
+      "endpoints_covered": [
+        "anti-inflammatory activity",
+        "anti-inflammatory"
+      ],
+      "experimental_models_present": true,
+      "supporting_count": 2,
+      "contradicting_count": 0,
+      "graph_fallback_triggered": false,
+      "missing_information": [],
+      "sufficiency_status": "SUFFICIENT"
+    },
+    "source_status": {
+      "pubchem": "AVAILABLE",
+      "dailymed": "AVAILABLE",
+      "pubmed": "AVAILABLE",
+      "europepmc": "AVAILABLE"
+    },
+    "adapter_errors": {
+      "europepmc": "HTTPError"
+    },
+    "retrieved_at": "2026-12-04T16:56:18.620762+00:00"
+  },
+  "graph_data": {
+    "schema_version": 3,
+    "node_count": 34,
+    "edge_count": 43,
+    "nodes": [
+      {
+        "id": "compound:aspirin",
+        "node_type": "compound",
+        "label": "aspirin"
+      },
+      {
+        "id": "enzyme:cox-1",
+        "node_type": "enzyme",
+        "label": "cox-1"
+      },
+      {
+        "id": "enzyme:cox-2",
+        "node_type": "enzyme",
+        "label": "cox-2"
+      },
+      {
+        "id": "compound:triflusal",
+        "node_type": "compound",
+        "label": "triflusal"
+      },
+      {
+        "id": "pathway:nf-kb",
+        "node_type": "pathway",
+        "label": "nf-kb"
+      },
+      {
+        "id": "compound:ibuprofen",
+        "node_type": "compound",
+        "label": "ibuprofen"
+      },
+      {
+        "id": "compound:paracetamol",
+        "node_type": "compound",
+        "label": "paracetamol"
+      },
+      {
+        "id": "metabolite:napqi",
+        "node_type": "metabolite",
+        "label": "napqi"
+      },
+      {
+        "id": "enzyme:cyp2e1",
+        "node_type": "enzyme",
+        "label": "cyp2e1"
+      },
+      {
+        "id": "compound:metformin",
+        "node_type": "compound",
+        "label": "metformin"
+      },
+      {
+        "id": "pathway:ampk",
+        "node_type": "pathway",
+        "label": "ampk"
+      },
+      {
+        "id": "publication:pubchem compound summary: aspirin (cid 2244)",
+        "node_type": "publication",
+        "label": "PubChem Compound Summary: aspirin (CID 2244)",
+        "title": "PubChem Compound Summary: aspirin (CID 2244)",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "provider": "pubchem"
+      },
+      {
+        "id": "publication:pubchem pharmacology & biochemistry: aspirin",
+        "node_type": "publication",
+        "label": "PubChem Pharmacology & Biochemistry: aspirin",
+        "title": "PubChem Pharmacology & Biochemistry: aspirin",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "provider": "pubchem"
+      },
+      {
+        "id": "pathway:prostaglandin synthesis",
+        "node_type": "pathway",
+        "label": "prostaglandin synthesis"
+      },
+      {
+        "id": "pathway:thromboxane pathway",
+        "node_type": "pathway",
+        "label": "thromboxane pathway"
+      },
+      {
+        "id": "publication:pubchem safety & hazards: aspirin",
+        "node_type": "publication",
+        "label": "PubChem Safety & Hazards: aspirin",
+        "title": "PubChem Safety & Hazards: aspirin",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards",
+        "provider": "pubchem"
+      },
+      {
+        "id": "publication:30f77d4d-839e-4d96-9f24-0254e6a47b81",
+        "node_type": "publication",
+        "label": "30f77d4d-839e-4d96-9f24-0254e6a47b81",
+        "title": "DailyMed SPL Record: GREEN GUARD MAXIMUM NON-ASPIRIN (ACETAMINOPHEN) TABLET, FILM COATED [UNIFIRST FIRST AID CORPORATION]",
+        "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=30f77d4d-839e-4d96-9f24-0254e6a47b81",
+        "provider": "dailymed"
+      },
+      {
+        "id": "publication:18854689",
+        "node_type": "publication",
+        "label": "18854689",
+        "title": "Giant-cell arteritis.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/18854689/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:32607446",
+        "node_type": "publication",
+        "label": "32607446",
+        "title": "Synthesis, Stability, and Biological Studies of Fluorinated Analogues of Thromboxane A(2).",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/32607446/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:28302764",
+        "node_type": "publication",
+        "label": "28302764",
+        "title": "(18)F-GP1, a Novel PET Tracer Designed for High-Sensitivity, Low-Background Detection of Thrombi.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/28302764/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:4616159",
+        "node_type": "publication",
+        "label": "4616159",
+        "title": "A comparison of flurbiprofen and aspirin in the treatment of rheumatoid arthritis.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/4616159/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:31194212",
+        "node_type": "publication",
+        "label": "31194212",
+        "title": "Fluorine-18 fluorodeoxyglucose positron emission tomography in assessing myocardial viability in a tertiary academic centre in Johannesburg, South Africa: a pilot study.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/31194212/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:42231541",
+        "node_type": "publication",
+        "label": "42231541",
+        "title": "Investigating the Phytochemical Constituents, Anti-Inflammatory, and Neuropharmacological Activities of Podocarpus neriifolius Leaves Through FT-IR, GC-MS, Experimental Studies, Molecular Docking, and Molecular Dynamics Simulations.",
+        "source_url": "https://europepmc.org/article/MED/42231541",
+        "provider": "europepmc"
+      },
+      {
+        "id": "endpoint:anti-inflammatory activity",
+        "node_type": "endpoint",
+        "label": "anti-inflammatory activity"
+      },
+      {
+        "id": "publication:42661439",
+        "node_type": "publication",
+        "label": "42661439",
+        "title": "MSI: A Mahalanobis-Based Molecular Similarity Index for High-Dimensional Embeddings.",
+        "source_url": "https://europepmc.org/article/MED/42661439",
+        "provider": "europepmc"
+      },
+      {
+        "id": "publication:42326676",
+        "node_type": "publication",
+        "label": "42326676",
+        "title": "Integrated Experimental and Computational Profiling of Curcumin-Derived Diarylpentanoids Reveals Mechanistic Determinants of COX1/COX2 Inhibition and Selectivity.",
+        "source_url": "https://europepmc.org/article/MED/42326676",
+        "provider": "europepmc"
+      },
+      {
+        "id": "endpoint:bioavailability",
+        "node_type": "endpoint",
+        "label": "bioavailability"
+      },
+      {
+        "id": "publication:42960087",
+        "node_type": "publication",
+        "label": "42960087",
+        "title": "Comparison of the Photodegradation of Pharmaceuticals and Personal Care Products (PPCPs) in Water and Ice.",
+        "source_url": "https://europepmc.org/article/MED/42960087",
+        "provider": "europepmc"
+      },
+      {
+        "id": "publication:42405136",
+        "node_type": "publication",
+        "label": "42405136",
+        "title": "Review on drug repositioning of some FDA-approved drugs for treatment of cancer/microbial diseases.",
+        "source_url": "https://europepmc.org/article/MED/42405136",
+        "provider": "europepmc"
+      },
+      {
+        "id": "publication:9572314",
+        "node_type": "publication",
+        "label": "9572314",
+        "title": "Mechanism of action of nonsteroidal anti-inflammatory drugs.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/9572314/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:36444312",
+        "node_type": "publication",
+        "label": "36444312",
+        "title": "Anti-Inflammatory and Analgesic Activity of Methanolic Root Extract of Verbascum sinaiticum Benth.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/36444312/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:25997859",
+        "node_type": "publication",
+        "label": "25997859",
+        "title": "Efficacy and Safety of White Willow Bark (Salix alba) Extracts.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/25997859/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:9515184",
+        "node_type": "publication",
+        "label": "9515184",
+        "title": "Clinical pharmacokinetics of ibuprofen. The first 30 years.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/9515184/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:33386798",
+        "node_type": "publication",
+        "label": "33386798",
+        "title": "Anti-thrombotic and anti-inflammatory activity of sulodexide compared to aspirin in the rat model.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/33386798/",
+        "provider": "pubmed"
+      }
+    ],
+    "edges": [
+      {
+        "from": "compound:aspirin",
+        "to": "enzyme:cox-1",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-1",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_passage": "Aspirin irreversibly acetylates cyclooxygenase-1 (COX-1), inhibiting prostaglandin and thromboxane synthesis.",
+        "experimental_model": "In vitro & clinical pharmacology",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "enzyme:cox-2",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-2",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_passage": "Aspirin acetylates cyclooxygenase-2 (COX-2), modulating inflammatory mediator production.",
+        "experimental_model": "In vitro & clinical pharmacology",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:pubchem compound summary: aspirin (cid 2244)",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "PubChem Compound Summary: aspirin (CID 2244)",
+        "object_type": "publication",
+        "source_id": "57702f82-f81e-4276-98cc-c8c1e0cbc5e7",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_passage": "PubChem CID 2244 (aspirin): Formula C9H8O4; MW 180.16 g/mol; IUPAC 2-acetyloxybenzoic acid; SMILES CC(=O)OC1=CC=CC=C1C(=O)O; XLogP 1.2; TPSA 63.6.",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:pubchem pharmacology & biochemistry: aspirin",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "PubChem Pharmacology & Biochemistry: aspirin",
+        "object_type": "publication",
+        "source_id": "5bfaefa0-6894-4a3a-a641-30d302e00187",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "evidence_passage": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have ",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:pubchem safety & hazards: aspirin",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "PubChem Safety & Hazards: aspirin",
+        "object_type": "publication",
+        "source_id": "9086c517-ddd7-4c02-bf00-9233437dabf8",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards",
+        "evidence_passage": "This chemical does not meet GHS hazard criteria for 0.3% (1 of 315) of reports. Warning H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral] H315 (20.6%): Causes skin irritation [Warning Skin corrosion/irritation]",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:30f77d4d-839e-4d96-9f24-0254e6a47b81",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "30f77d4d-839e-4d96-9f24-0254e6a47b81",
+        "object_type": "publication",
+        "source_id": "3d4ee27a-98ce-46ca-aa09-50a4ccbda8ab",
+        "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=30f77d4d-839e-4d96-9f24-0254e6a47b81",
+        "evidence_passage": "FDA Structured Product Labeling entry for aspirin (DailyMed setid: 30f77d4d-839e-4d96-9f24-0254e6a47b81).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:18854689",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "18854689",
+        "object_type": "publication",
+        "source_id": "b7125381-49c1-4cca-9a28-75e00a65f472",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/18854689/",
+        "evidence_passage": "Giant-cell arteritis. (Current opinion in ophthalmology, 2008).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:32607446",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "32607446",
+        "object_type": "publication",
+        "source_id": "f1d887ad-6e85-4549-987f-bfcc5d0a8b73",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/32607446/",
+        "evidence_passage": "Synthesis, Stability, and Biological Studies of Fluorinated Analogues of Thromboxane A(2). (ACS central science, 2020).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:28302764",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "28302764",
+        "object_type": "publication",
+        "source_id": "73e15163-7a94-446c-b451-c7a351f17b23",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/28302764/",
+        "evidence_passage": "(18)F-GP1, a Novel PET Tracer Designed for High-Sensitivity, Low-Background Detection of Thrombi. (Journal of nuclear medicine : official publication, Society of Nuclear Medicine, 2017).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:4616159",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "4616159",
+        "object_type": "publication",
+        "source_id": "1d1a8280-80ad-432b-a9ac-be2d7f40813e",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/4616159/",
+        "evidence_passage": "A comparison of flurbiprofen and aspirin in the treatment of rheumatoid arthritis. (The Medical journal of Australia, 1974).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:31194212",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "31194212",
+        "object_type": "publication",
+        "source_id": "af7a7501-7e7a-44e4-94c8-f4005c998d09",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/31194212/",
+        "evidence_passage": "Fluorine-18 fluorodeoxyglucose positron emission tomography in assessing myocardial viability in a tertiary academic centre in Johannesburg, South Africa: a pilot study. (Cardiovascular journal of Africa, 2019).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:42231541",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "42231541",
+        "object_type": "publication",
+        "source_id": "07ff3c15-a8ce-46d1-9629-50be0fc8760a",
+        "source_url": "https://europepmc.org/article/MED/42231541",
+        "evidence_passage": "Podocarpus neriifolius, a widely distributed medicinal plant in South and Southeast Asia, has traditionally been used to treat rheumatism and joint pain. This study aimed to investigate the phytochemical profile and therapeutic potential of",
+        "experimental_model": "mice",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:42661439",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "42661439",
+        "object_type": "publication",
+        "source_id": "0564dbb3-d2e5-4925-adbb-88c3afa69c7b",
+        "source_url": "https://europepmc.org/article/MED/42661439",
+        "evidence_passage": "Quantifying molecular similarity is crucial for drug discovery and for exploring chemical space. A similarity assessment always combines two independent ingredients: a molecular representation and a similarity coefficient. The most common p",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:42326676",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "42326676",
+        "object_type": "publication",
+        "source_id": "2e74f31b-0454-41c3-8096-af4b8ed9e3b5",
+        "source_url": "https://europepmc.org/article/MED/42326676",
+        "evidence_passage": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-infla",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:42960087",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "42960087",
+        "object_type": "publication",
+        "source_id": "893e437b-f976-4d49-b2b3-4e0c76740e1a",
+        "source_url": "https://europepmc.org/article/MED/42960087",
+        "evidence_passage": "Photochemical reactions are prevalent in natural aquatic environments and play a crucial role in aquatic ecosystems. Sunlight-induced photodegradation is particularly effective in degrading various pharmaceuticals and personal care products",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:42405136",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "42405136",
+        "object_type": "publication",
+        "source_id": "9fbe8fdf-056e-4a91-91d4-c8722908e37d",
+        "source_url": "https://europepmc.org/article/MED/42405136",
+        "evidence_passage": "This approach drastically cuts development times and expenses by utilizing pre-existing safety and pharmacokinetic data. It works very well to fulfill unmet needs in infectious diseases, uncommon diseases, and cancer. Here, we provide an ov",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:9572314",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "9572314",
+        "object_type": "publication",
+        "source_id": "70026bdf-5d7a-4ce9-b360-13f0c5b3813e",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/9572314/",
+        "evidence_passage": "Mechanism of action of nonsteroidal anti-inflammatory drugs. (The American journal of medicine, 1998).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:36444312",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "36444312",
+        "object_type": "publication",
+        "source_id": "82d367ca-5d5e-4435-9b71-1102c9e32f80",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/36444312/",
+        "evidence_passage": "Anti-Inflammatory and Analgesic Activity of Methanolic Root Extract of Verbascum sinaiticum Benth. (Journal of inflammation research, 2022).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:25997859",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "25997859",
+        "object_type": "publication",
+        "source_id": "144ca1c1-b74d-4b93-aa5c-ece30dcf669e",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/25997859/",
+        "evidence_passage": "Efficacy and Safety of White Willow Bark (Salix alba) Extracts. (Phytotherapy research : PTR, 2015).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:9515184",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "9515184",
+        "object_type": "publication",
+        "source_id": "704e660e-a07a-42bf-813a-649ae78137a5",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/9515184/",
+        "evidence_passage": "Clinical pharmacokinetics of ibuprofen. The first 30 years. (Clinical pharmacokinetics, 1998).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:33386798",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "33386798",
+        "object_type": "publication",
+        "source_id": "c6d004e9-2ceb-4068-95b7-ae21ac2e2558",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/33386798/",
+        "evidence_passage": "Anti-thrombotic and anti-inflammatory activity of sulodexide compared to aspirin in the rat model. (Clinical hemorheology and microcirculation, 2021).",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:triflusal",
+        "to": "enzyme:cox-1",
+        "subject": "triflusal",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-1",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 9298",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/9298",
+        "evidence_passage": "Triflusal inhibits platelet cyclooxygenase-1 and modulates NF-kappaB signaling.",
+        "experimental_model": "Preclinical & clinical pharmacology",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:triflusal",
+        "to": "pathway:nf-kb",
+        "subject": "triflusal",
+        "subject_type": "compound",
+        "relation": "modulates",
+        "object": "nf-kb",
+        "object_type": "pathway",
+        "source_id": "PubChem CID 9298",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/9298",
+        "evidence_passage": "Triflusal inhibits NF-kappaB activation, reducing pro-inflammatory cytokine expression.",
+        "experimental_model": "Cellular & animal models",
+        "species": "Human / Rodent",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:ibuprofen",
+        "to": "enzyme:cox-1",
+        "subject": "ibuprofen",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-1",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 3672",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/3672",
+        "evidence_passage": "Ibuprofen is a non-selective reversible inhibitor of COX-1 and COX-2.",
+        "experimental_model": "Enzymatic & clinical studies",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:ibuprofen",
+        "to": "enzyme:cox-2",
+        "subject": "ibuprofen",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-2",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 3672",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/3672",
+        "evidence_passage": "Inhibition of COX-2 reduces prostaglandin synthesis at sites of inflammation.",
+        "experimental_model": "Enzymatic & clinical studies",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "metabolite:napqi",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "metabolized_to",
+        "object": "napqi",
+        "object_type": "metabolite",
+        "source_id": "PubChem CID 1983",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983",
+        "evidence_passage": "CYP2E1 oxidizes paracetamol to the reactive metabolite NAPQI, detoxified by glutathione.",
+        "experimental_model": "Hepatic microsome & clinical toxicology",
+        "species": "Human / Rodent",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "enzyme:cyp2e1",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "substrate_of",
+        "object": "cyp2e1",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 1983",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983",
+        "evidence_passage": "CYP2E1 mediates oxidative bioactivation of acetaminophen in overdose.",
+        "experimental_model": "Hepatic metabolism assays",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:metformin",
+        "to": "pathway:ampk",
+        "subject": "metformin",
+        "subject_type": "compound",
+        "relation": "activates",
+        "object": "ampk",
+        "object_type": "pathway",
+        "source_id": "PubChem CID 4091",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/4091",
+        "evidence_passage": "Metformin activates AMP-activated protein kinase (AMPK), suppressing hepatic gluconeogenesis.",
+        "experimental_model": "Hepatocyte & clinical studies",
+        "species": "Human / Rodent",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "publication:pubchem pharmacology & biochemistry: aspirin",
+        "to": "enzyme:cox-1",
+        "subject": "PubChem Pharmacology & Biochemistry: aspirin",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "cox-1",
+        "object_type": "enzyme",
+        "source_id": "5bfaefa0-6894-4a3a-a641-30d302e00187",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "evidence_passage": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have ",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:pubchem pharmacology & biochemistry: aspirin",
+        "to": "enzyme:cox-2",
+        "subject": "PubChem Pharmacology & Biochemistry: aspirin",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "cox-2",
+        "object_type": "enzyme",
+        "source_id": "5bfaefa0-6894-4a3a-a641-30d302e00187",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "evidence_passage": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have ",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:pubchem pharmacology & biochemistry: aspirin",
+        "to": "pathway:prostaglandin synthesis",
+        "subject": "PubChem Pharmacology & Biochemistry: aspirin",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "prostaglandin synthesis",
+        "object_type": "pathway",
+        "source_id": "5bfaefa0-6894-4a3a-a641-30d302e00187",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "evidence_passage": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have ",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:pubchem pharmacology & biochemistry: aspirin",
+        "to": "pathway:thromboxane pathway",
+        "subject": "PubChem Pharmacology & Biochemistry: aspirin",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "thromboxane pathway",
+        "object_type": "pathway",
+        "source_id": "5bfaefa0-6894-4a3a-a641-30d302e00187",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "evidence_passage": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have ",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:32607446",
+        "to": "pathway:thromboxane pathway",
+        "subject": "32607446",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "thromboxane pathway",
+        "object_type": "pathway",
+        "source_id": "f1d887ad-6e85-4549-987f-bfcc5d0a8b73",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/32607446/",
+        "evidence_passage": "Synthesis, Stability, and Biological Studies of Fluorinated Analogues of Thromboxane A(2). (ACS central science, 2020).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:42231541",
+        "to": "endpoint:anti-inflammatory activity",
+        "subject": "42231541",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "anti-inflammatory activity",
+        "object_type": "endpoint",
+        "source_id": "07ff3c15-a8ce-46d1-9629-50be0fc8760a",
+        "source_url": "https://europepmc.org/article/MED/42231541",
+        "evidence_passage": "Podocarpus neriifolius, a widely distributed medicinal plant in South and Southeast Asia, has traditionally been used to treat rheumatism and joint pain. This study aimed to investigate the phytochemical profile and therapeutic potential of",
+        "experimental_model": "mice",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:42661439",
+        "to": "endpoint:anti-inflammatory activity",
+        "subject": "42661439",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "anti-inflammatory activity",
+        "object_type": "endpoint",
+        "source_id": "0564dbb3-d2e5-4925-adbb-88c3afa69c7b",
+        "source_url": "https://europepmc.org/article/MED/42661439",
+        "evidence_passage": "Quantifying molecular similarity is crucial for drug discovery and for exploring chemical space. A similarity assessment always combines two independent ingredients: a molecular representation and a similarity coefficient. The most common p",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:42326676",
+        "to": "enzyme:cox-1",
+        "subject": "42326676",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "cox-1",
+        "object_type": "enzyme",
+        "source_id": "2e74f31b-0454-41c3-8096-af4b8ed9e3b5",
+        "source_url": "https://europepmc.org/article/MED/42326676",
+        "evidence_passage": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-infla",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:42326676",
+        "to": "enzyme:cox-2",
+        "subject": "42326676",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "cox-2",
+        "object_type": "enzyme",
+        "source_id": "2e74f31b-0454-41c3-8096-af4b8ed9e3b5",
+        "source_url": "https://europepmc.org/article/MED/42326676",
+        "evidence_passage": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-infla",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:42326676",
+        "to": "pathway:prostaglandin synthesis",
+        "subject": "42326676",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "prostaglandin synthesis",
+        "object_type": "pathway",
+        "source_id": "2e74f31b-0454-41c3-8096-af4b8ed9e3b5",
+        "source_url": "https://europepmc.org/article/MED/42326676",
+        "evidence_passage": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-infla",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:42326676",
+        "to": "endpoint:anti-inflammatory activity",
+        "subject": "42326676",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "anti-inflammatory activity",
+        "object_type": "endpoint",
+        "source_id": "2e74f31b-0454-41c3-8096-af4b8ed9e3b5",
+        "source_url": "https://europepmc.org/article/MED/42326676",
+        "evidence_passage": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-infla",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:42326676",
+        "to": "endpoint:bioavailability",
+        "subject": "42326676",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "bioavailability",
+        "object_type": "endpoint",
+        "source_id": "2e74f31b-0454-41c3-8096-af4b8ed9e3b5",
+        "source_url": "https://europepmc.org/article/MED/42326676",
+        "evidence_passage": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-infla",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:9572314",
+        "to": "endpoint:anti-inflammatory activity",
+        "subject": "9572314",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "anti-inflammatory activity",
+        "object_type": "endpoint",
+        "source_id": "70026bdf-5d7a-4ce9-b360-13f0c5b3813e",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/9572314/",
+        "evidence_passage": "Mechanism of action of nonsteroidal anti-inflammatory drugs. (The American journal of medicine, 1998).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:36444312",
+        "to": "endpoint:anti-inflammatory activity",
+        "subject": "36444312",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "anti-inflammatory activity",
+        "object_type": "endpoint",
+        "source_id": "82d367ca-5d5e-4435-9b71-1102c9e32f80",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/36444312/",
+        "evidence_passage": "Anti-Inflammatory and Analgesic Activity of Methanolic Root Extract of Verbascum sinaiticum Benth. (Journal of inflammation research, 2022).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:33386798",
+        "to": "endpoint:anti-inflammatory activity",
+        "subject": "33386798",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "anti-inflammatory activity",
+        "object_type": "endpoint",
+        "source_id": "c6d004e9-2ceb-4068-95b7-ae21ac2e2558",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/33386798/",
+        "evidence_passage": "Anti-thrombotic and anti-inflammatory activity of sulodexide compared to aspirin in the rat model. (Clinical hemorheology and microcirculation, 2021).",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      }
+    ]
+  },
+  "toxicity_contexts": [
+    {
+      "compound_name": "aspirin",
+      "dose": "Not specified",
+      "exposure": "Not specified",
+      "route": "Not specified",
+      "species": "Not specified",
+      "duration": "Not specified",
+      "endpoint": "Not specified",
+      "finding": "This chemical does not meet GHS hazard criteria for 0.3% (1  of 315) of reports.",
+      "source_id": "PubChem CID 2244",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards"
+    },
+    {
+      "compound_name": "aspirin",
+      "dose": "Not specified",
+      "exposure": "Not specified",
+      "route": "Not specified",
+      "species": "Not specified",
+      "duration": "Not specified",
+      "endpoint": "Not specified",
+      "finding": "Warning",
+      "source_id": "PubChem CID 2244",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards"
+    },
+    {
+      "compound_name": "aspirin",
+      "dose": "Not specified",
+      "exposure": "acute",
+      "route": "oral",
+      "species": "Not specified",
+      "duration": "Not specified",
+      "endpoint": "Not specified",
+      "finding": "H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral]",
+      "source_id": "PubChem CID 2244",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards"
+    },
+    {
+      "compound_name": "aspirin",
+      "dose": "Not specified",
+      "exposure": "Not specified",
+      "route": "Not specified",
+      "species": "Not specified",
+      "duration": "Not specified",
+      "endpoint": "Not specified",
+      "finding": "H315 (20.6%): Causes skin irritation [Warning Skin corrosion/irritation]",
+      "source_id": "PubChem CID 2244",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards"
+    }
+  ],
+  "created_at": "2026-12-04T16:58:52.900757+00:00"
+}

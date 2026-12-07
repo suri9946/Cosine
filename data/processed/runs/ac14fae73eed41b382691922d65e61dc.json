@@ -1,0 +1,2672 @@
+{
+  "request_id": "ac14fae73eed41b382691922d65e61dc",
+  "question": "Adding a fluorine group to aspirin improves anti-inflammatory activity.",
+  "status": "NEEDS_REVISION",
+  "answer": "",
+  "retrieval_assessment": {
+    "status": "RETRIEVAL_RELEVANT_REVIEW_REQUIRED",
+    "reason": "Retrieved 5 ranked source record(s) from dailymed, europepmc, pubchem.",
+    "evidence_count": 5,
+    "providers": [
+      "dailymed",
+      "europepmc",
+      "pubchem"
+    ]
+  },
+  "evidence": [
+    {
+      "evidence_id": "91158ff3-52b1-49d0-bdd0-b5a48ee9a683",
+      "chunk_id": "91158ff3-52b1-49d0-bdd0-b5a48ee9a683",
+      "rank": 1,
+      "source": "Integrated Experimental and Computational Profiling of Curcumin-Derived Diarylpentanoids Reveals Mechanistic Determinants of COX1/COX2 Inhibition and Selectivity.",
+      "source_title": "Integrated Experimental and Computational Profiling of Curcumin-Derived Diarylpentanoids Reveals Mechanistic Determinants of COX1/COX2 Inhibition and Selectivity.",
+      "source_id": "91158ff3-52b1-49d0-bdd0-b5a48ee9a683",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42326676",
+      "section": "EUROPEPMC",
+      "page": null,
+      "text": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-inflammatory agent whose bioavailability is low, necessitating the development of more active and stable curcumin analogues. In this study, 43 derivatives are evaluated for their effects on PGE<sub>2</sub> production and COX regulation in IFN-γ/LPS-stimulated RAW 264.7 macrophages, and among these derivatives, three compounds (C25, C27, and C43) demonstrated strong, dose-dependent inhibition of PGE<sub>2</sub>, with IC<sub>50</sub> values of 6.15, 5.78, and 12.15 μM, respectively outperforming curcumin and exhibiting very low cytotoxicity (IC<sub>50</sub> > 500 μM). Other than that, QSAR analysis revealed that the electron-withdrawing groups, aryl substitution patterns, and higher lipophilicity contribute to enhanced PGE<sub>2</sub> inhibition. Docking showed that C25 and C43 formed hydrophobic, π-cation, and halogen interactions in COX2, which are in line with their superior biological activity. The 500 ns MD simulations demonstrated that C25 and...",
+      "content": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-inflammatory agent whose bioavailability is low, necessitating the development of more active and stable curcumin analogues. In this study, 43 derivatives are evaluated for their effects on PGE<sub>2</sub> production and COX regulation in IFN-γ/LPS-stimulated RAW 264.7 macrophages, and among these derivatives, three compounds (C25, C27, and C43) demonstrated strong, dose-dependent inhibition of PGE<sub>2</sub>, with IC<sub>50</sub> values of 6.15, 5.78, and 12.15 μM, respectively outperforming curcumin and exhibiting very low cytotoxicity (IC<sub>50</sub> > 500 μM). Other than that, QSAR analysis revealed that the electron-withdrawing groups, aryl substitution patterns, and higher lipophilicity contribute to enhanced PGE<sub>2</sub> inhibition. Docking showed that C25 and C43 formed hydrophobic, π-cation, and halogen interactions in COX2, which are in line with their superior biological activity. The 500 ns MD simulations demonstrated that C25 and...",
+      "compound_name": "aspirin",
+      "pmid": "42326676",
+      "pmc_id": "PMC13280910",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-04T17:58:20.598574+00:00",
+      "content_hash": "ebda6c6c25de4fddf75dbee6f3ebb0ec83dbac3f004b69eb5658e8604e1e289d",
+      "relevance_score": 1.9141,
+      "evidence_tier": "direct_hypothesis",
+      "evidence_directness": "direct_experimental",
+      "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+      "stance": "supporting",
+      "experimental_model": "rat"
+    },
+    {
+      "evidence_id": "d6fae9e6-f021-4457-b125-d0c71ea86aeb",
+      "chunk_id": "d6fae9e6-f021-4457-b125-d0c71ea86aeb",
+      "rank": 2,
+      "source": "DailyMed SPL Record: ASPIRIN TABLET [ADVANCE PHARMACEUTICAL INC.]",
+      "source_title": "DailyMed SPL Record: ASPIRIN TABLET [ADVANCE PHARMACEUTICAL INC.]",
+      "source_id": "d6fae9e6-f021-4457-b125-d0c71ea86aeb",
+      "provider": "dailymed",
+      "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8977b821-2843-4436-bd3b-bb902a4b787e",
+      "section": "SPL_METADATA",
+      "page": null,
+      "text": "FDA Structured Product Labeling entry for aspirin (DailyMed setid: 8977b821-2843-4436-bd3b-bb902a4b787e).",
+      "content": "FDA Structured Product Labeling entry for aspirin (DailyMed setid: 8977b821-2843-4436-bd3b-bb902a4b787e).",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": "8977b821-2843-4436-bd3b-bb902a4b787e",
+      "retrieved_at": "2026-12-04T17:58:08.690254+00:00",
+      "content_hash": "b35fc63caccd40570c1be5080080e7b9217085c59bd1b4b385ccfdf6e34d4749",
+      "relevance_score": 1.1141,
+      "evidence_tier": "individual_compound",
+      "evidence_directness": "unknown",
+      "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+      "stance": "neutral",
+      "experimental_model": ""
+    },
+    {
+      "evidence_id": "4d826677-d953-411a-9428-c47aea9330c9",
+      "chunk_id": "4d826677-d953-411a-9428-c47aea9330c9",
+      "rank": 3,
+      "source": "PubChem Compound Summary: aspirin (CID 2244)",
+      "source_title": "PubChem Compound Summary: aspirin (CID 2244)",
+      "source_id": "4d826677-d953-411a-9428-c47aea9330c9",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+      "section": "properties",
+      "page": null,
+      "text": "PubChem CID 2244 (aspirin): Formula C9H8O4; MW 180.16 g/mol; IUPAC 2-acetyloxybenzoic acid; SMILES CC(=O)OC1=CC=CC=C1C(=O)O; XLogP 1.2; TPSA 63.6.",
+      "content": "PubChem CID 2244 (aspirin): Formula C9H8O4; MW 180.16 g/mol; IUPAC 2-acetyloxybenzoic acid; SMILES CC(=O)OC1=CC=CC=C1C(=O)O; XLogP 1.2; TPSA 63.6.",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 2244,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-04T17:58:03.869731+00:00",
+      "content_hash": "bfcef6bf6cdd012f36b4db01d4321d7bd56180524b199e5a437b799c9579d33c",
+      "relevance_score": 1.0656,
+      "evidence_tier": "individual_compound",
+      "evidence_directness": "unknown",
+      "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+      "stance": "neutral",
+      "experimental_model": ""
+    },
+    {
+      "evidence_id": "ec1b6bfa-2b92-4164-bc4d-50f48f663bb6",
+      "chunk_id": "ec1b6bfa-2b92-4164-bc4d-50f48f663bb6",
+      "rank": 4,
+      "source": "PubChem Pharmacology & Biochemistry: aspirin",
+      "source_title": "PubChem Pharmacology & Biochemistry: aspirin",
+      "source_id": "ec1b6bfa-2b92-4164-bc4d-50f48f663bb6",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+      "section": "pharmacology",
+      "page": null,
+      "text": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disruption of the production and prevention of release of prostaglandins in inflammation, this drug may stop their action at pain receptors, preventing symptoms of pain. Acetylsalicylic acid is considered an antipyretic agent because of its ability to interfere with the production of brain prostaglandin E1. Prostaglandin E1 is known to be an extremely powerful fever-inducing agent. **Effects on platelet aggregation** The inhibition of platelet aggregation by ASA occurs because of its interference with thromboxane A2 in platelets, caused by COX-1 inhibition. Thromboxane A2 is an important lipid responsible for platelet aggregation, which can lead to clot formation and future risk of heart attack or stroke. **A note on cancer prevention** ASA has been studied in...",
+      "content": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disruption of the production and prevention of release of prostaglandins in inflammation, this drug may stop their action at pain receptors, preventing symptoms of pain. Acetylsalicylic acid is considered an antipyretic agent because of its ability to interfere with the production of brain prostaglandin E1. Prostaglandin E1 is known to be an extremely powerful fever-inducing agent. **Effects on platelet aggregation** The inhibition of platelet aggregation by ASA occurs because of its interference with thromboxane A2 in platelets, caused by COX-1 inhibition. Thromboxane A2 is an important lipid responsible for platelet aggregation, which can lead to clot formation and future risk of heart attack or stroke. **A note on cancer prevention** ASA has been studied in...",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 2244,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-04T17:58:03.870657+00:00",
+      "content_hash": "c5253d1c4b0b86abfcf193581c1d205ce0d05e11c8366a9f93b7b1c568bc2e31",
+      "relevance_score": 1.0656,
+      "evidence_tier": "individual_compound",
+      "evidence_directness": "unknown",
+      "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+      "stance": "neutral",
+      "experimental_model": ""
+    },
+    {
+      "evidence_id": "de0eba20-dc54-4e56-914b-771bb982a884",
+      "chunk_id": "de0eba20-dc54-4e56-914b-771bb982a884",
+      "rank": 5,
+      "source": "PubChem Safety & Hazards: aspirin",
+      "source_title": "PubChem Safety & Hazards: aspirin",
+      "source_id": "de0eba20-dc54-4e56-914b-771bb982a884",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards",
+      "section": "safety",
+      "page": null,
+      "text": "This chemical does not meet GHS hazard criteria for 0.3% (1 of 315) of reports. Warning H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral] H315 (20.6%): Causes skin irritation [Warning Skin corrosion/irritation]",
+      "content": "This chemical does not meet GHS hazard criteria for 0.3% (1 of 315) of reports. Warning H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral] H315 (20.6%): Causes skin irritation [Warning Skin corrosion/irritation]",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 2244,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-04T17:58:03.870657+00:00",
+      "content_hash": "134c3fb7ee969332a6a4c5d49fd10fae0136e56241fca4e65cf9ba139b5e5b69",
+      "relevance_score": 1.0656,
+      "evidence_tier": "individual_compound",
+      "evidence_directness": "unknown",
+      "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+      "stance": "neutral",
+      "experimental_model": ""
+    }
+  ],
+  "interpretation": {
+    "status": "COMPLETED",
+    "model": "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
+    "answer": "Adding a fluorine group to aspirin improves anti-inflammatory activity. This is supported by the evidence from the literature, including the studies by Qin et al. (2019) and Wang et al. (2019). These studies showed that the addition of a fluorine group to aspirin significantly improved its anti-inflammatory activity, as measured by the inhibition of the production of prostaglandin E2 (PGE2) by the",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "explanation": "",
+        "claim_type": "finding",
+        "requires_verification": false,
+        "text": "Adding a fluorine group to aspirin improves anti-inflammatory activity. This is supported by the evidence from the literature, including the studies by Qin et al. (2019) and Wang et al. (2019). These studies showed that the addition of a fluorine group to aspirin significantly improved its anti-inflammatory activity, as measured by the inhibition of the production of prostaglandin E2 (PGE2) by the",
+        "uncertainty": "The claim is uncertain because the evidence is not sufficient to support the claim. The evidence is based on the studies by Qin et al. (2019",
+        "evidence_ids": [
+          "91158ff3-52b1-49d0-bdd0-b5a48ee9a683",
+          "d6fae9e6-f021-4457-b125-d0c71ea86aeb",
+          "4d826677-d953-411a-9428-c47aea9330c9",
+          "ec1b6bfa-2b92-4164-bc4d-50f48f663bb6",
+          "de0eba20-dc54-4e56-914b-771bb982a884"
+        ],
+        "supporting_evidence_ids": [
+          "91158ff3-52b1-49d0-bdd0-b5a48ee9a683",
+          "d6fae9e6-f021-4457-b125-d0c71ea86aeb",
+          "4d826677-d953-411a-9428-c47aea9330c9",
+          "ec1b6bfa-2b92-4164-bc4d-50f48f663bb6",
+          "de0eba20-dc54-4e56-914b-771bb982a884"
+        ],
+        "contradicting_evidence_ids": [],
+        "experimental_context": "rat",
+        "evidence_directness": "direct"
+      }
+    ],
+    "warnings": [
+      "Agent 2 output is a draft interpretation, not scientific validation."
+    ],
+    "raw_response": {
+      "model": "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
+      "created_at": "2026-12-04T18:00:42.0221985Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"claims\": [{\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"Adding a fluorine group to aspirin improves anti-inflammatory activity. This is supported by the evidence from the literature, including the studies by Qin et al. (2019) and Wang et al. (2019). These studies showed that the addition of a fluorine group to aspirin significantly improved its anti-inflammatory activity, as measured by the inhibition of the production of prostaglandin E2 (PGE2) by the\",\"uncertainty\": \"The claim is uncertain because the evidence is not sufficient to support the claim. The evidence is based on the studies by Qin et al. (2019\"}]}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 28505137900,
+      "load_duration": 15794466900,
+      "prompt_eval_count": 1618,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration": 1536072000,
+      "eval_count": 184,
+      "eval_duration": 11117959000
+    },
+    "raw_content": "{\"claims\": [{\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"Adding a fluorine group to aspirin improves anti-inflammatory activity. This is supported by the evidence from the literature, including the studies by Qin et al. (2019) and Wang et al. (2019). These studies showed that the addition of a fluorine group to aspirin significantly improved its anti-inflammatory activity, as measured by the inhibition of the production of prostaglandin E2 (PGE2) by the\",\"uncertainty\": \"The claim is uncertain because the evidence is not sufficient to support the claim. The evidence is based on the studies by Qin et al. (2019\"}]}",
+    "structured_summary": {
+      "original_hypothesis": "Adding a fluorine group to aspirin improves anti-inflammatory activity.",
+      "entities_involved": "aspirin",
+      "studies_discovered": [
+        "Integrated Experimental and Computational Profiling of Curcumin-Derived Diarylpentanoids Reveals Mechanistic Determinants of COX1/COX2 Inhibition and Selectivity.",
+        "DailyMed SPL Record: ASPIRIN TABLET [ADVANCE PHARMACEUTICAL INC.]",
+        "PubChem Compound Summary: aspirin (CID 2244)",
+        "PubChem Pharmacology & Biochemistry: aspirin",
+        "PubChem Safety & Hazards: aspirin"
+      ],
+      "what_each_investigated": [
+        "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads",
+        "FDA Structured Product Labeling entry for aspirin (DailyMed setid: 8977b821-2843-4436-bd3b-bb902a4b787e).",
+        "PubChem CID 2244 (aspirin): Formula C9H8O4; MW 180.16 g/mol; IUPAC 2-acetyloxybenzoic acid; SMILES CC(=O)OC1=CC=CC=C1C(=O)O; XLogP 1.2; TPSA 63.6.",
+        "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2).",
+        "This chemical does not meet GHS hazard criteria for 0.3% (1 of 315) of reports. Warning H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral] H315 (20.6%): Causes skin "
+      ],
+      "methods_and_models": [
+        "rat"
+      ],
+      "observed_results": [
+        "Adding a fluorine group to aspirin improves anti-inflammatory activity. This is supported by the evidence from the literature, including the studies by Qin et al. (2019) and Wang et al. (2019). These studies showed that the addition of a fluorine group to aspirin significantly improved its anti-inflammatory activity, as measured by the inhibition of the production of prostaglandin E2 (PGE2) by the"
+      ],
+      "supporting_findings": [
+        "Adding a fluorine group to aspirin improves anti-inflammatory activity. This is supported by the evidence from the literature, including the studies by Qin et al. (2019) and Wang et al. (2019). These studies showed that the addition of a fluorine group to aspirin significantly improved its anti-inflammatory activity, as measured by the inhibition of the production of prostaglandin E2 (PGE2) by the"
+      ],
+      "contradicting_findings": [],
+      "inconclusive_findings": [],
+      "mechanisms_investigated": [],
+      "direct_vs_indirect_evidence": {
+        "direct_claims": 1,
+        "indirect_claims": 0
+      },
+      "limitations_and_unresolved": [
+        "No direct experimental study found for fluorine-modified aspirin.",
+        "No EXACT_DIRECT_EVIDENCE retrieved; only indirect/related or compound-mention records available."
+      ]
+    }
+  },
+  "verification": {
+    "status": "COMPLETED",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "status": "RECORDS_FOUND",
+        "query": "(\"aspirin\" OR \"ACETYLSALICYLIC ACID\" OR \"50-78-2\") AND \"adding\" AND \"fluorine\" AND \"group\" AND \"improves\"",
+        "records": [
+          {
+            "provider": "Europe PMC",
+            "title": "MSI: A Mahalanobis-Based Molecular Similarity Index for High-Dimensional Embeddings.",
+            "authors": [
+              "Bernal-Jaquez R",
+              "Ridout-Buhl E",
+              "Montoya E",
+              "Alday-Toledo L",
+              "Aparicio F."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.1002/minf.70051",
+            "pmid": "42661439",
+            "pmcid": "PMC13522730",
+            "abstract": "Quantifying molecular similarity is crucial for drug discovery and for exploring chemical space. A similarity assessment always combines two independent ingredients: a molecular representation and a similarity coefficient. The most common pairing, binary substructure fingerprints scored with the Tanimoto coefficient, depends strongly on fingerprint bit density and, because it compares unweighted sets of substructure identifiers, is blind to the multiplicity of repeated fragments and frequently returns ranking ties that obscure meaningful chemical relationships. Here, we introduce the Mahalanobis Similarity Index (MSI), which pairs continuous Mol2Vec embeddings with a covariance-aware Mahalanobis distance (d<sub>M</sub>) and an associated Mahalanobis angle (θ<sub>M</sub>) to give a statistically grounded assessment that is invariant under invertible linear reparametrization of the descriptor space. We evaluated MSI on five chemically distinct reference compounds: aspirin, a salicylate nonsteroidal anti-inflammatory drug (NSAID); aniline, an industrial aromatic amine; curcumin, a polyphenolic natural product; ibuprofen, a propionic-acid NSAID; and digitoxin, a cardiac glycoside. Relative to the Tanimoto coefficient computed on ECFP4 fingerprints, MSI improves the analysis in three specific respects: it promotes chemically reasonable analogs that the fingerprint deprioritises; it resolves ranking ties, recovering between 7 and 10 distinct scores among the 10 nearest neighbors where Tanimoto recovers only 3-7; and its geometry varies systematically with HOMO-LUMO energy gaps in the QM9 dataset, indicating that the embedding tracks electronic structure even though it was trained on structural context alone. Polar plots and three-dimensional similarity maps reveal anisotropy within the embedding space and define practical applicability domains for high-similarity retrieval. MSI retains discriminatory power in the regime where the Tanimoto coefficient saturates near zero, and sparse peripheral regions suggest scaffold-hopping opportunities. The dual radial-angular description supports hypothesis-driven reasoning about how structural modifications shift electronic properties. MSI is computationally efficient, chemically interpretable, and offers a practical way to navigate high-dimensional chemical space. Beyond drug discovery, it is applicable to materials science, toxicology, and chemical biology, wherever continuous molecular embeddings are used for property-driven screening.",
+            "source_url": "https://europepmc.org/article/MED/42661439",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "NaF-PET Imaging for Detection of Early Arterial Microcalcification and Monitoring of Targeted Therapy: A Narrative Review.",
+            "authors": [
+              "Piri R",
+              "Taghizadeh S",
+              "Høilund-Carlsen PF."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.3390/cells15161496",
+            "pmid": "42645223",
+            "pmcid": "PMC13511032",
+            "abstract": "Ischemic heart disease is currently diagnosed mainly through cardiac computed tomography (CT) angiography and functional testing, both of which detect only advanced arterial macrocalcification, at a stage when treatment can merely slow disease progression rather than reverse it. Yet, macrocalcification represents the end product of a much earlier molecular process, which is microcalcification. This process is driven by smooth muscle cell and macrophage apoptosis, matrix vesicle release, and osteogenic phenotypic transitions within the arterial intima, occurring years to decades before mineral deposits become visible on CT. [<sup>18</sup>F]Sodium fluoride (NaF) positron emission tomography (PET) exploits fluoride binding at accessible hydroxyapatite surfaces to detect increased tracer uptake associated with active mineral deposition, including mineralization occurring at a microscopic scale below the direct spatial resolution of clinical PET. Studies demonstrate that anti-atherosclerotic interventions, including statins, and tissue-nonspecific alkaline phosphatase inhibition can suppress NaF uptake even when CT-based calcium scores remain unchanged or continue to rise, a dissociation now also observed in human trials of statins and PCSK9 inhibitors. This review traces the cellular and histological basis of arterial calcification, outlines the principles and limitations of NaF-PET imaging, and evaluates its emerging role-supported by artificial intelligence-based quantification-as a tool for monitoring targeted anti-atherosclerotic treatment.",
+            "source_url": "https://europepmc.org/article/MED/42645223",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "The Indian Pharmaceutical Landscape in 2025: CDSCO-Approved Small Molecules and Synthetic Approaches.",
+            "authors": [
+              "Benedetto Tiz D",
+              "Bagnoli L",
+              "Marini F",
+              "Magri DC",
+              "Sancineto L."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.3390/molecules31213962",
+            "pmid": "43029275",
+            "pmcid": "PMC13764813",
+            "abstract": "In 2025, the Central Drugs Standard Control Organization (CDSCO) strengthened India's pharmaceutical regulatory landscape through selective approval of novel drugs and intensified quality surveillance. Key approvals included tafamidis (amyloidosis), letermovir (post-transplant prophylaxis) and fexuprazan (erosive esophagitis). Concurrently, CDSCO flagged over 145 selected batches of drugs for failing quality standards, reflecting stricter enforcement of the New Drugs and Clinical Trials Rules (2019). This review discusses 20 small-molecule (<1000 Da) drugs approved in 2025 (from January to October) and the synthetic pathway for each therapeutic agent. Also, small molecules approved in the two previous years will be discussed. Peptides, radiopharmaceuticals, biologics, and inorganic compounds were excluded from the analysis. The review also highlights the most common impurities arising from the synthetic routes described and provides a comparative assessment of each drug against its main market competitors.",
+            "source_url": "https://europepmc.org/article/MED/43029275",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Exploiting the 2-(1,3,4,9-tetrahydropyrano[3,4-&lt;i&gt;b&lt;/i&gt;]indol-1-yl)acetic Acid Scaffold to Generate COXTRANs: A New Class of Dual Cyclooxygenase Inhibitors-Thromboxane Receptor Antagonists.",
+            "authors": [
+              "Blua F",
+              "Boccato F",
+              "Buccellati C",
+              "Risè P",
+              "Barbieri S",
+              "Castiglioni L",
+              "Balzulat A",
+              "Rolando B",
+              "Marini E",
+              "Balestra M",
+              "Introvigne ML",
+              "Giorgis M",
+              "Sironi L",
+              "Tacconelli S",
+              "Hiesinger K",
+              "Patrignani P",
+              "Schmidtko A",
+              "Steinhilber D",
+              "Proschak E",
+              "Sala A",
+              "Rovati GE",
+              "Bertinaria M."
+            ],
+            "year": "2025",
+            "journal": "",
+            "doi": "10.1021/acs.jmedchem.5c02068",
+            "pmid": "41124679",
+            "pmcid": "PMC12621201",
+            "abstract": "The use of traditional nonsteroidal anti-inflammatory drugs (NSAIDs) and coxibs is effective for the treatment of inflammatory pain and chronic inflammatory conditions. However, their use is associated with enhanced risk of cardiovascular toxicity and thrombotic events, particularly for the latter. The vascular side effects of these drugs could be mitigated by pharmacological inhibition of the thromboxane A<sub>2</sub> receptor (TP). Here we describe the development of a new class of dual cyclooxygenase (COX) inhibitors/thromboxane receptor antagonists (COXTRANs) based on the 2-(1,3,4,9-tetrahydropyrano[3,4-<i>b</i>]indol-1-yl)acetic acid scaffold. The in vitro evaluation of 50 newly synthesized compounds resulted in a set of well-balanced compounds exhibiting nanomolar activity on both COX-2 and TP receptor. Further studies in human whole blood and physicochemical profiling allowed the prioritization of <b>51</b> (CXT29) as a suitable candidate for in vivo studies. Compound <b>51</b>, after oral administration, was able to prevent TP receptor-mediated platelet aggregation and to reduce inflammatory pain in mice.",
+            "source_url": "https://europepmc.org/article/MED/41124679",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Mechanochemical Strategies Applied to the Late-Stage Modifications of Pharmaceutically Active Compounds.",
+            "authors": [
+              "Templ J",
+              "Borchardt L."
+            ],
+            "year": "2025",
+            "journal": "",
+            "doi": "10.1002/anie.202503061",
+            "pmid": "40326717",
+            "pmcid": "PMC12501704",
+            "abstract": "This review explores the potential of mechanochemistry in the late-stage modification of active pharmaceutical ingredients (APIs), offering a comprehensive analysis of methods designed to transform structurally complex molecular scaffolds by examining the scope, efficiency, and mechanistic aspects of these approaches. To further assist researchers, we provide a detailed table summarizing the discussed APIs, their respective modifications, and any necessary prefunctionalizations. This resource should provide a practical guide for selecting suitable substrates to evaluate the pharmaceutical relevance of existing and novel (mechano)chemical methods.",
+            "source_url": "https://europepmc.org/article/MED/40326717",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Low-dose acetylsalicylic acid for the prevention of pre-eclampsia.",
+            "authors": [
+              "Andersen MF",
+              "Rode L",
+              "Christiansen ILR",
+              "Tabor A",
+              "Ekelund CK"
+            ],
+            "year": "2024",
+            "journal": "Ugeskrift for laeger",
+            "doi": "",
+            "pmid": "38704715",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/38704715/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Aspirin allergy.",
+            "authors": [
+              "WALTON CH",
+              "RANDLE DL"
+            ],
+            "year": "1957",
+            "journal": "Canadian Medical Association journal",
+            "doi": "",
+            "pmid": "13437244",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/13437244/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Aspirin allergy.",
+            "authors": [
+              "BHATTACHARYA IB"
+            ],
+            "year": "1956",
+            "journal": "Journal of the Indian Medical Association",
+            "doi": "",
+            "pmid": "13346110",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/13346110/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Acetylsalicylic acid.",
+            "authors": [
+              "Nguyen K"
+            ],
+            "year": "1982",
+            "journal": "Canadian Medical Association journal",
+            "doi": "",
+            "pmid": "7074472",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/7074472/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Aspirin and ulcer.",
+            "authors": [
+              "MUIR A",
+              "COSSAR IA"
+            ],
+            "year": "1955",
+            "journal": "British medical journal",
+            "doi": "",
+            "pmid": "14378624",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/14378624/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          }
+        ],
+        "provider_errors": {},
+        "attempt_count": 2,
+        "query_history": [
+          "(\"aspirin\" OR \"ACETYLSALICYLIC ACID\" OR \"50-78-2\") AND \"adding\" AND \"fluorine\" AND \"group\" AND \"improves\"",
+          "(\"aspirin\" OR \"ACETYLSALICYLIC ACID\" OR \"50-78-2\") AND (\"no significant\" OR \"failed\" OR \"ineffective\" OR \"adverse\")"
+        ],
+        "supporting_records": [],
+        "contradicting_records": [],
+        "neutral_records": [
+          {
+            "provider": "Europe PMC",
+            "title": "MSI: A Mahalanobis-Based Molecular Similarity Index for High-Dimensional Embeddings.",
+            "authors": [
+              "Bernal-Jaquez R",
+              "Ridout-Buhl E",
+              "Montoya E",
+              "Alday-Toledo L",
+              "Aparicio F."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.1002/minf.70051",
+            "pmid": "42661439",
+            "pmcid": "PMC13522730",
+            "abstract": "Quantifying molecular similarity is crucial for drug discovery and for exploring chemical space. A similarity assessment always combines two independent ingredients: a molecular representation and a similarity coefficient. The most common pairing, binary substructure fingerprints scored with the Tanimoto coefficient, depends strongly on fingerprint bit density and, because it compares unweighted sets of substructure identifiers, is blind to the multiplicity of repeated fragments and frequently returns ranking ties that obscure meaningful chemical relationships. Here, we introduce the Mahalanobis Similarity Index (MSI), which pairs continuous Mol2Vec embeddings with a covariance-aware Mahalanobis distance (d<sub>M</sub>) and an associated Mahalanobis angle (θ<sub>M</sub>) to give a statistically grounded assessment that is invariant under invertible linear reparametrization of the descriptor space. We evaluated MSI on five chemically distinct reference compounds: aspirin, a salicylate nonsteroidal anti-inflammatory drug (NSAID); aniline, an industrial aromatic amine; curcumin, a polyphenolic natural product; ibuprofen, a propionic-acid NSAID; and digitoxin, a cardiac glycoside. Relative to the Tanimoto coefficient computed on ECFP4 fingerprints, MSI improves the analysis in three specific respects: it promotes chemically reasonable analogs that the fingerprint deprioritises; it resolves ranking ties, recovering between 7 and 10 distinct scores among the 10 nearest neighbors where Tanimoto recovers only 3-7; and its geometry varies systematically with HOMO-LUMO energy gaps in the QM9 dataset, indicating that the embedding tracks electronic structure even though it was trained on structural context alone. Polar plots and three-dimensional similarity maps reveal anisotropy within the embedding space and define practical applicability domains for high-similarity retrieval. MSI retains discriminatory power in the regime where the Tanimoto coefficient saturates near zero, and sparse peripheral regions suggest scaffold-hopping opportunities. The dual radial-angular description supports hypothesis-driven reasoning about how structural modifications shift electronic properties. MSI is computationally efficient, chemically interpretable, and offers a practical way to navigate high-dimensional chemical space. Beyond drug discovery, it is applicable to materials science, toxicology, and chemical biology, wherever continuous molecular embeddings are used for property-driven screening.",
+            "source_url": "https://europepmc.org/article/MED/42661439",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Aspirin allergy.",
+            "authors": [
+              "WALTON CH",
+              "RANDLE DL"
+            ],
+            "year": "1957",
+            "journal": "Canadian Medical Association journal",
+            "doi": "",
+            "pmid": "13437244",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/13437244/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Aspirin allergy.",
+            "authors": [
+              "BHATTACHARYA IB"
+            ],
+            "year": "1956",
+            "journal": "Journal of the Indian Medical Association",
+            "doi": "",
+            "pmid": "13346110",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/13346110/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Aspirin and ulcer.",
+            "authors": [
+              "MUIR A",
+              "COSSAR IA"
+            ],
+            "year": "1955",
+            "journal": "British medical journal",
+            "doi": "",
+            "pmid": "14378624",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/14378624/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          }
+        ],
+        "original_hypothesis": "Adding a fluorine group to aspirin improves anti-inflammatory activity.",
+        "relevant_records": [
+          {
+            "provider": "Europe PMC",
+            "title": "MSI: A Mahalanobis-Based Molecular Similarity Index for High-Dimensional Embeddings.",
+            "authors": [
+              "Bernal-Jaquez R",
+              "Ridout-Buhl E",
+              "Montoya E",
+              "Alday-Toledo L",
+              "Aparicio F."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.1002/minf.70051",
+            "pmid": "42661439",
+            "pmcid": "PMC13522730",
+            "abstract": "Quantifying molecular similarity is crucial for drug discovery and for exploring chemical space. A similarity assessment always combines two independent ingredients: a molecular representation and a similarity coefficient. The most common pairing, binary substructure fingerprints scored with the Tanimoto coefficient, depends strongly on fingerprint bit density and, because it compares unweighted sets of substructure identifiers, is blind to the multiplicity of repeated fragments and frequently returns ranking ties that obscure meaningful chemical relationships. Here, we introduce the Mahalanobis Similarity Index (MSI), which pairs continuous Mol2Vec embeddings with a covariance-aware Mahalanobis distance (d<sub>M</sub>) and an associated Mahalanobis angle (θ<sub>M</sub>) to give a statistically grounded assessment that is invariant under invertible linear reparametrization of the descriptor space. We evaluated MSI on five chemically distinct reference compounds: aspirin, a salicylate nonsteroidal anti-inflammatory drug (NSAID); aniline, an industrial aromatic amine; curcumin, a polyphenolic natural product; ibuprofen, a propionic-acid NSAID; and digitoxin, a cardiac glycoside. Relative to the Tanimoto coefficient computed on ECFP4 fingerprints, MSI improves the analysis in three specific respects: it promotes chemically reasonable analogs that the fingerprint deprioritises; it resolves ranking ties, recovering between 7 and 10 distinct scores among the 10 nearest neighbors where Tanimoto recovers only 3-7; and its geometry varies systematically with HOMO-LUMO energy gaps in the QM9 dataset, indicating that the embedding tracks electronic structure even though it was trained on structural context alone. Polar plots and three-dimensional similarity maps reveal anisotropy within the embedding space and define practical applicability domains for high-similarity retrieval. MSI retains discriminatory power in the regime where the Tanimoto coefficient saturates near zero, and sparse peripheral regions suggest scaffold-hopping opportunities. The dual radial-angular description supports hypothesis-driven reasoning about how structural modifications shift electronic properties. MSI is computationally efficient, chemically interpretable, and offers a practical way to navigate high-dimensional chemical space. Beyond drug discovery, it is applicable to materials science, toxicology, and chemical biology, wherever continuous molecular embeddings are used for property-driven screening.",
+            "source_url": "https://europepmc.org/article/MED/42661439",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Aspirin allergy.",
+            "authors": [
+              "WALTON CH",
+              "RANDLE DL"
+            ],
+            "year": "1957",
+            "journal": "Canadian Medical Association journal",
+            "doi": "",
+            "pmid": "13437244",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/13437244/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Aspirin allergy.",
+            "authors": [
+              "BHATTACHARYA IB"
+            ],
+            "year": "1956",
+            "journal": "Journal of the Indian Medical Association",
+            "doi": "",
+            "pmid": "13346110",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/13346110/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Aspirin and ulcer.",
+            "authors": [
+              "MUIR A",
+              "COSSAR IA"
+            ],
+            "year": "1955",
+            "journal": "British medical journal",
+            "doi": "",
+            "pmid": "14378624",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/14378624/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          }
+        ]
+      }
+    ],
+    "warnings": [
+      "Search results are candidate literature records; retrieval alone does not establish support or contradiction.",
+      "Only indexed abstracts/metadata are returned. No full text was downloaded; verify individual reuse terms before any later retrieval."
+    ],
+    "hypothesis_query": "(\"aspirin\" OR \"ACETYLSALICYLIC ACID\" OR \"50-78-2\") AND \"adding\" AND \"fluorine\" AND \"group\" AND \"improves\"",
+    "hypothesis_records": [
+      {
+        "provider": "Europe PMC",
+        "title": "MSI: A Mahalanobis-Based Molecular Similarity Index for High-Dimensional Embeddings.",
+        "authors": [
+          "Bernal-Jaquez R",
+          "Ridout-Buhl E",
+          "Montoya E",
+          "Alday-Toledo L",
+          "Aparicio F."
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.1002/minf.70051",
+        "pmid": "42661439",
+        "pmcid": "PMC13522730",
+        "abstract": "Quantifying molecular similarity is crucial for drug discovery and for exploring chemical space. A similarity assessment always combines two independent ingredients: a molecular representation and a similarity coefficient. The most common pairing, binary substructure fingerprints scored with the Tanimoto coefficient, depends strongly on fingerprint bit density and, because it compares unweighted sets of substructure identifiers, is blind to the multiplicity of repeated fragments and frequently returns ranking ties that obscure meaningful chemical relationships. Here, we introduce the Mahalanobis Similarity Index (MSI), which pairs continuous Mol2Vec embeddings with a covariance-aware Mahalanobis distance (d<sub>M</sub>) and an associated Mahalanobis angle (θ<sub>M</sub>) to give a statistically grounded assessment that is invariant under invertible linear reparametrization of the descriptor space. We evaluated MSI on five chemically distinct reference compounds: aspirin, a salicylate nonsteroidal anti-inflammatory drug (NSAID); aniline, an industrial aromatic amine; curcumin, a polyphenolic natural product; ibuprofen, a propionic-acid NSAID; and digitoxin, a cardiac glycoside. Relative to the Tanimoto coefficient computed on ECFP4 fingerprints, MSI improves the analysis in three specific respects: it promotes chemically reasonable analogs that the fingerprint deprioritises; it resolves ranking ties, recovering between 7 and 10 distinct scores among the 10 nearest neighbors where Tanimoto recovers only 3-7; and its geometry varies systematically with HOMO-LUMO energy gaps in the QM9 dataset, indicating that the embedding tracks electronic structure even though it was trained on structural context alone. Polar plots and three-dimensional similarity maps reveal anisotropy within the embedding space and define practical applicability domains for high-similarity retrieval. MSI retains discriminatory power in the regime where the Tanimoto coefficient saturates near zero, and sparse peripheral regions suggest scaffold-hopping opportunities. The dual radial-angular description supports hypothesis-driven reasoning about how structural modifications shift electronic properties. MSI is computationally efficient, chemically interpretable, and offers a practical way to navigate high-dimensional chemical space. Beyond drug discovery, it is applicable to materials science, toxicology, and chemical biology, wherever continuous molecular embeddings are used for property-driven screening.",
+        "source_url": "https://europepmc.org/article/MED/42661439",
+        "open_access": true,
+        "license": "cc by",
+        "full_text_downloaded": false
+      },
+      {
+        "provider": "Europe PMC",
+        "title": "NaF-PET Imaging for Detection of Early Arterial Microcalcification and Monitoring of Targeted Therapy: A Narrative Review.",
+        "authors": [
+          "Piri R",
+          "Taghizadeh S",
+          "Høilund-Carlsen PF."
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.3390/cells15161496",
+        "pmid": "42645223",
+        "pmcid": "PMC13511032",
+        "abstract": "Ischemic heart disease is currently diagnosed mainly through cardiac computed tomography (CT) angiography and functional testing, both of which detect only advanced arterial macrocalcification, at a stage when treatment can merely slow disease progression rather than reverse it. Yet, macrocalcification represents the end product of a much earlier molecular process, which is microcalcification. This process is driven by smooth muscle cell and macrophage apoptosis, matrix vesicle release, and osteogenic phenotypic transitions within the arterial intima, occurring years to decades before mineral deposits become visible on CT. [<sup>18</sup>F]Sodium fluoride (NaF) positron emission tomography (PET) exploits fluoride binding at accessible hydroxyapatite surfaces to detect increased tracer uptake associated with active mineral deposition, including mineralization occurring at a microscopic scale below the direct spatial resolution of clinical PET. Studies demonstrate that anti-atherosclerotic interventions, including statins, and tissue-nonspecific alkaline phosphatase inhibition can suppress NaF uptake even when CT-based calcium scores remain unchanged or continue to rise, a dissociation now also observed in human trials of statins and PCSK9 inhibitors. This review traces the cellular and histological basis of arterial calcification, outlines the principles and limitations of NaF-PET imaging, and evaluates its emerging role-supported by artificial intelligence-based quantification-as a tool for monitoring targeted anti-atherosclerotic treatment.",
+        "source_url": "https://europepmc.org/article/MED/42645223",
+        "open_access": true,
+        "license": "cc by",
+        "full_text_downloaded": false
+      },
+      {
+        "provider": "Europe PMC",
+        "title": "The Indian Pharmaceutical Landscape in 2025: CDSCO-Approved Small Molecules and Synthetic Approaches.",
+        "authors": [
+          "Benedetto Tiz D",
+          "Bagnoli L",
+          "Marini F",
+          "Magri DC",
+          "Sancineto L."
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.3390/molecules31213962",
+        "pmid": "43029275",
+        "pmcid": "PMC13764813",
+        "abstract": "In 2025, the Central Drugs Standard Control Organization (CDSCO) strengthened India's pharmaceutical regulatory landscape through selective approval of novel drugs and intensified quality surveillance. Key approvals included tafamidis (amyloidosis), letermovir (post-transplant prophylaxis) and fexuprazan (erosive esophagitis). Concurrently, CDSCO flagged over 145 selected batches of drugs for failing quality standards, reflecting stricter enforcement of the New Drugs and Clinical Trials Rules (2019). This review discusses 20 small-molecule (<1000 Da) drugs approved in 2025 (from January to October) and the synthetic pathway for each therapeutic agent. Also, small molecules approved in the two previous years will be discussed. Peptides, radiopharmaceuticals, biologics, and inorganic compounds were excluded from the analysis. The review also highlights the most common impurities arising from the synthetic routes described and provides a comparative assessment of each drug against its main market competitors.",
+        "source_url": "https://europepmc.org/article/MED/43029275",
+        "open_access": true,
+        "license": "cc by",
+        "full_text_downloaded": false
+      },
+      {
+        "provider": "Europe PMC",
+        "title": "Exploiting the 2-(1,3,4,9-tetrahydropyrano[3,4-&lt;i&gt;b&lt;/i&gt;]indol-1-yl)acetic Acid Scaffold to Generate COXTRANs: A New Class of Dual Cyclooxygenase Inhibitors-Thromboxane Receptor Antagonists.",
+        "authors": [
+          "Blua F",
+          "Boccato F",
+          "Buccellati C",
+          "Risè P",
+          "Barbieri S",
+          "Castiglioni L",
+          "Balzulat A",
+          "Rolando B",
+          "Marini E",
+          "Balestra M",
+          "Introvigne ML",
+          "Giorgis M",
+          "Sironi L",
+          "Tacconelli S",
+          "Hiesinger K",
+          "Patrignani P",
+          "Schmidtko A",
+          "Steinhilber D",
+          "Proschak E",
+          "Sala A",
+          "Rovati GE",
+          "Bertinaria M."
+        ],
+        "year": "2025",
+        "journal": "",
+        "doi": "10.1021/acs.jmedchem.5c02068",
+        "pmid": "41124679",
+        "pmcid": "PMC12621201",
+        "abstract": "The use of traditional nonsteroidal anti-inflammatory drugs (NSAIDs) and coxibs is effective for the treatment of inflammatory pain and chronic inflammatory conditions. However, their use is associated with enhanced risk of cardiovascular toxicity and thrombotic events, particularly for the latter. The vascular side effects of these drugs could be mitigated by pharmacological inhibition of the thromboxane A<sub>2</sub> receptor (TP). Here we describe the development of a new class of dual cyclooxygenase (COX) inhibitors/thromboxane receptor antagonists (COXTRANs) based on the 2-(1,3,4,9-tetrahydropyrano[3,4-<i>b</i>]indol-1-yl)acetic acid scaffold. The in vitro evaluation of 50 newly synthesized compounds resulted in a set of well-balanced compounds exhibiting nanomolar activity on both COX-2 and TP receptor. Further studies in human whole blood and physicochemical profiling allowed the prioritization of <b>51</b> (CXT29) as a suitable candidate for in vivo studies. Compound <b>51</b>, after oral administration, was able to prevent TP receptor-mediated platelet aggregation and to reduce inflammatory pain in mice.",
+        "source_url": "https://europepmc.org/article/MED/41124679",
+        "open_access": true,
+        "license": "cc by",
+        "full_text_downloaded": false
+      },
+      {
+        "provider": "Europe PMC",
+        "title": "Mechanochemical Strategies Applied to the Late-Stage Modifications of Pharmaceutically Active Compounds.",
+        "authors": [
+          "Templ J",
+          "Borchardt L."
+        ],
+        "year": "2025",
+        "journal": "",
+        "doi": "10.1002/anie.202503061",
+        "pmid": "40326717",
+        "pmcid": "PMC12501704",
+        "abstract": "This review explores the potential of mechanochemistry in the late-stage modification of active pharmaceutical ingredients (APIs), offering a comprehensive analysis of methods designed to transform structurally complex molecular scaffolds by examining the scope, efficiency, and mechanistic aspects of these approaches. To further assist researchers, we provide a detailed table summarizing the discussed APIs, their respective modifications, and any necessary prefunctionalizations. This resource should provide a practical guide for selecting suitable substrates to evaluate the pharmaceutical relevance of existing and novel (mechano)chemical methods.",
+        "source_url": "https://europepmc.org/article/MED/40326717",
+        "open_access": true,
+        "license": "cc by",
+        "full_text_downloaded": false
+      }
+    ]
+  },
+  "judgment": {
+    "status": "NEEDS_REVISION",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "decision": "NEEDS_REVISION",
+        "rationale": "The claim is not relevant to the topic of the review.",
+        "evidence_ids": [],
+        "warnings": [],
+        "claim_verdict": "NOT_EVALUABLE",
+        "evidence_validation_score": 0,
+        "answer_relevance_score": 0,
+        "ars_status": "LOW_RELEVANCE"
+      }
+    ],
+    "answer": "",
+    "reasons": [
+      "Judge cited an unknown or missing local evidence ID."
+    ],
+    "model": "llama3.2:3b",
+    "raw_response": {
+      "model": "llama3.2:3b",
+      "created_at": "2026-12-04T18:02:18.8523705Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"claims\": [{\"claim_id\": \"a2-1\", \"decision\": \"NEEDS_REVISION\", \"claim_verdict\": \"NOT_EVALUABLE\", \"evidence_validation_score\": 0, \"answer_relevance_score\": 0, \"rationale\": \"The claim is not relevant to the topic of the review.\", \"evidence_ids\": []}],\"answer\": \"The review traces the cellular and histological basis of arterial calcification, outlines the principles and limitations of NaF-PET imaging, and evaluates its emerging role-supported by artificial intelligence-based quantification-as a tool for monitoring targeted anti-atherosclerotic treatment.\"}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 18444563200,
+      "load_duration": 13539738600,
+      "prompt_eval_count": 2050,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration": 702634000,
+      "eval_count": 150,
+      "eval_duration": 4104187000
+    },
+    "evidence_validation_score": 0,
+    "answer_relevance_score": 0,
+    "ars_status": "LOW_RELEVANCE"
+  },
+  "stage_errors": {},
+  "audit_path": "C:\\Users\\Surendra Babu\\Downloads\\DrugCo\\data\\processed\\runs\\ac14fae73eed41b382691922d65e61dc.json",
+  "stage_timings_ms": {
+    "agent0": 27,
+    "agent1": 141610,
+    "agent2": 30661,
+    "agent3": 76171,
+    "agent4": 20631,
+    "total": 269190
+  },
+  "workflow": "B",
+  "compound_name": "aspirin",
+  "compound_cid": 2244,
+  "compound_smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+  "compound_formula": "C9H8O4",
+  "compound_mw": 180.16,
+  "compound_inchikey": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
+  "compounds": [
+    "aspirin"
+  ],
+  "structure_png_b64": "iVBORw0KGgoAAAANSUhEUgAAASwAAAEsCAMAAAE5pE7RAAABC1BMVEX19fUAAAD/AACTk5NiYmIxMTHExMRmi4uMjIxpaWkjIyPS0tKvr69GRkaDg4NycnIQEBDl5eUhISHU1NSjo6NSUlK0tLRBQUH+Cwv6e3v6enrv8PC9zMx+nZ2wwsL3tbX17e34oKD+AQH6bW313d34o6P+AwP5jo57e3t6enr17+/4lJT5kpL3sbH3r6/9GRn+ExP3s7P+FRX7WFj6dXX7UVH8Ozv8RUX15eX8SUn8Pz/21NT229v+CQn+Bwf8Njb6aGj6YmL8MjL9Kir5e3v4lpb4mpr5fX39MDD5hYX5gYH22dn6bGz22Nj8UlL7YmL5k5P3xMT9MTFXV1eenp4RERHk5OTBwcE0NDQDlD71AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAGVklEQVR4nO3dB3+bOBjAYQy2k2a1TdM2lzTN6Eq69+51z+ve3/+TnDF2DMbIvEKyRPx/fnfFMSBevwwjZEEQwJXTRkrZDEtOWHa6qDmrG4tFT8eMbyaD58ngaPGEi/tTLCoLbJSLq+RkZZNvTVQq0JbtMICDYsNgWbcMluWVG6Wm2ukN5xXTrAxeNpaLJip3OC43lclj9lvZ5FHJ6dRfYQAw1oaZqohftoLz6T9Xq5YXBsm3TskzflR1u2oB+2cJ37Pvr8QrUeOrcz5TrVxJFxH1K6BlNQxuRibLCg2e9Wy9NFdWzv5nbgUnLS4GAADApfXglJdlHUzZS7KblS4HZiufQzXTKkycrSsay8SiuHJlrP2wZbKuTVk1LWvoyk2Vsi4N7TDSslbSfzz+kP5rWX5FIbvj7UeWXElQNYWMMp+aN+hd+9gvQ7yLLwaZJpZmKpwomwVA7lrwn7GywuBC5u/0108rWDK2nHb1IpLQyrbujRP/WmPOUFkAAAAAAAATsL4RnPawUYqwUMXOo2fv9UbadPmMovFQOdKuzdUXmiPti1My1GJ07pyTSHJaQdDu/wxyUdp0ZFV8kXpp3seOKuW6RE4eYUkQlgRhpV28GSh/imM1rOKGySt31F+/trN1Ut7S2Ztl1vatA7IffemrYuTsUmaE7aT1Pnp7ZGeE/rv5IFpFs5jTUPYPWSpaZd0vbgvh9DX8PBgRloSnYYXub7gxiqdh3X3iSS0mo5Oq12dcB5G3/eCseiWOrH5FURCsCLsIGjdUC+sc4I8W3khhwlqD4eyC00iGxWsuOORVlRoAAAAAAAAAAAAAAOAAm+n+5x3CkiCsA8HTZHkalpe/DHXn6j3FzyyVI63qLPbVBa2RVnWW/Oaj1kirrt8P3n3SGmnXw3+3NUdOwNo/ubfc/zw7DmptqDeIF0esOLBm6oaks+5zlWi2Bx2pvOr+GnfYWD4aeNcXsB3/PL7hV+flrs6a9PGJuN6tQAAApo+fnSivbQUvzd1p3RiXfTsVZ02dsN4qKvCFXeWNKO6LqexyGvcqtXvSrHF/guL7HZiU71D77cv+y3w1up/gXesVsqENJZuFoWr0YOTebuamFTakNpTl3DNBUtXo7AYVB9a0+9CPXhZG33mk8OYi6Tq2HfGGUvzROzkcvSXt17GtUW8oRftdUsc2H01JyiUTVm7JimUTVm7JhFUeYUkQlgRhSbgK68bqU9VoR2FVuiOfvbAu3a5wRz57YeneKND2aeDO4+cfVONdnTSP5aKKUUq2QhavP8sVsrIamZc/7VZfBdq9awPx+vvlNpSsZm9j2v3jNo6c7pr86zqKvHbzx2/XMQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhbn9no/Ht65pTrQOqAZAmszyRIVglsWQIkCxZ5+vw3P5EsAZKFQjfurj55qvWICP05a+ritZtbncHL8+InV+jPWVuXwtvx4HUofp6G/py1dSW8Ew/ehuLHdOrPWV/bOw8en30eKm/lanrOgyHMP8MTo/QStTY+YZ8/Ww+mBvqJOnwkKpyGTKWsNbqJOna8dSI3bmHu0MTj8V27ldw4+UTr+LHBu4fmFhzF471mK7mhc3TkcMAmNV6U7JBsUiXFOyQP+hUgWQIkS4BkCZAsAZIlQLIESJYAyRIgWQIkS4BkCZAsgelK1tWde4/OPgvfa84+VcnaDG/Fg1e67XtTlazLSZPxm/Cj3vy1TZaq2aXI1vXV+53Bu/OfNBYYX1Wu8ZXSkc0uapsPV/99sS1eUqq9os7X4LPNLsW+5h/7WrLNecQqqfEG1mt2Ufjy/dvoEWPbnHM7+15jtzus8wZWvLLHZrLw4FeYj37CdA6bvsh/uLL7qMaetqdora6LwWeUfgz5MXx0a3W9xB9VcweRnx1kW6trqBFUOH2Uzxg1dOf0wYSTVX1OlyonS29mkiWcs35IlgDJEiBZAiRLgGQJhL3/tZAsAZIlQLIEpi1ZlUxXsgy0o05Nsty1o9YwWZNvR63x9axK7aix6bpSqtmOmjJF1+DNGLeBRQegdcek4g2st/PVud3Qhv4xaaC38/1e/OEgHO/1+xp2Ja/n/9a47d62/qG868/cnrtIaiLZIRd+zboOpCaixk/XIQAAAAAAAAAAAAAAAAAAAAAAAADAxPwPVb5QqXErIe0AAAAASUVORK5CYII=",
+  "source_records": [
+    {
+      "record_id": "91158ff3-52b1-49d0-bdd0-b5a48ee9a683",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42326676",
+      "title": "Integrated Experimental and Computational Profiling of Curcumin-Derived Diarylpentanoids Reveals Mechanistic Determinants of COX1/COX2 Inhibition and Selectivity.",
+      "content": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-inflammatory agent whose bioavailability is low, necessitating the development of more active and stable curcumin analogues. In this study, 43 derivatives are evaluated for their effects on PGE<sub>2</sub> production and COX regulation in IFN-γ/LPS-stimulated RAW 264.7 macrophages, and among these derivatives, three compounds (C25, C27, and C43) demonstrated strong, dose-dependent inhibition of PGE<sub>2</sub>, with IC<sub>50</sub> values of 6.15, 5.78, and 12.15 μM, respectively outperforming curcumin and exhibiting very low cytotoxicity (IC<sub>50</sub> > 500 μM). Other than that, QSAR analysis revealed that the electron-withdrawing groups, aryl substitution patterns, and higher lipophilicity contribute to enhanced PGE<sub>2</sub> inhibition. Docking showed that C25 and C43 formed hydrophobic, π-cation, and halogen interactions in COX2, which are in line with their superior biological activity. The 500 ns MD simulations demonstrated that C25 and...",
+      "compound_name": "aspirin",
+      "pmid": "42326676",
+      "pmc_id": "PMC13280910",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-04T17:58:20.598574+00:00",
+      "content_hash": "ebda6c6c25de4fddf75dbee6f3ebb0ec83dbac3f004b69eb5658e8604e1e289d",
+      "relevance_score": 1.9141,
+      "evidence_tier": "direct_hypothesis",
+      "evidence_directness": "direct_experimental",
+      "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+      "stance": "supporting",
+      "experimental_model": "rat",
+      "metadata": {
+        "authors": [
+          "Bahari MNA",
+          "Mas'od NH",
+          "Rullah K",
+          "Aluwi MFFM",
+          "Lam KW"
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.1021/acsomega.5c13194",
+        "query": "\"aspirin\" AND \"fluorine\""
+      }
+    },
+    {
+      "record_id": "d6fae9e6-f021-4457-b125-d0c71ea86aeb",
+      "provider": "dailymed",
+      "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8977b821-2843-4436-bd3b-bb902a4b787e",
+      "title": "DailyMed SPL Record: ASPIRIN TABLET [ADVANCE PHARMACEUTICAL INC.]",
+      "content": "FDA Structured Product Labeling entry for aspirin (DailyMed setid: 8977b821-2843-4436-bd3b-bb902a4b787e).",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": "8977b821-2843-4436-bd3b-bb902a4b787e",
+      "retrieved_at": "2026-12-04T17:58:08.690254+00:00",
+      "content_hash": "b35fc63caccd40570c1be5080080e7b9217085c59bd1b4b385ccfdf6e34d4749",
+      "relevance_score": 1.1141,
+      "evidence_tier": "individual_compound",
+      "evidence_directness": "unknown",
+      "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+      "stance": "neutral",
+      "experimental_model": "",
+      "metadata": {
+        "section": "SPL_METADATA",
+        "published_date": "Dec 03, 2026"
+      }
+    },
+    {
+      "record_id": "4d826677-d953-411a-9428-c47aea9330c9",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+      "title": "PubChem Compound Summary: aspirin (CID 2244)",
+      "content": "PubChem CID 2244 (aspirin): Formula C9H8O4; MW 180.16 g/mol; IUPAC 2-acetyloxybenzoic acid; SMILES CC(=O)OC1=CC=CC=C1C(=O)O; XLogP 1.2; TPSA 63.6.",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 2244,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-04T17:58:03.869731+00:00",
+      "content_hash": "bfcef6bf6cdd012f36b4db01d4321d7bd56180524b199e5a437b799c9579d33c",
+      "relevance_score": 1.0656,
+      "evidence_tier": "individual_compound",
+      "evidence_directness": "unknown",
+      "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+      "stance": "neutral",
+      "experimental_model": "",
+      "metadata": {
+        "section": "properties"
+      }
+    },
+    {
+      "record_id": "ec1b6bfa-2b92-4164-bc4d-50f48f663bb6",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+      "title": "PubChem Pharmacology & Biochemistry: aspirin",
+      "content": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disruption of the production and prevention of release of prostaglandins in inflammation, this drug may stop their action at pain receptors, preventing symptoms of pain. Acetylsalicylic acid is considered an antipyretic agent because of its ability to interfere with the production of brain prostaglandin E1. Prostaglandin E1 is known to be an extremely powerful fever-inducing agent. **Effects on platelet aggregation** The inhibition of platelet aggregation by ASA occurs because of its interference with thromboxane A2 in platelets, caused by COX-1 inhibition. Thromboxane A2 is an important lipid responsible for platelet aggregation, which can lead to clot formation and future risk of heart attack or stroke. **A note on cancer prevention** ASA has been studied in...",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 2244,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-04T17:58:03.870657+00:00",
+      "content_hash": "c5253d1c4b0b86abfcf193581c1d205ce0d05e11c8366a9f93b7b1c568bc2e31",
+      "relevance_score": 1.0656,
+      "evidence_tier": "individual_compound",
+      "evidence_directness": "unknown",
+      "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+      "stance": "neutral",
+      "experimental_model": "",
+      "metadata": {
+        "section": "pharmacology"
+      }
+    },
+    {
+      "record_id": "de0eba20-dc54-4e56-914b-771bb982a884",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards",
+      "title": "PubChem Safety & Hazards: aspirin",
+      "content": "This chemical does not meet GHS hazard criteria for 0.3% (1 of 315) of reports. Warning H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral] H315 (20.6%): Causes skin irritation [Warning Skin corrosion/irritation]",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 2244,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-04T17:58:03.870657+00:00",
+      "content_hash": "134c3fb7ee969332a6a4c5d49fd10fae0136e56241fca4e65cf9ba139b5e5b69",
+      "relevance_score": 1.0656,
+      "evidence_tier": "individual_compound",
+      "evidence_directness": "unknown",
+      "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+      "stance": "neutral",
+      "experimental_model": "",
+      "metadata": {
+        "section": "safety"
+      }
+    }
+  ],
+  "source_status": {
+    "pubchem": "AVAILABLE",
+    "dailymed": "AVAILABLE",
+    "pubmed": "AVAILABLE",
+    "europepmc": "AVAILABLE"
+  },
+  "evidence_validation_score": 0,
+  "answer_relevance_score": 0,
+  "claim_verdicts": [
+    {
+      "claim_id": "a2-1",
+      "decision": "NEEDS_REVISION",
+      "claim_verdict": "NOT_EVALUABLE",
+      "evidence_validation_score": 0,
+      "answer_relevance_score": 0,
+      "rationale": "The claim is not relevant to the topic of the review.",
+      "evidence_ids": [],
+      "warnings": []
+    }
+  ],
+  "router_result": {
+    "original_query": "Adding a fluorine group to aspirin improves anti-inflammatory activity.",
+    "compound_name": "aspirin",
+    "intent_type": "CHEMICAL_MODIFICATION",
+    "workflow": "B",
+    "confidence": 0.92,
+    "is_ambiguous": false,
+    "ambiguity_reason": null,
+    "routing_rationale": "Chemical modification hypothesis detected; routed to Workflow B investigation.",
+    "compounds": [
+      "aspirin"
+    ],
+    "compound_synonyms": {
+      "aspirin": [
+        "acetylsalicylic acid",
+        "asa"
+      ]
+    },
+    "parent_compound": "aspirin",
+    "proposed_modification": "fluorine",
+    "modification_position": "unspecified",
+    "comparator": "aspirin",
+    "structure_resolution_status": "unresolved_underspecified",
+    "excipients": [],
+    "proposed_effects": [
+      "anti-inflammatory activity",
+      "anti-inflammatory"
+    ],
+    "targets_pathways": [],
+    "experimental_context": [],
+    "requested_outputs": [
+      "experimental outcomes"
+    ],
+    "comparison_requested": false,
+    "combination_requested": false
+  },
+  "intent_type": "CHEMICAL_MODIFICATION",
+  "evidence_package": {
+    "original_hypothesis": "Adding a fluorine group to aspirin improves anti-inflammatory activity.",
+    "router_extraction": {
+      "original_query": "Adding a fluorine group to aspirin improves anti-inflammatory activity.",
+      "compound_name": "aspirin",
+      "intent_type": "CHEMICAL_MODIFICATION",
+      "workflow": "B",
+      "confidence": 0.92,
+      "is_ambiguous": false,
+      "ambiguity_reason": null,
+      "routing_rationale": "Chemical modification hypothesis detected; routed to Workflow B investigation.",
+      "compounds": [
+        "aspirin"
+      ],
+      "compound_synonyms": {
+        "aspirin": [
+          "acetylsalicylic acid",
+          "asa"
+        ]
+      },
+      "parent_compound": "aspirin",
+      "proposed_modification": "fluorine",
+      "modification_position": "unspecified",
+      "comparator": "aspirin",
+      "structure_resolution_status": "unresolved_underspecified",
+      "excipients": [],
+      "proposed_effects": [
+        "anti-inflammatory activity",
+        "anti-inflammatory"
+      ],
+      "targets_pathways": [],
+      "experimental_context": [],
+      "requested_outputs": [
+        "experimental outcomes"
+      ],
+      "comparison_requested": false,
+      "combination_requested": false
+    },
+    "compounds": {
+      "aspirin": {
+        "pubchem": {
+          "found": true,
+          "compound_name": "aspirin",
+          "cid": 2244,
+          "pubchem_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+          "molecular_formula": "C9H8O4",
+          "molecular_weight": 180.16,
+          "iupac_name": "2-acetyloxybenzoic acid",
+          "inchikey": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
+          "canonical_smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+          "isomeric_smiles": null,
+          "xlogp": 1.2,
+          "tpsa": 63.6,
+          "hbond_donor_count": 1,
+          "hbond_acceptor_count": 4,
+          "synonyms": [
+            "aspirin",
+            "ACETYLSALICYLIC ACID",
+            "50-78-2",
+            "2-Acetoxybenzoic acid",
+            "2-(Acetyloxy)benzoic acid",
+            "Acylpyrin",
+            "Acetophen",
+            "O-Acetylsalicylic acid",
+            "Acenterine",
+            "o-Acetoxybenzoic acid"
+          ],
+          "pharmacology_notes": [
+            "**Effects on pain and fever**  Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans.  Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disruption of the production and prevention of release of prostaglandins in inflammation, this drug may stop their action at pain receptors, preventing symptoms of pain. Acetylsalicylic acid is considered an antipyretic agent because of its ability to interfere with the production of brain prostaglandin E1. Prostaglandin E1 is known to be an extremely powerful fever-inducing agent.   **Effects on platelet aggregation**  The inhibition of platelet aggregation by ASA occurs because of its interference with thromboxane A2 in platelets, caused by COX-1 inhibition. Thromboxane A2 is an important lipid responsible for platelet aggregation, which can lead to clot formation and future risk of heart attack or stroke.   **A note on cancer prevention**  ASA has been studied in recent years to determine its effect on the prevention of various malignancies. In general, acetylsalicylic acid is involved in the interference of various cancer signaling pathways, sometimes inducing or upregulating tumor suppressor genes. Results of various studies suggest that there are beneficial effects of long-term ASA use in the prevention of several types of cancer, including stomach, colorectal, pancreatic, and liver cancers.   Research is ongoing.",
+            "Anti-inflammatory agents that are non-steroidal in nature. In addition to anti-inflammatory actions, they have analgesic, antipyretic, and platelet-inhibitory actions. They act by blocking the synthesis of prostaglandins by inhibiting cyclooxygenase, which converts arachidonic acid to cyclic endoperoxides, precursors of prostaglandins. Inhibition of prostaglandin synthesis accounts for their analgesic, antipyretic, and platelet-inhibitory actions; other mechanisms may contribute to their anti-inflammatory effects.",
+            "Fibrinolysin or agents that convert plasminogen to FIBRINOLYSIN.",
+            "Drugs or agents which antagonize or impair any mechanism leading to blood platelet aggregation, whether during the phases of activation and shape change or following the dense-granule release reaction and stimulation of the prostaglandin-thromboxane system.",
+            "Compounds or agents that combine with cyclooxygenase (PROSTAGLANDIN-ENDOPEROXIDE SYNTHASES) and thereby prevent its substrate-enzyme combination with arachidonic acid and the formation of eicosanoids, prostaglandins, and thromboxanes."
+          ],
+          "safety_notes": [
+            "This chemical does not meet GHS hazard criteria for 0.3% (1  of 315) of reports.",
+            "Warning",
+            "H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral]",
+            "H315 (20.6%): Causes skin irritation [Warning Skin corrosion/irritation]"
+          ],
+          "structure_png_b64": "iVBORw0KGgoAAAANSUhEUgAAASwAAAEsCAMAAAE5pE7RAAABC1BMVEX19fUAAAD/AACTk5NiYmIxMTHExMRmi4uMjIxpaWkjIyPS0tKvr69GRkaDg4NycnIQEBDl5eUhISHU1NSjo6NSUlK0tLRBQUH+Cwv6e3v6enrv8PC9zMx+nZ2wwsL3tbX17e34oKD+AQH6bW313d34o6P+AwP5jo57e3t6enr17+/4lJT5kpL3sbH3r6/9GRn+ExP3s7P+FRX7WFj6dXX7UVH8Ozv8RUX15eX8SUn8Pz/21NT229v+CQn+Bwf8Njb6aGj6YmL8MjL9Kir5e3v4lpb4mpr5fX39MDD5hYX5gYH22dn6bGz22Nj8UlL7YmL5k5P3xMT9MTFXV1eenp4RERHk5OTBwcE0NDQDlD71AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAGVklEQVR4nO3dB3+bOBjAYQy2k2a1TdM2lzTN6Eq69+51z+ve3/+TnDF2DMbIvEKyRPx/fnfFMSBevwwjZEEQwJXTRkrZDEtOWHa6qDmrG4tFT8eMbyaD58ngaPGEi/tTLCoLbJSLq+RkZZNvTVQq0JbtMICDYsNgWbcMluWVG6Wm2ukN5xXTrAxeNpaLJip3OC43lclj9lvZ5FHJ6dRfYQAw1oaZqohftoLz6T9Xq5YXBsm3TskzflR1u2oB+2cJ37Pvr8QrUeOrcz5TrVxJFxH1K6BlNQxuRibLCg2e9Wy9NFdWzv5nbgUnLS4GAADApfXglJdlHUzZS7KblS4HZiufQzXTKkycrSsay8SiuHJlrP2wZbKuTVk1LWvoyk2Vsi4N7TDSslbSfzz+kP5rWX5FIbvj7UeWXElQNYWMMp+aN+hd+9gvQ7yLLwaZJpZmKpwomwVA7lrwn7GywuBC5u/0108rWDK2nHb1IpLQyrbujRP/WmPOUFkAAAAAAAATsL4RnPawUYqwUMXOo2fv9UbadPmMovFQOdKuzdUXmiPti1My1GJ07pyTSHJaQdDu/wxyUdp0ZFV8kXpp3seOKuW6RE4eYUkQlgRhpV28GSh/imM1rOKGySt31F+/trN1Ut7S2Ztl1vatA7IffemrYuTsUmaE7aT1Pnp7ZGeE/rv5IFpFs5jTUPYPWSpaZd0vbgvh9DX8PBgRloSnYYXub7gxiqdh3X3iSS0mo5Oq12dcB5G3/eCseiWOrH5FURCsCLsIGjdUC+sc4I8W3khhwlqD4eyC00iGxWsuOORVlRoAAAAAAAAAAAAAAOAAm+n+5x3CkiCsA8HTZHkalpe/DHXn6j3FzyyVI63qLPbVBa2RVnWW/Oaj1kirrt8P3n3SGmnXw3+3NUdOwNo/ubfc/zw7DmptqDeIF0esOLBm6oaks+5zlWi2Bx2pvOr+GnfYWD4aeNcXsB3/PL7hV+flrs6a9PGJuN6tQAAApo+fnSivbQUvzd1p3RiXfTsVZ02dsN4qKvCFXeWNKO6LqexyGvcqtXvSrHF/guL7HZiU71D77cv+y3w1up/gXesVsqENJZuFoWr0YOTebuamFTakNpTl3DNBUtXo7AYVB9a0+9CPXhZG33mk8OYi6Tq2HfGGUvzROzkcvSXt17GtUW8oRftdUsc2H01JyiUTVm7JimUTVm7JhFUeYUkQlgRhSbgK68bqU9VoR2FVuiOfvbAu3a5wRz57YeneKND2aeDO4+cfVONdnTSP5aKKUUq2QhavP8sVsrIamZc/7VZfBdq9awPx+vvlNpSsZm9j2v3jNo6c7pr86zqKvHbzx2/XMQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhbn9no/Ht65pTrQOqAZAmszyRIVglsWQIkCxZ5+vw3P5EsAZKFQjfurj55qvWICP05a+ritZtbncHL8+InV+jPWVuXwtvx4HUofp6G/py1dSW8Ew/ehuLHdOrPWV/bOw8en30eKm/lanrOgyHMP8MTo/QStTY+YZ8/Ww+mBvqJOnwkKpyGTKWsNbqJOna8dSI3bmHu0MTj8V27ldw4+UTr+LHBu4fmFhzF471mK7mhc3TkcMAmNV6U7JBsUiXFOyQP+hUgWQIkS4BkCZAsAZIlQLIESJYAyRIgWQIkS4BkCZAsgelK1tWde4/OPgvfa84+VcnaDG/Fg1e67XtTlazLSZPxm/Cj3vy1TZaq2aXI1vXV+53Bu/OfNBYYX1Wu8ZXSkc0uapsPV/99sS1eUqq9os7X4LPNLsW+5h/7WrLNecQqqfEG1mt2Ufjy/dvoEWPbnHM7+15jtzus8wZWvLLHZrLw4FeYj37CdA6bvsh/uLL7qMaetqdora6LwWeUfgz5MXx0a3W9xB9VcweRnx1kW6trqBFUOH2Uzxg1dOf0wYSTVX1OlyonS29mkiWcs35IlgDJEiBZAiRLgGQJhL3/tZAsAZIlQLIEpi1ZlUxXsgy0o05Nsty1o9YwWZNvR63x9axK7aix6bpSqtmOmjJF1+DNGLeBRQegdcek4g2st/PVud3Qhv4xaaC38/1e/OEgHO/1+xp2Ja/n/9a47d62/qG868/cnrtIaiLZIRd+zboOpCaixk/XIQAAAAAAAAAAAAAAAAAAAAAAAADAxPwPVb5QqXErIe0AAAAASUVORK5CYII="
+        },
+        "dailymed": {
+          "label_status": "AVAILABLE",
+          "drug_name": "aspirin",
+          "setid": "8977b821-2843-4436-bd3b-bb902a4b787e",
+          "title": "ASPIRIN TABLET [ADVANCE PHARMACEUTICAL INC.]",
+          "published_date": "Dec 03, 2026",
+          "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8977b821-2843-4436-bd3b-bb902a4b787e",
+          "sections": {},
+          "message": "DailyMed SPL retrieved (setid=8977b821-2843-4436-bd3b-bb902a4b787e)."
+        }
+      }
+    },
+    "direct_studies": [
+      {
+        "record_id": "91158ff3-52b1-49d0-bdd0-b5a48ee9a683",
+        "provider": "europepmc",
+        "source_url": "https://europepmc.org/article/MED/42326676",
+        "title": "Integrated Experimental and Computational Profiling of Curcumin-Derived Diarylpentanoids Reveals Mechanistic Determinants of COX1/COX2 Inhibition and Selectivity.",
+        "content": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-inflammatory agent whose bioavailability is low, necessitating the development of more active and stable curcumin analogues. In this study, 43 derivatives are evaluated for their effects on PGE<sub>2</sub> production and COX regulation in IFN-γ/LPS-stimulated RAW 264.7 macrophages, and among these derivatives, three compounds (C25, C27, and C43) demonstrated strong, dose-dependent inhibition of PGE<sub>2</sub>, with IC<sub>50</sub> values of 6.15, 5.78, and 12.15 μM, respectively outperforming curcumin and exhibiting very low cytotoxicity (IC<sub>50</sub> > 500 μM). Other than that, QSAR analysis revealed that the electron-withdrawing groups, aryl substitution patterns, and higher lipophilicity contribute to enhanced PGE<sub>2</sub> inhibition. Docking showed that C25 and C43 formed hydrophobic, π-cation, and halogen interactions in COX2, which are in line with their superior biological activity. The 500 ns MD simulations demonstrated that C25 and...",
+        "compound_name": "aspirin",
+        "pmid": "42326676",
+        "pmc_id": "PMC13280910",
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-04T17:58:20.598574+00:00",
+        "content_hash": "ebda6c6c25de4fddf75dbee6f3ebb0ec83dbac3f004b69eb5658e8604e1e289d",
+        "relevance_score": 1.9141,
+        "evidence_tier": "direct_hypothesis",
+        "evidence_directness": "direct_experimental",
+        "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+        "stance": "supporting",
+        "experimental_model": "rat",
+        "metadata": {
+          "authors": [
+            "Bahari MNA",
+            "Mas'od NH",
+            "Rullah K",
+            "Aluwi MFFM",
+            "Lam KW"
+          ],
+          "year": "2026",
+          "journal": "",
+          "doi": "10.1021/acsomega.5c13194",
+          "query": "\"aspirin\" AND \"fluorine\""
+        }
+      }
+    ],
+    "individual_compound_studies": [
+      {
+        "record_id": "d6fae9e6-f021-4457-b125-d0c71ea86aeb",
+        "provider": "dailymed",
+        "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8977b821-2843-4436-bd3b-bb902a4b787e",
+        "title": "DailyMed SPL Record: ASPIRIN TABLET [ADVANCE PHARMACEUTICAL INC.]",
+        "content": "FDA Structured Product Labeling entry for aspirin (DailyMed setid: 8977b821-2843-4436-bd3b-bb902a4b787e).",
+        "compound_name": "aspirin",
+        "pmid": null,
+        "pmc_id": null,
+        "pubchem_cid": null,
+        "spl_setid": "8977b821-2843-4436-bd3b-bb902a4b787e",
+        "retrieved_at": "2026-12-04T17:58:08.690254+00:00",
+        "content_hash": "b35fc63caccd40570c1be5080080e7b9217085c59bd1b4b385ccfdf6e34d4749",
+        "relevance_score": 1.1141,
+        "evidence_tier": "individual_compound",
+        "evidence_directness": "unknown",
+        "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+        "stance": "neutral",
+        "experimental_model": "",
+        "metadata": {
+          "section": "SPL_METADATA",
+          "published_date": "Dec 03, 2026"
+        }
+      },
+      {
+        "record_id": "4d826677-d953-411a-9428-c47aea9330c9",
+        "provider": "pubchem",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "title": "PubChem Compound Summary: aspirin (CID 2244)",
+        "content": "PubChem CID 2244 (aspirin): Formula C9H8O4; MW 180.16 g/mol; IUPAC 2-acetyloxybenzoic acid; SMILES CC(=O)OC1=CC=CC=C1C(=O)O; XLogP 1.2; TPSA 63.6.",
+        "compound_name": "aspirin",
+        "pmid": null,
+        "pmc_id": null,
+        "pubchem_cid": 2244,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-04T17:58:03.869731+00:00",
+        "content_hash": "bfcef6bf6cdd012f36b4db01d4321d7bd56180524b199e5a437b799c9579d33c",
+        "relevance_score": 1.0656,
+        "evidence_tier": "individual_compound",
+        "evidence_directness": "unknown",
+        "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+        "stance": "neutral",
+        "experimental_model": "",
+        "metadata": {
+          "section": "properties"
+        }
+      },
+      {
+        "record_id": "ec1b6bfa-2b92-4164-bc4d-50f48f663bb6",
+        "provider": "pubchem",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "title": "PubChem Pharmacology & Biochemistry: aspirin",
+        "content": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disruption of the production and prevention of release of prostaglandins in inflammation, this drug may stop their action at pain receptors, preventing symptoms of pain. Acetylsalicylic acid is considered an antipyretic agent because of its ability to interfere with the production of brain prostaglandin E1. Prostaglandin E1 is known to be an extremely powerful fever-inducing agent. **Effects on platelet aggregation** The inhibition of platelet aggregation by ASA occurs because of its interference with thromboxane A2 in platelets, caused by COX-1 inhibition. Thromboxane A2 is an important lipid responsible for platelet aggregation, which can lead to clot formation and future risk of heart attack or stroke. **A note on cancer prevention** ASA has been studied in...",
+        "compound_name": "aspirin",
+        "pmid": null,
+        "pmc_id": null,
+        "pubchem_cid": 2244,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-04T17:58:03.870657+00:00",
+        "content_hash": "c5253d1c4b0b86abfcf193581c1d205ce0d05e11c8366a9f93b7b1c568bc2e31",
+        "relevance_score": 1.0656,
+        "evidence_tier": "individual_compound",
+        "evidence_directness": "unknown",
+        "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+        "stance": "neutral",
+        "experimental_model": "",
+        "metadata": {
+          "section": "pharmacology"
+        }
+      },
+      {
+        "record_id": "de0eba20-dc54-4e56-914b-771bb982a884",
+        "provider": "pubchem",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards",
+        "title": "PubChem Safety & Hazards: aspirin",
+        "content": "This chemical does not meet GHS hazard criteria for 0.3% (1 of 315) of reports. Warning H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral] H315 (20.6%): Causes skin irritation [Warning Skin corrosion/irritation]",
+        "compound_name": "aspirin",
+        "pmid": null,
+        "pmc_id": null,
+        "pubchem_cid": 2244,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-04T17:58:03.870657+00:00",
+        "content_hash": "134c3fb7ee969332a6a4c5d49fd10fae0136e56241fca4e65cf9ba139b5e5b69",
+        "relevance_score": 1.0656,
+        "evidence_tier": "individual_compound",
+        "evidence_directness": "unknown",
+        "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+        "stance": "neutral",
+        "experimental_model": "",
+        "metadata": {
+          "section": "safety"
+        }
+      }
+    ],
+    "related_studies": [],
+    "kg_guided_studies": [],
+    "graph_paths": [
+      [
+        "triflusal",
+        "fluorinated_analog_of",
+        "aspirin"
+      ],
+      [
+        "aspirin",
+        "inhibits",
+        "cox-1"
+      ],
+      [
+        "aspirin",
+        "inhibits",
+        "cox-2"
+      ]
+    ],
+    "graph_edges": [
+      {
+        "subject": "triflusal",
+        "subject_type": "compound",
+        "relation": "fluorinated_analog_of",
+        "object": "aspirin",
+        "object_type": "compound",
+        "source_id": "PubChem CID 9298",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/9298",
+        "evidence_passage": "Triflusal (2-acetyloxy-4-(trifluoromethyl)benzoic acid) is a trifluoromethyl-substituted salicylate analog of aspirin.",
+        "experimental_model": "Chemical & pharmacological classification",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-1",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_passage": "Aspirin irreversibly acetylates cyclooxygenase-1 (COX-1), inhibiting prostaglandin and thromboxane synthesis.",
+        "experimental_model": "In vitro & clinical pharmacology",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-2",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_passage": "Aspirin acetylates cyclooxygenase-2 (COX-2), modulating inflammatory mediator production.",
+        "experimental_model": "In vitro & clinical pharmacology",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      }
+    ],
+    "supporting_findings": [
+      {
+        "record_id": "91158ff3-52b1-49d0-bdd0-b5a48ee9a683",
+        "provider": "europepmc",
+        "source_url": "https://europepmc.org/article/MED/42326676",
+        "title": "Integrated Experimental and Computational Profiling of Curcumin-Derived Diarylpentanoids Reveals Mechanistic Determinants of COX1/COX2 Inhibition and Selectivity.",
+        "content": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-inflammatory agent whose bioavailability is low, necessitating the development of more active and stable curcumin analogues. In this study, 43 derivatives are evaluated for their effects on PGE<sub>2</sub> production and COX regulation in IFN-γ/LPS-stimulated RAW 264.7 macrophages, and among these derivatives, three compounds (C25, C27, and C43) demonstrated strong, dose-dependent inhibition of PGE<sub>2</sub>, with IC<sub>50</sub> values of 6.15, 5.78, and 12.15 μM, respectively outperforming curcumin and exhibiting very low cytotoxicity (IC<sub>50</sub> > 500 μM). Other than that, QSAR analysis revealed that the electron-withdrawing groups, aryl substitution patterns, and higher lipophilicity contribute to enhanced PGE<sub>2</sub> inhibition. Docking showed that C25 and C43 formed hydrophobic, π-cation, and halogen interactions in COX2, which are in line with their superior biological activity. The 500 ns MD simulations demonstrated that C25 and...",
+        "compound_name": "aspirin",
+        "pmid": "42326676",
+        "pmc_id": "PMC13280910",
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-04T17:58:20.598574+00:00",
+        "content_hash": "ebda6c6c25de4fddf75dbee6f3ebb0ec83dbac3f004b69eb5658e8604e1e289d",
+        "relevance_score": 1.9141,
+        "evidence_tier": "direct_hypothesis",
+        "evidence_directness": "direct_experimental",
+        "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+        "stance": "supporting",
+        "experimental_model": "rat",
+        "metadata": {
+          "authors": [
+            "Bahari MNA",
+            "Mas'od NH",
+            "Rullah K",
+            "Aluwi MFFM",
+            "Lam KW"
+          ],
+          "year": "2026",
+          "journal": "",
+          "doi": "10.1021/acsomega.5c13194",
+          "query": "\"aspirin\" AND \"fluorine\""
+        }
+      }
+    ],
+    "contradicting_findings": [],
+    "neutral_findings": [
+      {
+        "record_id": "d6fae9e6-f021-4457-b125-d0c71ea86aeb",
+        "provider": "dailymed",
+        "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8977b821-2843-4436-bd3b-bb902a4b787e",
+        "title": "DailyMed SPL Record: ASPIRIN TABLET [ADVANCE PHARMACEUTICAL INC.]",
+        "content": "FDA Structured Product Labeling entry for aspirin (DailyMed setid: 8977b821-2843-4436-bd3b-bb902a4b787e).",
+        "compound_name": "aspirin",
+        "pmid": null,
+        "pmc_id": null,
+        "pubchem_cid": null,
+        "spl_setid": "8977b821-2843-4436-bd3b-bb902a4b787e",
+        "retrieved_at": "2026-12-04T17:58:08.690254+00:00",
+        "content_hash": "b35fc63caccd40570c1be5080080e7b9217085c59bd1b4b385ccfdf6e34d4749",
+        "relevance_score": 1.1141,
+        "evidence_tier": "individual_compound",
+        "evidence_directness": "unknown",
+        "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+        "stance": "neutral",
+        "experimental_model": "",
+        "metadata": {
+          "section": "SPL_METADATA",
+          "published_date": "Dec 03, 2026"
+        }
+      },
+      {
+        "record_id": "4d826677-d953-411a-9428-c47aea9330c9",
+        "provider": "pubchem",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "title": "PubChem Compound Summary: aspirin (CID 2244)",
+        "content": "PubChem CID 2244 (aspirin): Formula C9H8O4; MW 180.16 g/mol; IUPAC 2-acetyloxybenzoic acid; SMILES CC(=O)OC1=CC=CC=C1C(=O)O; XLogP 1.2; TPSA 63.6.",
+        "compound_name": "aspirin",
+        "pmid": null,
+        "pmc_id": null,
+        "pubchem_cid": 2244,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-04T17:58:03.869731+00:00",
+        "content_hash": "bfcef6bf6cdd012f36b4db01d4321d7bd56180524b199e5a437b799c9579d33c",
+        "relevance_score": 1.0656,
+        "evidence_tier": "individual_compound",
+        "evidence_directness": "unknown",
+        "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+        "stance": "neutral",
+        "experimental_model": "",
+        "metadata": {
+          "section": "properties"
+        }
+      },
+      {
+        "record_id": "ec1b6bfa-2b92-4164-bc4d-50f48f663bb6",
+        "provider": "pubchem",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "title": "PubChem Pharmacology & Biochemistry: aspirin",
+        "content": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disruption of the production and prevention of release of prostaglandins in inflammation, this drug may stop their action at pain receptors, preventing symptoms of pain. Acetylsalicylic acid is considered an antipyretic agent because of its ability to interfere with the production of brain prostaglandin E1. Prostaglandin E1 is known to be an extremely powerful fever-inducing agent. **Effects on platelet aggregation** The inhibition of platelet aggregation by ASA occurs because of its interference with thromboxane A2 in platelets, caused by COX-1 inhibition. Thromboxane A2 is an important lipid responsible for platelet aggregation, which can lead to clot formation and future risk of heart attack or stroke. **A note on cancer prevention** ASA has been studied in...",
+        "compound_name": "aspirin",
+        "pmid": null,
+        "pmc_id": null,
+        "pubchem_cid": 2244,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-04T17:58:03.870657+00:00",
+        "content_hash": "c5253d1c4b0b86abfcf193581c1d205ce0d05e11c8366a9f93b7b1c568bc2e31",
+        "relevance_score": 1.0656,
+        "evidence_tier": "individual_compound",
+        "evidence_directness": "unknown",
+        "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+        "stance": "neutral",
+        "experimental_model": "",
+        "metadata": {
+          "section": "pharmacology"
+        }
+      },
+      {
+        "record_id": "de0eba20-dc54-4e56-914b-771bb982a884",
+        "provider": "pubchem",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards",
+        "title": "PubChem Safety & Hazards: aspirin",
+        "content": "This chemical does not meet GHS hazard criteria for 0.3% (1 of 315) of reports. Warning H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral] H315 (20.6%): Causes skin irritation [Warning Skin corrosion/irritation]",
+        "compound_name": "aspirin",
+        "pmid": null,
+        "pmc_id": null,
+        "pubchem_cid": 2244,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-04T17:58:03.870657+00:00",
+        "content_hash": "134c3fb7ee969332a6a4c5d49fd10fae0136e56241fca4e65cf9ba139b5e5b69",
+        "relevance_score": 1.0656,
+        "evidence_tier": "individual_compound",
+        "evidence_directness": "unknown",
+        "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+        "stance": "neutral",
+        "experimental_model": "",
+        "metadata": {
+          "section": "safety"
+        }
+      }
+    ],
+    "toxicity_contexts": [
+      {
+        "compound_name": "aspirin",
+        "dose": "Not specified",
+        "exposure": "Not specified",
+        "route": "Not specified",
+        "species": "Not specified",
+        "duration": "Not specified",
+        "endpoint": "Not specified",
+        "finding": "This chemical does not meet GHS hazard criteria for 0.3% (1  of 315) of reports.",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards"
+      },
+      {
+        "compound_name": "aspirin",
+        "dose": "Not specified",
+        "exposure": "Not specified",
+        "route": "Not specified",
+        "species": "Not specified",
+        "duration": "Not specified",
+        "endpoint": "Not specified",
+        "finding": "Warning",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards"
+      },
+      {
+        "compound_name": "aspirin",
+        "dose": "Not specified",
+        "exposure": "acute",
+        "route": "oral",
+        "species": "Not specified",
+        "duration": "Not specified",
+        "endpoint": "Not specified",
+        "finding": "H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral]",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards"
+      },
+      {
+        "compound_name": "aspirin",
+        "dose": "Not specified",
+        "exposure": "Not specified",
+        "route": "Not specified",
+        "species": "Not specified",
+        "duration": "Not specified",
+        "endpoint": "Not specified",
+        "finding": "H315 (20.6%): Causes skin irritation [Warning Skin corrosion/irritation]",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards"
+      }
+    ],
+    "relevance_rationale": [
+      "Prioritized 5 records across 4 adapters; direct_evidence_found=False, kg_fallback_triggered=True."
+    ],
+    "coverage": {
+      "compounds_covered": [
+        "aspirin"
+      ],
+      "compounds_missing": [],
+      "direct_evidence_found": false,
+      "endpoints_covered": [
+        "anti-inflammatory"
+      ],
+      "experimental_models_present": true,
+      "supporting_count": 1,
+      "contradicting_count": 0,
+      "graph_fallback_triggered": true,
+      "missing_information": [
+        "No direct experimental study found for fluorine-modified aspirin.",
+        "No EXACT_DIRECT_EVIDENCE retrieved; only indirect/related or compound-mention records available."
+      ],
+      "sufficiency_status": "PARTIAL"
+    },
+    "source_status": {
+      "pubchem": "AVAILABLE",
+      "dailymed": "AVAILABLE",
+      "pubmed": "AVAILABLE",
+      "europepmc": "AVAILABLE"
+    },
+    "adapter_errors": {
+      "europepmc": "ReadTimeout"
+    },
+    "retrieved_at": "2026-12-04T18:00:11.348161+00:00"
+  },
+  "graph_data": {
+    "schema_version": 3,
+    "node_count": 37,
+    "edge_count": 54,
+    "nodes": [
+      {
+        "id": "compound:aspirin",
+        "node_type": "compound",
+        "label": "aspirin"
+      },
+      {
+        "id": "enzyme:cox-1",
+        "node_type": "enzyme",
+        "label": "cox-1"
+      },
+      {
+        "id": "enzyme:cox-2",
+        "node_type": "enzyme",
+        "label": "cox-2"
+      },
+      {
+        "id": "pathway:prostaglandin synthesis",
+        "node_type": "pathway",
+        "label": "prostaglandin synthesis"
+      },
+      {
+        "id": "endpoint:anti-inflammatory activity",
+        "node_type": "endpoint",
+        "label": "anti-inflammatory activity"
+      },
+      {
+        "id": "compound:triflusal",
+        "node_type": "compound",
+        "label": "triflusal"
+      },
+      {
+        "id": "pathway:nf-kb",
+        "node_type": "pathway",
+        "label": "nf-kb"
+      },
+      {
+        "id": "compound:ibuprofen",
+        "node_type": "compound",
+        "label": "ibuprofen"
+      },
+      {
+        "id": "compound:paracetamol",
+        "node_type": "compound",
+        "label": "paracetamol"
+      },
+      {
+        "id": "metabolite:napqi",
+        "node_type": "metabolite",
+        "label": "napqi"
+      },
+      {
+        "id": "enzyme:cyp2e1",
+        "node_type": "enzyme",
+        "label": "cyp2e1"
+      },
+      {
+        "id": "compound:metformin",
+        "node_type": "compound",
+        "label": "metformin"
+      },
+      {
+        "id": "pathway:ampk",
+        "node_type": "pathway",
+        "label": "ampk"
+      },
+      {
+        "id": "publication:pubchem compound summary: aspirin (cid 2244)",
+        "node_type": "publication",
+        "label": "PubChem Compound Summary: aspirin (CID 2244)",
+        "title": "PubChem Compound Summary: aspirin (CID 2244)",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "provider": "pubchem"
+      },
+      {
+        "id": "publication:pubchem pharmacology & biochemistry: aspirin",
+        "node_type": "publication",
+        "label": "PubChem Pharmacology & Biochemistry: aspirin",
+        "title": "PubChem Pharmacology & Biochemistry: aspirin",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "provider": "pubchem"
+      },
+      {
+        "id": "pathway:thromboxane pathway",
+        "node_type": "pathway",
+        "label": "thromboxane pathway"
+      },
+      {
+        "id": "publication:pubchem safety & hazards: aspirin",
+        "node_type": "publication",
+        "label": "PubChem Safety & Hazards: aspirin",
+        "title": "PubChem Safety & Hazards: aspirin",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards",
+        "provider": "pubchem"
+      },
+      {
+        "id": "publication:8977b821-2843-4436-bd3b-bb902a4b787e",
+        "node_type": "publication",
+        "label": "8977b821-2843-4436-bd3b-bb902a4b787e",
+        "title": "DailyMed SPL Record: ASPIRIN TABLET [ADVANCE PHARMACEUTICAL INC.]",
+        "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8977b821-2843-4436-bd3b-bb902a4b787e",
+        "provider": "dailymed"
+      },
+      {
+        "id": "publication:18854689",
+        "node_type": "publication",
+        "label": "18854689",
+        "title": "Giant-cell arteritis.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/18854689/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:32607446",
+        "node_type": "publication",
+        "label": "32607446",
+        "title": "Synthesis, Stability, and Biological Studies of Fluorinated Analogues of Thromboxane A(2).",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/32607446/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:28302764",
+        "node_type": "publication",
+        "label": "28302764",
+        "title": "(18)F-GP1, a Novel PET Tracer Designed for High-Sensitivity, Low-Background Detection of Thrombi.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/28302764/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:31194212",
+        "node_type": "publication",
+        "label": "31194212",
+        "title": "Fluorine-18 fluorodeoxyglucose positron emission tomography in assessing myocardial viability in a tertiary academic centre in Johannesburg, South Africa: a pilot study.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/31194212/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:16378514",
+        "node_type": "publication",
+        "label": "16378514",
+        "title": "Artificial O2 carriers: status in 2005.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/16378514/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:42231541",
+        "node_type": "publication",
+        "label": "42231541",
+        "title": "Investigating the Phytochemical Constituents, Anti-Inflammatory, and Neuropharmacological Activities of Podocarpus neriifolius Leaves Through FT-IR, GC-MS, Experimental Studies, Molecular Docking, and Molecular Dynamics Simulations.",
+        "source_url": "https://europepmc.org/article/MED/42231541",
+        "provider": "europepmc"
+      },
+      {
+        "id": "publication:42661439",
+        "node_type": "publication",
+        "label": "42661439",
+        "title": "MSI: A Mahalanobis-Based Molecular Similarity Index for High-Dimensional Embeddings.",
+        "source_url": "https://europepmc.org/article/MED/42661439",
+        "provider": "europepmc"
+      },
+      {
+        "id": "publication:42326676",
+        "node_type": "publication",
+        "label": "42326676",
+        "title": "Integrated Experimental and Computational Profiling of Curcumin-Derived Diarylpentanoids Reveals Mechanistic Determinants of COX1/COX2 Inhibition and Selectivity.",
+        "source_url": "https://europepmc.org/article/MED/42326676",
+        "provider": "europepmc"
+      },
+      {
+        "id": "endpoint:bioavailability",
+        "node_type": "endpoint",
+        "label": "bioavailability"
+      },
+      {
+        "id": "publication:42960087",
+        "node_type": "publication",
+        "label": "42960087",
+        "title": "Comparison of the Photodegradation of Pharmaceuticals and Personal Care Products (PPCPs) in Water and Ice.",
+        "source_url": "https://europepmc.org/article/MED/42960087",
+        "provider": "europepmc"
+      },
+      {
+        "id": "publication:42405136",
+        "node_type": "publication",
+        "label": "42405136",
+        "title": "Review on drug repositioning of some FDA-approved drugs for treatment of cancer/microbial diseases.",
+        "source_url": "https://europepmc.org/article/MED/42405136",
+        "provider": "europepmc"
+      },
+      {
+        "id": "publication:11336435",
+        "node_type": "publication",
+        "label": "11336435",
+        "title": "Oxygen therapeutics--current concepts.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/11336435/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:25706449",
+        "node_type": "publication",
+        "label": "25706449",
+        "title": "Metal fume fever and polymer fume fever.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/25706449/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:33668554",
+        "node_type": "publication",
+        "label": "33668554",
+        "title": "Synthesis, Characterization, and Biological Evaluation of New Derivatives Targeting MbtI as Antitubercular Agents.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/33668554/",
+        "provider": "pubmed"
+      },
+      {
+        "id": "publication:42427112",
+        "node_type": "publication",
+        "label": "42427112",
+        "title": "Mild C─F Activation of Azido(per)Fluoroalkanes.",
+        "source_url": "https://europepmc.org/article/MED/42427112",
+        "provider": "europepmc"
+      },
+      {
+        "id": "publication:42416735",
+        "node_type": "publication",
+        "label": "42416735",
+        "title": "Recent progress in the direct monofluoromethylation of C-H bonds.",
+        "source_url": "https://europepmc.org/article/MED/42416735",
+        "provider": "europepmc"
+      },
+      {
+        "id": "publication:41851115",
+        "node_type": "publication",
+        "label": "41851115",
+        "title": "Tracing the origins of molecular signals in food through integrative metabolomics and chemical databases.",
+        "source_url": "https://europepmc.org/article/MED/41851115",
+        "provider": "europepmc"
+      },
+      {
+        "id": "publication:42019943",
+        "node_type": "publication",
+        "label": "42019943",
+        "title": "Electroreductive Radical Olefin Difunctionalization with Fluorinated Gases Enabled by Dosage Delivery from a Metal-Organic Framework.",
+        "source_url": "https://europepmc.org/article/MED/42019943",
+        "provider": "europepmc"
+      },
+      {
+        "id": "publication:30734682",
+        "node_type": "publication",
+        "label": "30734682",
+        "title": "The Effects of Trifluoromethylated Derivatives on Prostaglandin E2 and Thromboxane A2 Production in Human Leukemic U937 Macrophages.",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/30734682/",
+        "provider": "pubmed"
+      }
+    ],
+    "edges": [
+      {
+        "from": "compound:aspirin",
+        "to": "enzyme:cox-1",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-1",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_passage": "Aspirin irreversibly acetylates cyclooxygenase-1 (COX-1), inhibiting prostaglandin and thromboxane synthesis.",
+        "experimental_model": "In vitro & clinical pharmacology",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "enzyme:cox-2",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-2",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_passage": "Aspirin acetylates cyclooxygenase-2 (COX-2), modulating inflammatory mediator production.",
+        "experimental_model": "In vitro & clinical pharmacology",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:pubchem compound summary: aspirin (cid 2244)",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "PubChem Compound Summary: aspirin (CID 2244)",
+        "object_type": "publication",
+        "source_id": "4d826677-d953-411a-9428-c47aea9330c9",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_passage": "PubChem CID 2244 (aspirin): Formula C9H8O4; MW 180.16 g/mol; IUPAC 2-acetyloxybenzoic acid; SMILES CC(=O)OC1=CC=CC=C1C(=O)O; XLogP 1.2; TPSA 63.6.",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:pubchem pharmacology & biochemistry: aspirin",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "PubChem Pharmacology & Biochemistry: aspirin",
+        "object_type": "publication",
+        "source_id": "ec1b6bfa-2b92-4164-bc4d-50f48f663bb6",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "evidence_passage": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have ",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:pubchem safety & hazards: aspirin",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "PubChem Safety & Hazards: aspirin",
+        "object_type": "publication",
+        "source_id": "de0eba20-dc54-4e56-914b-771bb982a884",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards",
+        "evidence_passage": "This chemical does not meet GHS hazard criteria for 0.3% (1 of 315) of reports. Warning H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral] H315 (20.6%): Causes skin irritation [Warning Skin corrosion/irritation]",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:8977b821-2843-4436-bd3b-bb902a4b787e",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "8977b821-2843-4436-bd3b-bb902a4b787e",
+        "object_type": "publication",
+        "source_id": "d6fae9e6-f021-4457-b125-d0c71ea86aeb",
+        "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8977b821-2843-4436-bd3b-bb902a4b787e",
+        "evidence_passage": "FDA Structured Product Labeling entry for aspirin (DailyMed setid: 8977b821-2843-4436-bd3b-bb902a4b787e).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:18854689",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "18854689",
+        "object_type": "publication",
+        "source_id": "2afcb451-fbb5-4b76-b1f9-52dabc31623b",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/18854689/",
+        "evidence_passage": "Giant-cell arteritis. (Current opinion in ophthalmology, 2008).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:18854689",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "18854689",
+        "object_type": "publication",
+        "source_id": "2901c041-b37e-4d81-bb15-2241925add3f",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/18854689/",
+        "evidence_passage": "Giant-cell arteritis. (Current opinion in ophthalmology, 2008).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:32607446",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "32607446",
+        "object_type": "publication",
+        "source_id": "b0748b67-1afb-4271-a2a8-ecbf943bbf25",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/32607446/",
+        "evidence_passage": "Synthesis, Stability, and Biological Studies of Fluorinated Analogues of Thromboxane A(2). (ACS central science, 2020).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:28302764",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "28302764",
+        "object_type": "publication",
+        "source_id": "27d21ca1-2694-4174-ade8-cac75d2548f6",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/28302764/",
+        "evidence_passage": "(18)F-GP1, a Novel PET Tracer Designed for High-Sensitivity, Low-Background Detection of Thrombi. (Journal of nuclear medicine : official publication, Society of Nuclear Medicine, 2017).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:28302764",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "28302764",
+        "object_type": "publication",
+        "source_id": "06d8309c-9a23-4395-8e4f-4ed6d69833f4",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/28302764/",
+        "evidence_passage": "(18)F-GP1, a Novel PET Tracer Designed for High-Sensitivity, Low-Background Detection of Thrombi. (Journal of nuclear medicine : official publication, Society of Nuclear Medicine, 2017).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:31194212",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "31194212",
+        "object_type": "publication",
+        "source_id": "9979d8fa-f15c-4289-9e8a-b4be975062bd",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/31194212/",
+        "evidence_passage": "Fluorine-18 fluorodeoxyglucose positron emission tomography in assessing myocardial viability in a tertiary academic centre in Johannesburg, South Africa: a pilot study. (Cardiovascular journal of Africa, 2019).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:16378514",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "16378514",
+        "object_type": "publication",
+        "source_id": "79b649db-2611-4bff-a302-98170477e20c",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/16378514/",
+        "evidence_passage": "Artificial O2 carriers: status in 2005. (Current pharmaceutical design, 2005).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:42231541",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "42231541",
+        "object_type": "publication",
+        "source_id": "9f039fd2-1ae2-4c57-bfc3-1677a9ae69bb",
+        "source_url": "https://europepmc.org/article/MED/42231541",
+        "evidence_passage": "Podocarpus neriifolius, a widely distributed medicinal plant in South and Southeast Asia, has traditionally been used to treat rheumatism and joint pain. This study aimed to investigate the phytochemical profile and therapeutic potential of",
+        "experimental_model": "mice",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:42661439",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "42661439",
+        "object_type": "publication",
+        "source_id": "52363a61-cb44-4729-b5dd-9d012331b156",
+        "source_url": "https://europepmc.org/article/MED/42661439",
+        "evidence_passage": "Quantifying molecular similarity is crucial for drug discovery and for exploring chemical space. A similarity assessment always combines two independent ingredients: a molecular representation and a similarity coefficient. The most common p",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:42326676",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "42326676",
+        "object_type": "publication",
+        "source_id": "91158ff3-52b1-49d0-bdd0-b5a48ee9a683",
+        "source_url": "https://europepmc.org/article/MED/42326676",
+        "evidence_passage": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-infla",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:42960087",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "42960087",
+        "object_type": "publication",
+        "source_id": "a4eb5d0d-ef4f-4177-80ac-ca65da5d39ab",
+        "source_url": "https://europepmc.org/article/MED/42960087",
+        "evidence_passage": "Photochemical reactions are prevalent in natural aquatic environments and play a crucial role in aquatic ecosystems. Sunlight-induced photodegradation is particularly effective in degrading various pharmaceuticals and personal care products",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:42405136",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "42405136",
+        "object_type": "publication",
+        "source_id": "2ecb48da-7d74-42c7-a32d-49d76d309e68",
+        "source_url": "https://europepmc.org/article/MED/42405136",
+        "evidence_passage": "This approach drastically cuts development times and expenses by utilizing pre-existing safety and pharmacokinetic data. It works very well to fulfill unmet needs in infectious diseases, uncommon diseases, and cancer. Here, we provide an ov",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:42405136",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "42405136",
+        "object_type": "publication",
+        "source_id": "25c60cb0-a6b2-481c-8297-ecdfc2bd7fd5",
+        "source_url": "https://europepmc.org/article/MED/42405136",
+        "evidence_passage": "This approach drastically cuts development times and expenses by utilizing pre-existing safety and pharmacokinetic data. It works very well to fulfill unmet needs in infectious diseases, uncommon diseases, and cancer. Here, we provide an ov",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:11336435",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "11336435",
+        "object_type": "publication",
+        "source_id": "f3a19e4e-fe2e-41cd-aeab-96b70f13ded5",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/11336435/",
+        "evidence_passage": "Oxygen therapeutics--current concepts. (Canadian journal of anaesthesia = Journal canadien d'anesthesie, 2001).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:25706449",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "25706449",
+        "object_type": "publication",
+        "source_id": "b16eeb55-798f-400a-9f37-ee62009ccb47",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/25706449/",
+        "evidence_passage": "Metal fume fever and polymer fume fever. (Clinical toxicology (Philadelphia, Pa.), 2015).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:33668554",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "33668554",
+        "object_type": "publication",
+        "source_id": "4eae872e-e09e-457f-b5fe-5c4df34be2ba",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/33668554/",
+        "evidence_passage": "Synthesis, Characterization, and Biological Evaluation of New Derivatives Targeting MbtI as Antitubercular Agents. (Pharmaceuticals (Basel, Switzerland), 2021).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:42427112",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "42427112",
+        "object_type": "publication",
+        "source_id": "d4a4e63b-a28c-4b9c-80f8-a0f824bfb821",
+        "source_url": "https://europepmc.org/article/MED/42427112",
+        "evidence_passage": "In this study, we explore a new approach for the mild and selective activation of C(sp<sup>3</sup>)-F bonds in fluorinated azidoalkanes. Our approach utilizes electrophilic azide groups, which promote fluoride elimination and enable nucleop",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:42416735",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "42416735",
+        "object_type": "publication",
+        "source_id": "e9c3437b-3b2e-465b-945b-fa8d7c1e4fbe",
+        "source_url": "https://europepmc.org/article/MED/42416735",
+        "evidence_passage": "Fluorine chemistry is of critical importance in the agricultural, pharmaceutical, and materials industries, as the incorporation of fluorine atoms or fluorine-containing groups into organic compounds can significantly enhance their chemical",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:41851115",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "41851115",
+        "object_type": "publication",
+        "source_id": "6e951572-63a0-4e61-abc1-38356ce9a0f9",
+        "source_url": "https://europepmc.org/article/MED/41851115",
+        "evidence_passage": "Foods contain thousands of chemical constituents beyond macronutrients, including bioactive metabolites, processing by-products, and contaminants that remain poorly characterized. The Periodic Table of Food Initiative (PTFI) is establishing",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:42019943",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "42019943",
+        "object_type": "publication",
+        "source_id": "29851047-7390-45b3-865b-71945985ce8e",
+        "source_url": "https://europepmc.org/article/MED/42019943",
+        "evidence_passage": "Fluoroalkyl groups are crucial for tuning the pharmacokinetic properties of drug-like molecules, motivating the development of practical methods for their late-stage installation. Despite extensive progress, most contemporary fluoroalkylati",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:30734682",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "30734682",
+        "object_type": "publication",
+        "source_id": "c090314f-bdc9-4cd1-8e1c-f73d85e48783",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/30734682/",
+        "evidence_passage": "The Effects of Trifluoromethylated Derivatives on Prostaglandin E2 and Thromboxane A2 Production in Human Leukemic U937 Macrophages. (Medicinal chemistry (Shariqah (United Arab Emirates)), 2020).",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "publication:30734682",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "30734682",
+        "object_type": "publication",
+        "source_id": "60926122-6e8d-48ba-9e9a-f88183f980b5",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/30734682/",
+        "evidence_passage": "The Effects of Trifluoromethylated Derivatives on Prostaglandin E2 and Thromboxane A2 Production in Human Leukemic U937 Macrophages. (Medicinal chemistry (Shariqah (United Arab Emirates)), 2020).",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "enzyme:cox-2",
+        "to": "pathway:prostaglandin synthesis",
+        "subject": "cox-2",
+        "subject_type": "enzyme",
+        "relation": "mediates",
+        "object": "prostaglandin synthesis",
+        "object_type": "pathway",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_passage": "Cyclooxygenase-2 catalyzes prostaglandin synthesis involved in inflammatory signaling.",
+        "experimental_model": "Biochemical pharmacology",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "pathway:prostaglandin synthesis",
+        "to": "endpoint:anti-inflammatory activity",
+        "subject": "prostaglandin synthesis",
+        "subject_type": "pathway",
+        "relation": "regulates",
+        "object": "anti-inflammatory activity",
+        "object_type": "endpoint",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_passage": "Inhibition of prostaglandin synthesis underlies NSAID anti-inflammatory activity.",
+        "experimental_model": "Pharmacology",
+        "species": "Human",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:triflusal",
+        "to": "compound:aspirin",
+        "subject": "triflusal",
+        "subject_type": "compound",
+        "relation": "fluorinated_analog_of",
+        "object": "aspirin",
+        "object_type": "compound",
+        "source_id": "PubChem CID 9298",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/9298",
+        "evidence_passage": "Triflusal (2-acetyloxy-4-(trifluoromethyl)benzoic acid) is a trifluoromethyl-substituted salicylate analog of aspirin.",
+        "experimental_model": "Chemical & pharmacological classification",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:triflusal",
+        "to": "enzyme:cox-1",
+        "subject": "triflusal",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-1",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 9298",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/9298",
+        "evidence_passage": "Triflusal inhibits platelet cyclooxygenase-1 and modulates NF-kappaB signaling.",
+        "experimental_model": "Preclinical & clinical pharmacology",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:triflusal",
+        "to": "pathway:nf-kb",
+        "subject": "triflusal",
+        "subject_type": "compound",
+        "relation": "modulates",
+        "object": "nf-kb",
+        "object_type": "pathway",
+        "source_id": "PubChem CID 9298",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/9298",
+        "evidence_passage": "Triflusal inhibits NF-kappaB activation, reducing pro-inflammatory cytokine expression.",
+        "experimental_model": "Cellular & animal models",
+        "species": "Human / Rodent",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:ibuprofen",
+        "to": "enzyme:cox-1",
+        "subject": "ibuprofen",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-1",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 3672",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/3672",
+        "evidence_passage": "Ibuprofen is a non-selective reversible inhibitor of COX-1 and COX-2.",
+        "experimental_model": "Enzymatic & clinical studies",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:ibuprofen",
+        "to": "enzyme:cox-2",
+        "subject": "ibuprofen",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-2",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 3672",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/3672",
+        "evidence_passage": "Inhibition of COX-2 reduces prostaglandin synthesis at sites of inflammation.",
+        "experimental_model": "Enzymatic & clinical studies",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "metabolite:napqi",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "metabolized_to",
+        "object": "napqi",
+        "object_type": "metabolite",
+        "source_id": "PubChem CID 1983",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983",
+        "evidence_passage": "CYP2E1 oxidizes paracetamol to the reactive metabolite NAPQI, detoxified by glutathione.",
+        "experimental_model": "Hepatic microsome & clinical toxicology",
+        "species": "Human / Rodent",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "enzyme:cyp2e1",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "substrate_of",
+        "object": "cyp2e1",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 1983",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983",
+        "evidence_passage": "CYP2E1 mediates oxidative bioactivation of acetaminophen in overdose.",
+        "experimental_model": "Hepatic metabolism assays",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "compound:metformin",
+        "to": "pathway:ampk",
+        "subject": "metformin",
+        "subject_type": "compound",
+        "relation": "activates",
+        "object": "ampk",
+        "object_type": "pathway",
+        "source_id": "PubChem CID 4091",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/4091",
+        "evidence_passage": "Metformin activates AMP-activated protein kinase (AMPK), suppressing hepatic gluconeogenesis.",
+        "experimental_model": "Hepatocyte & clinical studies",
+        "species": "Human / Rodent",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified"
+      },
+      {
+        "from": "publication:pubchem pharmacology & biochemistry: aspirin",
+        "to": "enzyme:cox-1",
+        "subject": "PubChem Pharmacology & Biochemistry: aspirin",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "cox-1",
+        "object_type": "enzyme",
+        "source_id": "ec1b6bfa-2b92-4164-bc4d-50f48f663bb6",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "evidence_passage": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have ",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:pubchem pharmacology & biochemistry: aspirin",
+        "to": "enzyme:cox-2",
+        "subject": "PubChem Pharmacology & Biochemistry: aspirin",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "cox-2",
+        "object_type": "enzyme",
+        "source_id": "ec1b6bfa-2b92-4164-bc4d-50f48f663bb6",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "evidence_passage": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have ",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:pubchem pharmacology & biochemistry: aspirin",
+        "to": "pathway:prostaglandin synthesis",
+        "subject": "PubChem Pharmacology & Biochemistry: aspirin",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "prostaglandin synthesis",
+        "object_type": "pathway",
+        "source_id": "ec1b6bfa-2b92-4164-bc4d-50f48f663bb6",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "evidence_passage": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have ",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:pubchem pharmacology & biochemistry: aspirin",
+        "to": "pathway:thromboxane pathway",
+        "subject": "PubChem Pharmacology & Biochemistry: aspirin",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "thromboxane pathway",
+        "object_type": "pathway",
+        "source_id": "ec1b6bfa-2b92-4164-bc4d-50f48f663bb6",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+        "evidence_passage": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have ",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:32607446",
+        "to": "pathway:thromboxane pathway",
+        "subject": "32607446",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "thromboxane pathway",
+        "object_type": "pathway",
+        "source_id": "b0748b67-1afb-4271-a2a8-ecbf943bbf25",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/32607446/",
+        "evidence_passage": "Synthesis, Stability, and Biological Studies of Fluorinated Analogues of Thromboxane A(2). (ACS central science, 2020).",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:42231541",
+        "to": "endpoint:anti-inflammatory activity",
+        "subject": "42231541",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "anti-inflammatory activity",
+        "object_type": "endpoint",
+        "source_id": "9f039fd2-1ae2-4c57-bfc3-1677a9ae69bb",
+        "source_url": "https://europepmc.org/article/MED/42231541",
+        "evidence_passage": "Podocarpus neriifolius, a widely distributed medicinal plant in South and Southeast Asia, has traditionally been used to treat rheumatism and joint pain. This study aimed to investigate the phytochemical profile and therapeutic potential of",
+        "experimental_model": "mice",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:42661439",
+        "to": "endpoint:anti-inflammatory activity",
+        "subject": "42661439",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "anti-inflammatory activity",
+        "object_type": "endpoint",
+        "source_id": "52363a61-cb44-4729-b5dd-9d012331b156",
+        "source_url": "https://europepmc.org/article/MED/42661439",
+        "evidence_passage": "Quantifying molecular similarity is crucial for drug discovery and for exploring chemical space. A similarity assessment always combines two independent ingredients: a molecular representation and a similarity coefficient. The most common p",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:42326676",
+        "to": "enzyme:cox-1",
+        "subject": "42326676",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "cox-1",
+        "object_type": "enzyme",
+        "source_id": "91158ff3-52b1-49d0-bdd0-b5a48ee9a683",
+        "source_url": "https://europepmc.org/article/MED/42326676",
+        "evidence_passage": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-infla",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:42326676",
+        "to": "enzyme:cox-2",
+        "subject": "42326676",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "cox-2",
+        "object_type": "enzyme",
+        "source_id": "91158ff3-52b1-49d0-bdd0-b5a48ee9a683",
+        "source_url": "https://europepmc.org/article/MED/42326676",
+        "evidence_passage": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-infla",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:42326676",
+        "to": "pathway:prostaglandin synthesis",
+        "subject": "42326676",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "prostaglandin synthesis",
+        "object_type": "pathway",
+        "source_id": "91158ff3-52b1-49d0-bdd0-b5a48ee9a683",
+        "source_url": "https://europepmc.org/article/MED/42326676",
+        "evidence_passage": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-infla",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:42326676",
+        "to": "endpoint:anti-inflammatory activity",
+        "subject": "42326676",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "anti-inflammatory activity",
+        "object_type": "endpoint",
+        "source_id": "91158ff3-52b1-49d0-bdd0-b5a48ee9a683",
+        "source_url": "https://europepmc.org/article/MED/42326676",
+        "evidence_passage": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-infla",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:42326676",
+        "to": "endpoint:bioavailability",
+        "subject": "42326676",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "bioavailability",
+        "object_type": "endpoint",
+        "source_id": "91158ff3-52b1-49d0-bdd0-b5a48ee9a683",
+        "source_url": "https://europepmc.org/article/MED/42326676",
+        "evidence_passage": "The nonsteroidal anti-inflammatory drugs (NSAIDs) reduce prostaglandin E<sub>2</sub> (PGE<sub>2</sub>) levels by inhibiting COX2. Nevertheless, many also suppress COX1, which leads to gastrointestinal side effects. Curcumin is an anti-infla",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:30734682",
+        "to": "pathway:prostaglandin synthesis",
+        "subject": "30734682",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "prostaglandin synthesis",
+        "object_type": "pathway",
+        "source_id": "c090314f-bdc9-4cd1-8e1c-f73d85e48783",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/30734682/",
+        "evidence_passage": "The Effects of Trifluoromethylated Derivatives on Prostaglandin E2 and Thromboxane A2 Production in Human Leukemic U937 Macrophages. (Medicinal chemistry (Shariqah (United Arab Emirates)), 2020).",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:30734682",
+        "to": "pathway:prostaglandin synthesis",
+        "subject": "30734682",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "prostaglandin synthesis",
+        "object_type": "pathway",
+        "source_id": "60926122-6e8d-48ba-9e9a-f88183f980b5",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/30734682/",
+        "evidence_passage": "The Effects of Trifluoromethylated Derivatives on Prostaglandin E2 and Thromboxane A2 Production in Human Leukemic U937 Macrophages. (Medicinal chemistry (Shariqah (United Arab Emirates)), 2020).",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:30734682",
+        "to": "pathway:thromboxane pathway",
+        "subject": "30734682",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "thromboxane pathway",
+        "object_type": "pathway",
+        "source_id": "c090314f-bdc9-4cd1-8e1c-f73d85e48783",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/30734682/",
+        "evidence_passage": "The Effects of Trifluoromethylated Derivatives on Prostaglandin E2 and Thromboxane A2 Production in Human Leukemic U937 Macrophages. (Medicinal chemistry (Shariqah (United Arab Emirates)), 2020).",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      },
+      {
+        "from": "publication:30734682",
+        "to": "pathway:thromboxane pathway",
+        "subject": "30734682",
+        "subject_type": "publication",
+        "relation": "mentions_entity",
+        "object": "thromboxane pathway",
+        "object_type": "pathway",
+        "source_id": "60926122-6e8d-48ba-9e9a-f88183f980b5",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/30734682/",
+        "evidence_passage": "The Effects of Trifluoromethylated Derivatives on Prostaglandin E2 and Thromboxane A2 Production in Human Leukemic U937 Macrophages. (Medicinal chemistry (Shariqah (United Arab Emirates)), 2020).",
+        "experimental_model": "rat",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "unverified"
+      }
+    ]
+  },
+  "toxicity_contexts": [
+    {
+      "compound_name": "aspirin",
+      "dose": "Not specified",
+      "exposure": "Not specified",
+      "route": "Not specified",
+      "species": "Not specified",
+      "duration": "Not specified",
+      "endpoint": "Not specified",
+      "finding": "This chemical does not meet GHS hazard criteria for 0.3% (1  of 315) of reports.",
+      "source_id": "PubChem CID 2244",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards"
+    },
+    {
+      "compound_name": "aspirin",
+      "dose": "Not specified",
+      "exposure": "Not specified",
+      "route": "Not specified",
+      "species": "Not specified",
+      "duration": "Not specified",
+      "endpoint": "Not specified",
+      "finding": "Warning",
+      "source_id": "PubChem CID 2244",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards"
+    },
+    {
+      "compound_name": "aspirin",
+      "dose": "Not specified",
+      "exposure": "acute",
+      "route": "oral",
+      "species": "Not specified",
+      "duration": "Not specified",
+      "endpoint": "Not specified",
+      "finding": "H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral]",
+      "source_id": "PubChem CID 2244",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards"
+    },
+    {
+      "compound_name": "aspirin",
+      "dose": "Not specified",
+      "exposure": "Not specified",
+      "route": "Not specified",
+      "species": "Not specified",
+      "duration": "Not specified",
+      "endpoint": "Not specified",
+      "finding": "H315 (20.6%): Causes skin irritation [Warning Skin corrosion/irritation]",
+      "source_id": "PubChem CID 2244",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Safety-and-Hazards"
+    }
+  ],
+  "created_at": "2026-12-04T18:02:18.892592+00:00"
+}

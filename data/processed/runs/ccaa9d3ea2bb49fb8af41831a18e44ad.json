@@ -1,0 +1,236 @@
+{
+  "request_id": "ccaa9d3ea2bb49fb8af41831a18e44ad",
+  "question": "How does paracetamol work?",
+  "status": "APPROVED",
+  "answer": "Paracetamol inhibits COX.",
+  "retrieval_assessment": {
+    "status": "RETRIEVAL_RELEVANT_REVIEW_REQUIRED",
+    "topic": "mechanism"
+  },
+  "evidence": [
+    {
+      "evidence_id": "ev1",
+      "source": "test.pdf",
+      "source_id": "ev1",
+      "run_id": "ccaa9d3ea2bb49fb8af41831a18e44ad"
+    }
+  ],
+  "interpretation": {
+    "method_calls": {},
+    "status": "COMPLETED",
+    "claims": [
+      {
+        "method_calls": {},
+        "claim_id": "c1",
+        "text": "Paracetamol inhibits COX",
+        "evidence_ids": [
+          "ev1"
+        ]
+      }
+    ]
+  },
+  "verification": {
+    "status": "COMPLETED",
+    "claims": []
+  },
+  "judgment": {
+    "method_calls": {},
+    "status": "APPROVED",
+    "answer": "Paracetamol inhibits COX.",
+    "claims": [],
+    "reasons": []
+  },
+  "stage_errors": {},
+  "audit_path": "C:\\Users\\Surendra Babu\\Downloads\\DrugCo\\data\\processed\\runs\\ccaa9d3ea2bb49fb8af41831a18e44ad.json",
+  "stage_timings_ms": {
+    "agent0": 0,
+    "agent1": 0,
+    "agent2": 0,
+    "agent3": 0,
+    "agent4": 0,
+    "total": 2
+  },
+  "workflow": "B",
+  "compound_name": "paracetamol",
+  "compound_cid": null,
+  "compound_smiles": null,
+  "compound_formula": null,
+  "compound_mw": null,
+  "compound_inchikey": null,
+  "compounds": [
+    "paracetamol"
+  ],
+  "structure_png_b64": null,
+  "source_records": [],
+  "source_status": {},
+  "evidence_validation_score": {
+    "method_calls": {}
+  },
+  "answer_relevance_score": {
+    "method_calls": {}
+  },
+  "claim_verdicts": [],
+  "router_result": {
+    "original_query": "How does paracetamol work?",
+    "compound_name": "paracetamol",
+    "intent_type": "MECHANISM_QUERY",
+    "workflow": "B",
+    "confidence": 0.85,
+    "is_ambiguous": false,
+    "ambiguity_reason": null,
+    "routing_rationale": "Mechanism/pharmacology investigation routed to Workflow B.",
+    "compounds": [
+      "paracetamol"
+    ],
+    "compound_synonyms": {
+      "paracetamol": [
+        "acetaminophen",
+        "apap"
+      ]
+    },
+    "parent_compound": null,
+    "proposed_modification": null,
+    "modification_position": null,
+    "comparator": null,
+    "structure_resolution_status": "resolved",
+    "excipients": [],
+    "proposed_effects": [],
+    "targets_pathways": [],
+    "experimental_context": [],
+    "requested_outputs": [
+      "scientific evidence summary"
+    ],
+    "comparison_requested": false,
+    "combination_requested": false
+  },
+  "intent_type": "MECHANISM_QUERY",
+  "evidence_package": {
+    "original_hypothesis": "How does paracetamol work?",
+    "router_extraction": {
+      "original_query": "How does paracetamol work?",
+      "compound_name": "paracetamol",
+      "intent_type": "MECHANISM_QUERY",
+      "workflow": "B",
+      "confidence": 0.85,
+      "is_ambiguous": false,
+      "ambiguity_reason": null,
+      "routing_rationale": "Mechanism/pharmacology investigation routed to Workflow B.",
+      "compounds": [
+        "paracetamol"
+      ],
+      "compound_synonyms": {
+        "paracetamol": [
+          "acetaminophen",
+          "apap"
+        ]
+      },
+      "parent_compound": null,
+      "proposed_modification": null,
+      "modification_position": null,
+      "comparator": null,
+      "structure_resolution_status": "resolved",
+      "excipients": [],
+      "proposed_effects": [],
+      "targets_pathways": [],
+      "experimental_context": [],
+      "requested_outputs": [
+        "scientific evidence summary"
+      ],
+      "comparison_requested": false,
+      "combination_requested": false
+    },
+    "compounds": {},
+    "direct_studies": [
+      {
+        "record_id": "ev1",
+        "provider": "legacy_retriever",
+        "source_url": "",
+        "title": "test.pdf",
+        "content": "",
+        "compound_name": "paracetamol",
+        "run_id": "ccaa9d3ea2bb49fb8af41831a18e44ad",
+        "pmid": null,
+        "pmc_id": null,
+        "pubchem_cid": null,
+        "spl_setid": null,
+        "retrieved_at": "",
+        "content_hash": "",
+        "relevance_score": 0.0,
+        "evidence_tier": "direct_hypothesis",
+        "evidence_directness": "unknown",
+        "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+        "stance": "neutral",
+        "experimental_model": "",
+        "metadata": {}
+      }
+    ],
+    "individual_compound_studies": [],
+    "related_studies": [],
+    "kg_guided_studies": [],
+    "graph_paths": [],
+    "graph_edges": [],
+    "supporting_findings": [],
+    "contradicting_findings": [],
+    "neutral_findings": [],
+    "toxicity_contexts": [],
+    "relevance_rationale": [],
+    "coverage": {
+      "compounds_covered": [],
+      "compounds_missing": [],
+      "direct_evidence_found": true,
+      "endpoints_covered": [],
+      "experimental_models_present": false,
+      "supporting_count": 0,
+      "contradicting_count": 0,
+      "graph_fallback_triggered": false,
+      "missing_information": [],
+      "sufficiency_status": "PARTIAL"
+    },
+    "source_status": {},
+    "adapter_errors": {},
+    "retrieved_at": "",
+    "run_id": "ccaa9d3ea2bb49fb8af41831a18e44ad",
+    "study_compounds": []
+  },
+  "graph_data": null,
+  "toxicity_contexts": [],
+  "execution_path": [
+    {
+      "stage": "agent0",
+      "status": "completed",
+      "workflow": "B"
+    },
+    {
+      "stage": "routing",
+      "status": "validated",
+      "selected_mode": "hypothesis"
+    },
+    {
+      "stage": "agent1",
+      "status": "completed",
+      "mode": "hypothesis"
+    },
+    {
+      "stage": "agent2",
+      "status": "completed"
+    },
+    {
+      "stage": "agent3",
+      "status": "completed"
+    },
+    {
+      "stage": "agent4",
+      "status": "completed"
+    }
+  ],
+  "relevance_score": {
+    "method_calls": {}
+  },
+  "decision_score": {
+    "method_calls": {}
+  },
+  "score_breakdown": {
+    "method_calls": {}
+  },
+  "created_at": "2026-12-06T16:24:11.058472+00:00"
+}

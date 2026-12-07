@@ -8,3 +8,4 @@ python-dotenv==1.2.4
 rdkit==2026.9.1
 Pillow==13.0.0
 streamlit==1.66.1
+networkx==3.7

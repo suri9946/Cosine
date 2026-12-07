@@ -1,0 +1,628 @@
+{
+  "request_id": "3d64f2d9dbd64e32bce206f32ad6d6c9",
+  "question": "What is metformin?",
+  "status": "COMPLETED",
+  "answer": "**Metformin** (PubChem CID 4091): Formula `C4H11N5`, Molecular Weight `129.16 g/mol`, SMILES `CN(C)C(=N)NC(=N)N`.\n\nDailyMed Product Label: UNAVAILABLE — No FDA SPL label found.",
+  "retrieval_assessment": {
+    "status": "RETRIEVAL_RELEVANT_REVIEW_REQUIRED",
+    "reason": "Retrieved 1 ranked source record(s) from pubchem.",
+    "evidence_count": 1,
+    "providers": [
+      "pubchem"
+    ]
+  },
+  "evidence": [
+    {
+      "evidence_id": "42e5bc02-cd65-4d45-8762-0bded7a922df",
+      "chunk_id": "42e5bc02-cd65-4d45-8762-0bded7a922df",
+      "rank": 1,
+      "source": "PubChem Compound Summary: metformin (CID 4091)",
+      "source_title": "PubChem Compound Summary: metformin (CID 4091)",
+      "source_id": "42e5bc02-cd65-4d45-8762-0bded7a922df",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/4091",
+      "section": "properties",
+      "page": null,
+      "text": "PubChem CID 4091 (metformin): Formula C4H11N5; MW 129.16 g/mol; IUPAC None; SMILES CN(C)C(=N)NC(=N)N; XLogP None; TPSA None.",
+      "content": "PubChem CID 4091 (metformin): Formula C4H11N5; MW 129.16 g/mol; IUPAC None; SMILES CN(C)C(=N)NC(=N)N; XLogP None; TPSA None.",
+      "compound_name": "metformin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 4091,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-06T16:39:43.143019+00:00",
+      "content_hash": "06297e0dc1eacb8dc314bb9df3187ec79bbc90ddefc48cc3253ae4107e10812d",
+      "relevance_score": 2.7844,
+      "evidence_tier": "individual_compound",
+      "evidence_directness": "unknown",
+      "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+      "stance": "neutral",
+      "experimental_model": ""
+    }
+  ],
+  "interpretation": null,
+  "verification": null,
+  "judgment": null,
+  "stage_errors": {},
+  "audit_path": "C:\\Users\\Surendra Babu\\Downloads\\DrugCo\\data\\processed\\runs\\3d64f2d9dbd64e32bce206f32ad6d6c9.json",
+  "stage_timings_ms": {
+    "agent0": 0,
+    "agent1": 1,
+    "total": 1
+  },
+  "workflow": "A",
+  "compound_name": "metformin",
+  "compound_cid": 4091,
+  "compound_smiles": "CN(C)C(=N)NC(=N)N",
+  "compound_formula": "C4H11N5",
+  "compound_mw": 129.16,
+  "compound_inchikey": "XZWYZCKEXWPOFF-UHFFFAOYSA-N",
+  "compounds": [
+    "metformin"
+  ],
+  "structure_png_b64": null,
+  "source_records": [
+    {
+      "record_id": "42e5bc02-cd65-4d45-8762-0bded7a922df",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/4091",
+      "title": "PubChem Compound Summary: metformin (CID 4091)",
+      "content": "PubChem CID 4091 (metformin): Formula C4H11N5; MW 129.16 g/mol; IUPAC None; SMILES CN(C)C(=N)NC(=N)N; XLogP None; TPSA None.",
+      "compound_name": "metformin",
+      "run_id": "3d64f2d9dbd64e32bce206f32ad6d6c9",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 4091,
+      "spl_setid": null,
+      "retrieved_at": "2026-12-06T16:39:43.143019+00:00",
+      "content_hash": "06297e0dc1eacb8dc314bb9df3187ec79bbc90ddefc48cc3253ae4107e10812d",
+      "relevance_score": 2.7844,
+      "evidence_tier": "individual_compound",
+      "evidence_directness": "unknown",
+      "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+      "stance": "neutral",
+      "experimental_model": "",
+      "metadata": {
+        "section": "properties"
+      }
+    }
+  ],
+  "source_status": {
+    "pubchem": "AVAILABLE",
+    "dailymed": "UNAVAILABLE"
+  },
+  "evidence_validation_score": null,
+  "answer_relevance_score": null,
+  "claim_verdicts": [],
+  "router_result": {
+    "original_query": "What is metformin?",
+    "compound_name": "metformin",
+    "intent_type": "COMPOUND_LOOKUP",
+    "workflow": "A",
+    "confidence": 0.92,
+    "is_ambiguous": false,
+    "ambiguity_reason": null,
+    "routing_rationale": "Factual/chemical lookup with identified compound routed to Workflow A (no Ollama).",
+    "compounds": [
+      "metformin"
+    ],
+    "compound_synonyms": {
+      "metformin": [
+        "glucophage"
+      ]
+    },
+    "parent_compound": null,
+    "proposed_modification": null,
+    "modification_position": null,
+    "comparator": null,
+    "structure_resolution_status": "resolved",
+    "excipients": [],
+    "proposed_effects": [],
+    "targets_pathways": [],
+    "experimental_context": [],
+    "requested_outputs": [
+      "scientific evidence summary"
+    ],
+    "comparison_requested": false,
+    "combination_requested": false
+  },
+  "intent_type": "COMPOUND_LOOKUP",
+  "evidence_package": {
+    "original_hypothesis": "What is metformin?",
+    "router_extraction": {
+      "original_query": "What is metformin?",
+      "compound_name": "metformin",
+      "intent_type": "COMPOUND_LOOKUP",
+      "workflow": "A",
+      "confidence": 0.92,
+      "is_ambiguous": false,
+      "ambiguity_reason": null,
+      "routing_rationale": "Factual/chemical lookup with identified compound routed to Workflow A (no Ollama).",
+      "compounds": [
+        "metformin"
+      ],
+      "compound_synonyms": {
+        "metformin": [
+          "glucophage"
+        ]
+      },
+      "parent_compound": null,
+      "proposed_modification": null,
+      "modification_position": null,
+      "comparator": null,
+      "structure_resolution_status": "resolved",
+      "excipients": [],
+      "proposed_effects": [],
+      "targets_pathways": [],
+      "experimental_context": [],
+      "requested_outputs": [
+        "scientific evidence summary"
+      ],
+      "comparison_requested": false,
+      "combination_requested": false
+    },
+    "compounds": {
+      "metformin": {
+        "pubchem": {
+          "found": true,
+          "compound_name": "metformin",
+          "cid": 4091,
+          "molecular_formula": "C4H11N5",
+          "molecular_weight": 129.16,
+          "canonical_smiles": "CN(C)C(=N)NC(=N)N",
+          "inchikey": "XZWYZCKEXWPOFF-UHFFFAOYSA-N"
+        },
+        "dailymed": {
+          "label_status": "UNAVAILABLE",
+          "drug_name": "test"
+        },
+        "run_id": "3d64f2d9dbd64e32bce206f32ad6d6c9",
+        "pubchem_source_ids": [
+          "42e5bc02-cd65-4d45-8762-0bded7a922df"
+        ],
+        "dailymed_source_ids": []
+      }
+    },
+    "direct_studies": [],
+    "individual_compound_studies": [
+      {
+        "record_id": "42e5bc02-cd65-4d45-8762-0bded7a922df",
+        "provider": "pubchem",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/4091",
+        "title": "PubChem Compound Summary: metformin (CID 4091)",
+        "content": "PubChem CID 4091 (metformin): Formula C4H11N5; MW 129.16 g/mol; IUPAC None; SMILES CN(C)C(=N)NC(=N)N; XLogP None; TPSA None.",
+        "compound_name": "metformin",
+        "run_id": "3d64f2d9dbd64e32bce206f32ad6d6c9",
+        "pmid": null,
+        "pmc_id": null,
+        "pubchem_cid": 4091,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-06T16:39:43.143019+00:00",
+        "content_hash": "06297e0dc1eacb8dc314bb9df3187ec79bbc90ddefc48cc3253ae4107e10812d",
+        "relevance_score": 2.7844,
+        "evidence_tier": "individual_compound",
+        "evidence_directness": "unknown",
+        "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+        "stance": "neutral",
+        "experimental_model": "",
+        "metadata": {
+          "section": "properties"
+        }
+      }
+    ],
+    "related_studies": [],
+    "kg_guided_studies": [],
+    "graph_paths": [],
+    "graph_edges": [],
+    "supporting_findings": [],
+    "contradicting_findings": [],
+    "neutral_findings": [
+      {
+        "record_id": "42e5bc02-cd65-4d45-8762-0bded7a922df",
+        "provider": "pubchem",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/4091",
+        "title": "PubChem Compound Summary: metformin (CID 4091)",
+        "content": "PubChem CID 4091 (metformin): Formula C4H11N5; MW 129.16 g/mol; IUPAC None; SMILES CN(C)C(=N)NC(=N)N; XLogP None; TPSA None.",
+        "compound_name": "metformin",
+        "run_id": "3d64f2d9dbd64e32bce206f32ad6d6c9",
+        "pmid": null,
+        "pmc_id": null,
+        "pubchem_cid": 4091,
+        "spl_setid": null,
+        "retrieved_at": "2026-12-06T16:39:43.143019+00:00",
+        "content_hash": "06297e0dc1eacb8dc314bb9df3187ec79bbc90ddefc48cc3253ae4107e10812d",
+        "relevance_score": 2.7844,
+        "evidence_tier": "individual_compound",
+        "evidence_directness": "unknown",
+        "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+        "stance": "neutral",
+        "experimental_model": "",
+        "metadata": {
+          "section": "properties"
+        }
+      }
+    ],
+    "toxicity_contexts": [],
+    "relevance_rationale": [
+      "Prioritized 1 records across 2 adapters; direct_evidence_found=False, kg_fallback_triggered=False."
+    ],
+    "coverage": {
+      "compounds_covered": [
+        "metformin"
+      ],
+      "compounds_missing": [],
+      "direct_evidence_found": false,
+      "endpoints_covered": [],
+      "experimental_models_present": false,
+      "supporting_count": 0,
+      "contradicting_count": 0,
+      "graph_fallback_triggered": false,
+      "missing_information": [
+        "No EXACT_DIRECT_EVIDENCE retrieved; only indirect/related or compound-mention records available."
+      ],
+      "sufficiency_status": "PARTIAL"
+    },
+    "source_status": {
+      "pubchem": "AVAILABLE",
+      "dailymed": "UNAVAILABLE"
+    },
+    "adapter_errors": {},
+    "retrieved_at": "2026-12-06T16:39:43.144025+00:00",
+    "run_id": "3d64f2d9dbd64e32bce206f32ad6d6c9",
+    "study_compounds": [
+      {
+        "run_id": "3d64f2d9dbd64e32bce206f32ad6d6c9",
+        "evidence_id": "42e5bc02-cd65-4d45-8762-0bded7a922df",
+        "compound_name": "metformin",
+        "role": "mentioned",
+        "resolution_status": "resolved",
+        "pubchem_cid": 4091,
+        "inchikey": "XZWYZCKEXWPOFF-UHFFFAOYSA-N",
+        "smiles": "CN(C)C(=N)NC(=N)N",
+        "structure_png_b64": null,
+        "structure_source_url": null,
+        "evidence_excerpt": "PubChem Compound Summary: metformin (CID 4091) PubChem CID 4091 (metformin): Formula C4H11N5; MW 129.16 g/mol; IUPAC None; SMILES CN(C)C(=N)NC(=N)N; XLogP  … PubChem Compound Summary: metformin (CID 4091) PubChem CID 4091 (metformin): Formula C4H11N5; MW 129.16 g/mol; IUPAC None; SMILES CN(C)C(=N)NC(=N)N; XLogP None; TPSA None."
+      }
+    ]
+  },
+  "graph_data": {
+    "schema_version": 3,
+    "node_count": 14,
+    "edge_count": 13,
+    "nodes": [
+      {
+        "id": "compound:aspirin",
+        "node_type": "compound",
+        "label": "aspirin"
+      },
+      {
+        "id": "enzyme:cox-1",
+        "node_type": "enzyme",
+        "label": "cox-1"
+      },
+      {
+        "id": "enzyme:cox-2",
+        "node_type": "enzyme",
+        "label": "cox-2"
+      },
+      {
+        "id": "pathway:prostaglandin synthesis",
+        "node_type": "pathway",
+        "label": "prostaglandin synthesis"
+      },
+      {
+        "id": "endpoint:anti-inflammatory activity",
+        "node_type": "endpoint",
+        "label": "anti-inflammatory activity"
+      },
+      {
+        "id": "compound:triflusal",
+        "node_type": "compound",
+        "label": "triflusal"
+      },
+      {
+        "id": "pathway:nf-kb",
+        "node_type": "pathway",
+        "label": "nf-kb"
+      },
+      {
+        "id": "compound:ibuprofen",
+        "node_type": "compound",
+        "label": "ibuprofen"
+      },
+      {
+        "id": "compound:paracetamol",
+        "node_type": "compound",
+        "label": "paracetamol"
+      },
+      {
+        "id": "metabolite:napqi",
+        "node_type": "metabolite",
+        "label": "napqi"
+      },
+      {
+        "id": "enzyme:cyp2e1",
+        "node_type": "enzyme",
+        "label": "cyp2e1"
+      },
+      {
+        "id": "compound:metformin",
+        "node_type": "compound",
+        "label": "metformin"
+      },
+      {
+        "id": "pathway:ampk",
+        "node_type": "pathway",
+        "label": "ampk"
+      },
+      {
+        "id": "publication:pubchem compound summary: metformin (cid 4091)",
+        "node_type": "publication",
+        "label": "PubChem Compound Summary: metformin (CID 4091)",
+        "title": "PubChem Compound Summary: metformin (CID 4091)",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/4091",
+        "provider": "pubchem"
+      }
+    ],
+    "edges": [
+      {
+        "from": "compound:aspirin",
+        "to": "enzyme:cox-1",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-1",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_passage": "Aspirin irreversibly acetylates cyclooxygenase-1 (COX-1), inhibiting prostaglandin and thromboxane synthesis.",
+        "experimental_model": "In vitro & clinical pharmacology",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "3d64f2d9dbd64e32bce206f32ad6d6c9"
+      },
+      {
+        "from": "compound:aspirin",
+        "to": "enzyme:cox-2",
+        "subject": "aspirin",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-2",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_passage": "Aspirin acetylates cyclooxygenase-2 (COX-2), modulating inflammatory mediator production.",
+        "experimental_model": "In vitro & clinical pharmacology",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "3d64f2d9dbd64e32bce206f32ad6d6c9"
+      },
+      {
+        "from": "enzyme:cox-2",
+        "to": "pathway:prostaglandin synthesis",
+        "subject": "cox-2",
+        "subject_type": "enzyme",
+        "relation": "mediates",
+        "object": "prostaglandin synthesis",
+        "object_type": "pathway",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_passage": "Cyclooxygenase-2 catalyzes prostaglandin synthesis involved in inflammatory signaling.",
+        "experimental_model": "Biochemical pharmacology",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "3d64f2d9dbd64e32bce206f32ad6d6c9"
+      },
+      {
+        "from": "pathway:prostaglandin synthesis",
+        "to": "endpoint:anti-inflammatory activity",
+        "subject": "prostaglandin synthesis",
+        "subject_type": "pathway",
+        "relation": "regulates",
+        "object": "anti-inflammatory activity",
+        "object_type": "endpoint",
+        "source_id": "PubChem CID 2244",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+        "evidence_passage": "Inhibition of prostaglandin synthesis underlies NSAID anti-inflammatory activity.",
+        "experimental_model": "Pharmacology",
+        "species": "Human",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "3d64f2d9dbd64e32bce206f32ad6d6c9"
+      },
+      {
+        "from": "compound:triflusal",
+        "to": "compound:aspirin",
+        "subject": "triflusal",
+        "subject_type": "compound",
+        "relation": "fluorinated_analog_of",
+        "object": "aspirin",
+        "object_type": "compound",
+        "source_id": "PubChem CID 9458",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/9458",
+        "evidence_passage": "Triflusal (2-acetyloxy-4-(trifluoromethyl)benzoic acid) is a trifluoromethyl-substituted salicylate analog of aspirin.",
+        "experimental_model": "Chemical & pharmacological classification",
+        "species": "Human",
+        "evidence_type": "curated_structural",
+        "verification_status": "verified",
+        "run_id": "3d64f2d9dbd64e32bce206f32ad6d6c9"
+      },
+      {
+        "from": "compound:triflusal",
+        "to": "enzyme:cox-1",
+        "subject": "triflusal",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-1",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 9458",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/9458",
+        "evidence_passage": "Triflusal inhibits platelet cyclooxygenase-1 and modulates NF-kappaB signaling.",
+        "experimental_model": "Preclinical & clinical pharmacology",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "3d64f2d9dbd64e32bce206f32ad6d6c9"
+      },
+      {
+        "from": "compound:triflusal",
+        "to": "pathway:nf-kb",
+        "subject": "triflusal",
+        "subject_type": "compound",
+        "relation": "modulates",
+        "object": "nf-kb",
+        "object_type": "pathway",
+        "source_id": "PubChem CID 9458",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/9458",
+        "evidence_passage": "Triflusal inhibits NF-kappaB activation, reducing pro-inflammatory cytokine expression.",
+        "experimental_model": "Cellular & animal models",
+        "species": "Human / Rodent",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "3d64f2d9dbd64e32bce206f32ad6d6c9"
+      },
+      {
+        "from": "compound:ibuprofen",
+        "to": "enzyme:cox-1",
+        "subject": "ibuprofen",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-1",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 3672",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/3672",
+        "evidence_passage": "Ibuprofen is a non-selective reversible inhibitor of COX-1 and COX-2.",
+        "experimental_model": "Enzymatic & clinical studies",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "3d64f2d9dbd64e32bce206f32ad6d6c9"
+      },
+      {
+        "from": "compound:ibuprofen",
+        "to": "enzyme:cox-2",
+        "subject": "ibuprofen",
+        "subject_type": "compound",
+        "relation": "inhibits",
+        "object": "cox-2",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 3672",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/3672",
+        "evidence_passage": "Inhibition of COX-2 reduces prostaglandin synthesis at sites of inflammation.",
+        "experimental_model": "Enzymatic & clinical studies",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "3d64f2d9dbd64e32bce206f32ad6d6c9"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "metabolite:napqi",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "metabolized_to",
+        "object": "napqi",
+        "object_type": "metabolite",
+        "source_id": "PubChem CID 1983",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983",
+        "evidence_passage": "CYP2E1 oxidizes paracetamol to the reactive metabolite NAPQI, detoxified by glutathione.",
+        "experimental_model": "Hepatic microsome & clinical toxicology",
+        "species": "Human / Rodent",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "3d64f2d9dbd64e32bce206f32ad6d6c9"
+      },
+      {
+        "from": "compound:paracetamol",
+        "to": "enzyme:cyp2e1",
+        "subject": "paracetamol",
+        "subject_type": "compound",
+        "relation": "substrate_of",
+        "object": "cyp2e1",
+        "object_type": "enzyme",
+        "source_id": "PubChem CID 1983",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983",
+        "evidence_passage": "CYP2E1 mediates oxidative bioactivation of acetaminophen in overdose.",
+        "experimental_model": "Hepatic metabolism assays",
+        "species": "Human",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "3d64f2d9dbd64e32bce206f32ad6d6c9"
+      },
+      {
+        "from": "compound:metformin",
+        "to": "pathway:ampk",
+        "subject": "metformin",
+        "subject_type": "compound",
+        "relation": "activates",
+        "object": "ampk",
+        "object_type": "pathway",
+        "source_id": "PubChem CID 4091",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/4091",
+        "evidence_passage": "Metformin activates AMP-activated protein kinase (AMPK), suppressing hepatic gluconeogenesis.",
+        "experimental_model": "Hepatocyte & clinical studies",
+        "species": "Human / Rodent",
+        "evidence_type": "direct_experimental",
+        "verification_status": "verified",
+        "run_id": "3d64f2d9dbd64e32bce206f32ad6d6c9"
+      },
+      {
+        "from": "compound:metformin",
+        "to": "publication:pubchem compound summary: metformin (cid 4091)",
+        "subject": "metformin",
+        "subject_type": "compound",
+        "relation": "documented_in",
+        "object": "PubChem Compound Summary: metformin (CID 4091)",
+        "object_type": "publication",
+        "source_id": "42e5bc02-cd65-4d45-8762-0bded7a922df",
+        "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/4091",
+        "evidence_passage": "PubChem CID 4091 (metformin): Formula C4H11N5; MW 129.16 g/mol; IUPAC None; SMILES CN(C)C(=N)NC(=N)N; XLogP None; TPSA None.",
+        "experimental_model": "Not specified",
+        "species": "Not specified",
+        "evidence_type": "indirect_mechanistic",
+        "verification_status": "verified",
+        "run_id": "3d64f2d9dbd64e32bce206f32ad6d6c9"
+      }
+    ]
+  },
+  "toxicity_contexts": [],
+  "execution_path": [
+    {
+      "stage": "agent0",
+      "status": "completed",
+      "workflow": "A"
+    },
+    {
+      "stage": "routing",
+      "status": "validated",
+      "selected_mode": "factual"
+    },
+    {
+      "stage": "agent1",
+      "status": "completed",
+      "mode": "factual"
+    },
+    {
+      "stage": "agent2",
+      "status": "skipped",
+      "reason": "workflow_a"
+    },
+    {
+      "stage": "agent3",
+      "status": "skipped",
+      "reason": "workflow_a"
+    },
+    {
+      "stage": "agent4",
+      "status": "skipped",
+      "reason": "workflow_a"
+    }
+  ],
+  "relevance_score": null,
+  "decision_score": null,
+  "score_breakdown": null,
+  "created_at": "2026-12-06T16:39:43.145026+00:00"
+}

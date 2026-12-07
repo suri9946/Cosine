@@ -84,6 +84,14 @@ def get_drug_label(drug_name: str, pagesize: int = 3) -> dict[str, Any]:
         }
 
     items = (payload or {}).get("data") or []
+    # Filter out false-positive negated titles (e.g. "NON-ASPIRIN" when searching "aspirin")
+    name_low = name.lower()
+    filtered_items = [
+        it for it in items
+        if f"non-{name_low}" not in str(it.get("title") or "").lower()
+        and f"non {name_low}" not in str(it.get("title") or "").lower()
+    ]
+    items = filtered_items
     if not items:
         return {
             "label_status": "UNAVAILABLE",

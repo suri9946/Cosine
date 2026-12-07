@@ -1,0 +1,164 @@
+{
+  "request_id": "d25a2c60f4c34b13bb7b971fa8fa7370",
+  "question": "What is the mechanism of baclofen?",
+  "status": "ABSTAIN",
+  "answer": "",
+  "retrieval_assessment": {
+    "status": "RETRIEVAL_INSUFFICIENT_EVIDENCE",
+    "topic": "unknown"
+  },
+  "evidence": [],
+  "interpretation": null,
+  "verification": null,
+  "judgment": null,
+  "stage_errors": {},
+  "audit_path": "C:\\Users\\Surendra Babu\\Downloads\\DrugCo\\data\\processed\\runs\\d25a2c60f4c34b13bb7b971fa8fa7370.json",
+  "stage_timings_ms": {
+    "agent0": 1,
+    "agent1": 0,
+    "total": 1
+  },
+  "workflow": "B",
+  "compound_name": "baclofen",
+  "compound_cid": null,
+  "compound_smiles": null,
+  "compound_formula": null,
+  "compound_mw": null,
+  "compound_inchikey": null,
+  "compounds": [
+    "baclofen"
+  ],
+  "structure_png_b64": null,
+  "source_records": [],
+  "source_status": {},
+  "evidence_validation_score": null,
+  "answer_relevance_score": null,
+  "claim_verdicts": [],
+  "router_result": {
+    "original_query": "What is the mechanism of baclofen?",
+    "compound_name": "baclofen",
+    "intent_type": "MECHANISM_QUERY",
+    "workflow": "B",
+    "confidence": 0.85,
+    "is_ambiguous": false,
+    "ambiguity_reason": null,
+    "routing_rationale": "Mechanism/pharmacology investigation routed to Workflow B.",
+    "compounds": [
+      "baclofen"
+    ],
+    "compound_synonyms": {},
+    "parent_compound": null,
+    "proposed_modification": null,
+    "modification_position": null,
+    "comparator": null,
+    "structure_resolution_status": "resolved",
+    "excipients": [],
+    "proposed_effects": [],
+    "targets_pathways": [],
+    "experimental_context": [],
+    "requested_outputs": [
+      "scientific evidence summary"
+    ],
+    "comparison_requested": false,
+    "combination_requested": false
+  },
+  "intent_type": "MECHANISM_QUERY",
+  "evidence_package": {
+    "original_hypothesis": "What is the mechanism of baclofen?",
+    "router_extraction": {
+      "original_query": "What is the mechanism of baclofen?",
+      "compound_name": "baclofen",
+      "intent_type": "MECHANISM_QUERY",
+      "workflow": "B",
+      "confidence": 0.85,
+      "is_ambiguous": false,
+      "ambiguity_reason": null,
+      "routing_rationale": "Mechanism/pharmacology investigation routed to Workflow B.",
+      "compounds": [
+        "baclofen"
+      ],
+      "compound_synonyms": {},
+      "parent_compound": null,
+      "proposed_modification": null,
+      "modification_position": null,
+      "comparator": null,
+      "structure_resolution_status": "resolved",
+      "excipients": [],
+      "proposed_effects": [],
+      "targets_pathways": [],
+      "experimental_context": [],
+      "requested_outputs": [
+        "scientific evidence summary"
+      ],
+      "comparison_requested": false,
+      "combination_requested": false
+    },
+    "compounds": {},
+    "direct_studies": [],
+    "individual_compound_studies": [],
+    "related_studies": [],
+    "kg_guided_studies": [],
+    "graph_paths": [],
+    "graph_edges": [],
+    "supporting_findings": [],
+    "contradicting_findings": [],
+    "neutral_findings": [],
+    "toxicity_contexts": [],
+    "relevance_rationale": [],
+    "coverage": {
+      "compounds_covered": [],
+      "compounds_missing": [],
+      "direct_evidence_found": false,
+      "endpoints_covered": [],
+      "experimental_models_present": false,
+      "supporting_count": 0,
+      "contradicting_count": 0,
+      "graph_fallback_triggered": false,
+      "missing_information": [],
+      "sufficiency_status": "INSUFFICIENT"
+    },
+    "source_status": {},
+    "adapter_errors": {},
+    "retrieved_at": "",
+    "run_id": "d25a2c60f4c34b13bb7b971fa8fa7370",
+    "study_compounds": []
+  },
+  "graph_data": null,
+  "toxicity_contexts": [],
+  "execution_path": [
+    {
+      "stage": "agent0",
+      "status": "completed",
+      "workflow": "B"
+    },
+    {
+      "stage": "routing",
+      "status": "validated",
+      "selected_mode": "hypothesis"
+    },
+    {
+      "stage": "agent1",
+      "status": "needs_attention",
+      "mode": "hypothesis"
+    },
+    {
+      "stage": "agent2",
+      "status": "skipped",
+      "reason": "no_current_run_evidence"
+    },
+    {
+      "stage": "agent3",
+      "status": "skipped",
+      "reason": "no_current_run_evidence"
+    },
+    {
+      "stage": "agent4",
+      "status": "skipped",
+      "reason": "no_current_run_evidence"
+    }
+  ],
+  "relevance_score": null,
+  "decision_score": null,
+  "score_breakdown": null,
+  "created_at": "2026-12-06T16:35:30.919422+00:00"
+}

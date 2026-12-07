@@ -1,0 +1,12 @@
+[
+  {"id": "B01", "category": "chemical_lookup", "query": "What is the molecular formula of aspirin?", "expected_workflow": "A", "expected_compounds": ["aspirin"]},
+  {"id": "B02", "category": "toxicity_lookup", "query": "What is the toxicity information available for paracetamol?", "expected_workflow": "A", "expected_compounds": ["paracetamol"]},
+  {"id": "B03", "category": "mechanism_query", "query": "What is the mechanism of action of metformin?", "expected_workflow": "B", "expected_compounds": ["metformin"]},
+  {"id": "B04", "category": "single_compound_hypothesis", "query": "Ibuprofen inhibits prostaglandin synthesis via COX-2.", "expected_workflow": "B", "expected_compounds": ["ibuprofen"]},
+  {"id": "B05", "category": "multi_compound_hypothesis", "query": "If aspirin is combined with ibuprofen, does it reduce antiplatelet effect?", "expected_workflow": "B", "expected_compounds": ["aspirin", "ibuprofen"]},
+  {"id": "B06", "category": "compound_comparison", "query": "Compare aspirin and triflusal. Does triflusal demonstrate improved anti-inflammatory activity compared with aspirin?", "expected_workflow": "B", "expected_compounds": ["aspirin", "triflusal"]},
+  {"id": "B07", "category": "chemical_modification", "query": "Adding fluorine to aspirin improves anti-inflammatory activity.", "expected_workflow": "B", "expected_compounds": ["aspirin"]},
+  {"id": "B08", "category": "formulation_hypothesis", "query": "Adding mannitol to a paracetamol formulation improves dissolution.", "expected_workflow": "B", "expected_compounds": ["paracetamol"]},
+  {"id": "B09", "category": "safety_hypothesis", "query": "How does paracetamol cause liver toxicity in overdose?", "expected_workflow": "B", "expected_compounds": ["paracetamol"]},
+  {"id": "B10", "category": "ambiguous_query", "query": "Tell me about clinical outcomes.", "expected_workflow": "B", "expected_compounds": []}
+]

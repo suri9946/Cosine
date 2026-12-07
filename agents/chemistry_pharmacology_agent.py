@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import json
+import re
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Mapping, Sequence
 
 from agents.ollama_client import CHEMLLM_MODEL, OllamaClient
@@ -29,11 +30,14 @@ class InterpretationResult:
     warnings: list[str]
     raw_response: dict[str, Any] | None
     raw_content: str | None
+    structured_summary: dict[str, Any] = field(default_factory=dict)
+    run_id: str = ""
 
 
 _SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
+        "summary": {"type": "string", "maxLength": 3000},
         "claims": {
             "type": "array",
             "maxItems": 5,
@@ -58,8 +62,8 @@ class ChemistryPharmacologyAgent:
     """Interpret retrieved passages without treating model memory as evidence."""
 
     def __init__(self, client: OllamaClient | None = None, *, model: str = CHEMLLM_MODEL,
-                 max_evidence: int = 5, max_passage_chars: int = 1200,
-                 max_tokens: int = 900) -> None:
+                 max_evidence: int = 8, max_passage_chars: int = 1600,
+                 max_tokens: int = 1800) -> None:
         if max_evidence < 1 or max_passage_chars < 1 or max_tokens < 1:
             raise ValueError("evidence and output limits must be positive")
         self.client = client or OllamaClient()
@@ -68,22 +72,205 @@ class ChemistryPharmacologyAgent:
         self.max_passage_chars = max_passage_chars
         self.max_tokens = max_tokens
 
+    @staticmethod
+    def _relevant_tokens(text: str) -> set[str]:
+        stop = {
+            "the", "and", "for", "with", "that", "this", "from", "what", "does",
+            "how", "are", "was", "were", "into", "about", "using", "drug", "drugs",
+            "compound", "compounds", "adding", "group", "improves", "improved",
+            "activity", "effect", "effects", "study", "studies", "evidence",
+        }
+        return {t for t in re.findall(r"[a-z0-9]{3,}", (text or "").lower()) if t not in stop}
+
+    @staticmethod
+    def _is_metadata_only(item: Mapping[str, Any]) -> bool:
+        """True when a literature record contains a citation/title but no abstract text."""
+        title = " ".join(str(item.get("source_title") or item.get("title") or "").split())
+        text = " ".join(str(item.get("text") or "").split())
+        if not text:
+            return True
+        if item.get("abstract_available") is False:
+            return True
+        if not title or not text.casefold().startswith(title.casefold()):
+            return False
+        suffix = text[len(title):].strip()
+        if not suffix:
+            return True
+        # Agent 1's no-abstract fallback is: "title (journal, year)."
+        return bool(re.fullmatch(r"\s*\([^()\n]{1,140},\s*(?:19|20)\d{2}\)\.?\s*", suffix))
+
+    @staticmethod
+    def _requires_combination_evidence(question: str, compound_names: Sequence[str]) -> bool:
+        text = (question or "").casefold()
+        cues = (
+            "both", "together", "at a time", "at the same time", "concomitant",
+            "co-administer", "coadminister", "combination", "combined with",
+            "interact", "interaction", "simultaneously",
+        )
+        return len(compound_names) >= 2 and any(cue in text for cue in cues)
+
+    @staticmethod
+    def _is_combination_study(item: Mapping[str, Any], names: Sequence[str], synonyms: Mapping[str, Any]) -> bool:
+        text = str(item.get("text") or "")
+        if not text:
+            return False
+        low = text.casefold()
+        for name in names:
+            aliases = [name, *(synonyms.get(name, []) if isinstance(synonyms.get(name, []), list) else [])]
+            if not any(re.search(rf"(?<![A-Za-z0-9]){re.escape(str(alias))}(?![A-Za-z0-9])", low, re.I)
+                       for alias in aliases if alias):
+                return False
+        combination_terms = (
+            "co-administer", "coadminister", "co-administration", "coadministration",
+            "concomitant", "concomitantly", "combined", "combination", "together",
+            "simultaneous", "interaction", "interact", "co-treatment",
+        )
+        return any(term in low for term in combination_terms)
+
+    @staticmethod
+    def _is_prompt_echo(text: str) -> bool:
+        low = (text or "").casefold()
+        return any(marker in low for marker in (
+            "focus strictly on the requested", "return only the requested",
+            "do not give dosing", "mechanistic claims for independent verification",
+            "return only a claims array", "provided evidence refs",
+        ))
+
+    @staticmethod
+    def _is_title_only_claim(text: str, source_titles: Sequence[str]) -> bool:
+        normalize = lambda value: " ".join(re.findall(r"[a-z0-9]+", (value or "").casefold()))
+        claim = normalize(text)
+        if not claim:
+            return True
+        for title in source_titles:
+            normalized_title = normalize(title)
+            if not normalized_title:
+                continue
+            if claim == normalized_title or claim.startswith(normalized_title):
+                return True
+        return False
+
+    def _is_claim_aligned(self, claim_text: str, question: str, compound_name: str, cited_texts: Sequence[str]) -> bool:
+        """Verify both hypothesis-to-claim relevance and claim-to-source grounding."""
+        q_toks = self._relevant_tokens(f"{question} {compound_name}")
+        if "fluor" in question.lower():
+            q_toks.update({"fluorine", "fluorinated", "fluoro", "triflusal", "trifluoromethyl", "salicylate", "cox"})
+        c_toks = self._relevant_tokens(claim_text)
+        # Hypothesis-to-claim check: enforce when a compound is identified or question has >=3 domain tokens
+        if (compound_name.strip() or len(q_toks) >= 3) and q_toks and not (q_toks & c_toks):
+            return False
+        # Claim-to-source check: claim must share meaningful tokens with its cited sources
+        src_toks = self._relevant_tokens(" ".join(cited_texts))
+        if src_toks and len(c_toks & src_toks) < 2:
+            return False
+        return True
+
     def interpret(
         self,
         question: str,
         evidence: Sequence[Mapping[str, Any]],
         *,
         compound_name: str = "",
+        compound_names: Sequence[str] = (),
         compound_smiles: str | None = None,
+        evidence_package: Any = None,
+        run_id: str = "",
     ) -> InterpretationResult:
         if not question.strip():
             raise ValueError("question must not be empty")
-        selected = [dict(item) for item in evidence[:self.max_evidence]
-                    if isinstance(item.get("evidence_id"), str) and item.get("evidence_id")
-                    and isinstance(item.get("text"), str) and item.get("text", "").strip()]
+        package_router = getattr(evidence_package, "router_extraction", {}) if evidence_package is not None else {}
+        package_compounds = package_router.get("compounds", []) if isinstance(package_router, Mapping) else []
+        compound_synonyms = package_router.get("compound_synonyms", {}) if isinstance(package_router, Mapping) else {}
+        compound_synonyms = compound_synonyms if isinstance(compound_synonyms, Mapping) else {}
+        requested_compounds = list(dict.fromkeys(
+            str(name).strip() for name in (compound_names or package_compounds or [compound_name])
+            if isinstance(name, str) and name.strip()
+        ))
+        raw_selected = [
+            dict(item) for item in evidence
+            if isinstance(item.get("evidence_id"), str) and item.get("evidence_id")
+            and isinstance(item.get("text"), str) and item.get("text", "").strip()
+        ]
+        metadata_only = [item for item in raw_selected if self._is_metadata_only(item)]
+        substantive = [item for item in raw_selected if not self._is_metadata_only(item)]
+        combination_requested = self._requires_combination_evidence(question, requested_compounds)
+        # Filter out IRRELEVANT_EVIDENCE and COMPOUND_MENTION_ONLY when relevance_category is tagged
+        eligible = [
+            item for item in substantive
+            if item.get("relevance_category") not in {"IRRELEVANT_EVIDENCE", "COMPOUND_MENTION_ONLY"}
+        ]
+        question_relevant_candidates = list(eligible)
+        if combination_requested:
+            eligible = [item for item in eligible if self._is_combination_study(item, requested_compounds, compound_synonyms)]
+        # Reserve evidence for every named compound before filling by Agent 1's
+        # existing relevance order. This prevents one drug crowding another out.
+        selected: list[dict[str, Any]] = []
+        for name in requested_compounds:
+            aliases = [name, *(compound_synonyms.get(name, []) if isinstance(compound_synonyms.get(name, []), list) else [])]
+            matches = [item for item in eligible if (
+                str(item.get("compound_name", "")).casefold() == name.casefold()
+                or any(re.search(rf"(?<![A-Za-z0-9]){re.escape(str(alias))}(?![A-Za-z0-9])",
+                                 f"{item.get('source_title', '')} {item.get('text', '')}", re.I)
+                       for alias in aliases if alias)
+            )]
+            literature_matches = [item for item in matches if str(item.get("provider", "")).casefold() in {"pubmed", "europepmc"}]
+            choice = next((item for item in (literature_matches or matches) if item not in selected), None)
+            if choice is not None:
+                selected.append(choice)
+        selected.extend(item for item in eligible if item not in selected)
+        selected = selected[:self.max_evidence]
         if not selected:
-            return InterpretationResult("INSUFFICIENT_EVIDENCE", self.model, "", [],
-                                        ["No usable Agent 1 passages were supplied."], None, None)
+            metadata_refs = [{
+                "evidence_id": str(item.get("evidence_id", "")),
+                "title": str(item.get("source_title") or item.get("source") or "Source record"),
+                "provider": str(item.get("provider", "unknown")),
+                "source_url": str(item.get("source_url", "")),
+                "compound_name": str(item.get("compound_name", "")),
+                "excerpt": str(item.get("text", ""))[:360],
+                "metadata_only": self._is_metadata_only(item),
+            } for item in raw_selected]
+            if combination_requested:
+                summary_text = (
+                    "I could not form an evidence-grounded conclusion about the two compounds taken together. "
+                    "The substantive passages retrieved do not evaluate both named compounds together. "
+                    + ("Some other results are citation titles only, which cannot establish a combined effect." if metadata_only else "")
+                )
+                limitation = "No retrieved substantive passage evaluated all named compounds together."
+                if metadata_only:
+                    limitation += " Title-only records were not treated as findings."
+            elif not substantive:
+                summary_text = (
+                    "I could not form an evidence-grounded scientific summary because the retrieved literature "
+                    "contains citation titles and bibliographic metadata, but no substantive study passages."
+                )
+                limitation = "Retrieved literature titles/citation metadata are not experimental findings; substantive source text is required."
+            else:
+                summary_text = (
+                    "I could not form an evidence-grounded scientific summary because the substantive records "
+                    "available in this run did not address the requested compounds and question closely enough."
+                )
+                limitation = "Retrieved substantive passages were not relevant enough to support a claim answering this question."
+            gap_summary = {
+                "original_hypothesis": question,
+                "entities_involved": requested_compounds or ([compound_name] if compound_name else ["unspecified"]),
+                "summary_text": summary_text,
+                "evidence_status": "INSUFFICIENT_EVIDENCE",
+                "studies_discovered": [item["title"] for item in metadata_refs],
+                "available_records_count": len(question_relevant_candidates) + len(metadata_only),
+                "evidence_basis": metadata_refs,
+                "limitations_and_unresolved": [limitation],
+            }
+            return InterpretationResult(
+                "INSUFFICIENT_EVIDENCE",
+                self.model,
+                summary_text,
+                [],
+                ["Evidence-gap summary: retrieved records were irrelevant or mention-only; no claims generated."],
+                None,
+                None,
+                gap_summary,
+                run_id,
+            )
         ref_to_id = {f"E{index}": str(item["evidence_id"]) for index, item in enumerate(selected, 1)}
         context = [{"ref": f"E{index}", **{key: item.get(key) for key in (
             "source_id", "source_title", "source_url", "page", "section", "text"
@@ -94,9 +281,15 @@ class ChemistryPharmacologyAgent:
             "You are a chemistry and pharmacology research assistant. Use only the supplied passages. "
             "Do not use pretrained knowledge to add factual claims. Each factual claim must cite one or more "
             "provided evidence refs (E1, E2, etc.) exactly. Never construct a reference. If passages do not answer the question, say so and return no claim "
-            "or an unknown claim with no evidence IDs. Distinguish a source statement from your interpretation; "
-            "mark uncertain or mechanistic claims for independent verification. Return only a claims array; do not "
-            "write a summary answer. Return at most five claims, each concise (at most 50 words). Focus strictly on the requested question; "
+            "or an unknown claim with no evidence IDs. Write a concise direct answer in the summary field and cite each factual sentence inline as [E1]. "
+            "The summary and claims must explain the researcher's exact question, not repeat article titles or bibliographic metadata as findings. "
+            "If the question asks about compounds taken together, use only substantive passages that evaluate both compounds together; otherwise state that the retrieved evidence does not answer the combination question. "
+            "Distinguish a source statement from your interpretation; "
+            "mark uncertain or mechanistic claims for independent verification. Return a JSON object containing "
+            "a direct summary and up to eight evidence-grounded claims, each concise (at most 70 words). "
+            "For a multi-compound question, address every named compound separately where passages permit, then state only "
+            "similarities or differences directly supported by those passages. Do not claim an interaction just because both drugs are mentioned. "
+            "Focus strictly on the requested question; "
             "do not add generic drug background, side effects, interactions, or medical advice unless the supplied "
             "passage directly answers that request. "
             "Do not give dosing or treatment advice. "
@@ -104,13 +297,15 @@ class ChemistryPharmacologyAgent:
         )
         user_payload: dict[str, Any] = {
             "question": question,
-            "drug_scope": compound_name.strip() or "unspecified",
+            "drug_scope": requested_compounds or ([compound_name.strip()] if compound_name.strip() else ["unspecified"]),
+            "requested_compounds": requested_compounds,
             "evidence": context,
         }
         if compound_smiles:
             user_payload["compound_smiles"] = compound_smiles
         user = json.dumps(user_payload, ensure_ascii=False)
         output_schema = deepcopy(_SCHEMA)
+        output_schema["properties"]["claims"]["maxItems"] = min(self.max_evidence, 8)
         output_schema["properties"]["claims"]["items"]["properties"]["evidence_refs"]["items"]["enum"] = list(ref_to_id)
         response = self.client.chat(self.model, [
             {"role": "system", "content": system}, {"role": "user", "content": user}
@@ -156,14 +351,140 @@ class ChemistryPharmacologyAgent:
                 duplicate_count += 1
                 continue
             seen_claims.add(signature)
-            normalized.append({"claim_id": f"a2-{len(normalized)+1}", "explanation": "",
-                               **{key: value for key, value in claim.items() if key != "evidence_refs"},
-                               "evidence_ids": mapped})
-        # Only validated claims are exposed as the answer. The model's free-form
-        # summary may contain statements that are not represented/cited by claims.
-        grounded_answer = "\n".join(claim["text"] for claim in normalized)
+            by_eid = {str(it["evidence_id"]): it for it in selected}
+            cited_items = [by_eid[eid] for eid in mapped if eid in by_eid]
+            cited_titles = [str(item.get("source_title") or item.get("source") or "") for item in cited_items]
+            if (self._is_prompt_echo(claim["text"] + " " + claim["uncertainty"])
+                    or self._is_title_only_claim(claim["text"], cited_titles)):
+                continue
+            cited_texts = [str(by_eid[eid].get("text", "")) for eid in mapped if eid in by_eid]
+            if claim["claim_type"] != "unknown" and not self._is_claim_aligned(claim["text"], question, compound_name, cited_texts):
+                continue
+            supp_ids = [eid for eid in mapped if by_eid.get(eid, {}).get("stance", "supporting") != "contradicting"]
+            contr_ids = [eid for eid in mapped if by_eid.get(eid, {}).get("stance") == "contradicting"]
+            exp_models = sorted({str(by_eid.get(eid, {}).get("experimental_model", "")) for eid in mapped if by_eid.get(eid, {}).get("experimental_model")})
+            directness = (
+                "direct"
+                if any(by_eid.get(eid, {}).get("evidence_tier") == "direct_hypothesis" for eid in mapped)
+                else "indirect"
+            )
+            normalized.append({
+                "claim_id": f"a2-{len(normalized)+1}",
+                "explanation": "",
+                **{key: value for key, value in claim.items() if key != "evidence_refs"},
+                "evidence_ids": mapped,
+                "supporting_evidence_ids": supp_ids,
+                "contradicting_evidence_ids": contr_ids,
+                "experimental_context": ", ".join(exp_models) if exp_models else "Not specified",
+                "evidence_directness": directness,
+            })
+        if not normalized:
+            summary_text = (
+                "The retrieved passages do not support a sufficiently relevant, evidence-grounded answer to this question. "
+                "No findings are reported because the candidate claims could not be aligned with both the question and their cited source text."
+            )
+            selected_basis = [{
+                "evidence_id": str(it.get("evidence_id", "")),
+                "title": str(it.get("source_title") or it.get("source") or "Source record"),
+                "provider": str(it.get("provider", "unknown")),
+                "source_url": str(it.get("source_url", "")),
+                "compound_name": str(it.get("compound_name", "")),
+                "excerpt": str(it.get("text", ""))[:360],
+                "metadata_only": False,
+            } for it in selected]
+            gap_summary = {
+                "original_hypothesis": question,
+                "entities_involved": requested_compounds or ([compound_name] if compound_name else ["unspecified"]),
+                "summary_text": summary_text,
+                "evidence_status": "INSUFFICIENT_EVIDENCE",
+                "studies_discovered": [item["title"] for item in selected_basis],
+                "available_records_count": len(selected_basis),
+                "evidence_basis": selected_basis,
+                "limitations_and_unresolved": [
+                    "Candidate claims did not pass question relevance and source text grounding checks."
+                ],
+            }
+            return InterpretationResult(
+                "INSUFFICIENT_EVIDENCE",
+                response.model,
+                summary_text,
+                [],
+                ["No claims aligned with the researcher's hypothesis and cited sources; failing closed with an evidence-gap summary."],
+                response.raw,
+                response.content,
+                gap_summary,
+                run_id,
+            )
+        # Keep a free-form answer only when it cites current local evidence and
+        # contains no prompt echo. Otherwise derive a concise answer from the
+        # independently validated claim texts and their stable source IDs.
+        model_summary = payload.get("summary", "")
+        model_summary = model_summary.strip() if isinstance(model_summary, str) else ""
+        summary_refs = re.findall(r"\bE\d+\b", model_summary)
+        summary_valid = bool(model_summary and summary_refs) and not self._is_prompt_echo(model_summary)
+        summary_valid = summary_valid and all(ref in ref_to_id for ref in summary_refs)
+        if summary_valid:
+            summary_text = model_summary
+            summary_evidence_ids = list(dict.fromkeys(ref_to_id[ref] for ref in summary_refs))
+            summary_citations = [{"ref": ref, "evidence_id": ref_to_id[ref]} for ref in summary_refs]
+        else:
+            summary_text = " ".join(
+                f"{claim['text']} [{', '.join(claim['evidence_ids'])}]"
+                for claim in normalized
+            )
+            summary_evidence_ids = list(dict.fromkeys(
+                evidence_id for claim in normalized for evidence_id in claim["evidence_ids"]
+            ))
+            summary_citations = []
+        grounded_answer = summary_text
         warnings = ["Agent 2 output is a draft interpretation, not scientific validation."]
         if duplicate_count:
             warnings.append(f"Removed {duplicate_count} exact duplicate claim(s) from the model draft.")
+
+        pkg_cov = getattr(evidence_package, "coverage", None) if evidence_package is not None else None
+        source_limitations = list(getattr(pkg_cov, "missing_information", []) or [])
+        claim_uncertainties = [
+            c.get("uncertainty", "") for c in normalized
+            if c.get("uncertainty") and not self._is_prompt_echo(c.get("uncertainty", ""))
+        ]
+        limitations = source_limitations or claim_uncertainties
+        structured_summary = {
+            "original_hypothesis": question,
+            "summary_text": summary_text,
+            "summary_evidence_ids": summary_evidence_ids,
+            "summary_citations": summary_citations,
+            "evidence_status": "SUBSTANTIVE_EVIDENCE_USED",
+            "entities_involved": requested_compounds or ([compound_name] if compound_name else ["unspecified"]),
+            "studies_discovered": [str(it.get("source_title") or it.get("source") or "") for it in selected],
+            "evidence_basis": [{
+                "evidence_id": str(it.get("evidence_id", "")),
+                "title": str(it.get("source_title") or it.get("source") or "Source record"),
+                "provider": str(it.get("provider", "unknown")),
+                "source_url": str(it.get("source_url", "")),
+                "compound_name": str(it.get("compound_name", "")),
+                "excerpt": str(it.get("text", ""))[:360],
+            } for it in selected],
+            "compound_evidence_ids": {
+                name: [
+                    str(it.get("evidence_id", "")) for it in selected
+                    if (str(it.get("compound_name", "")).casefold() == name.casefold()
+                        or re.search(rf"(?<![A-Za-z0-9]){re.escape(name)}(?![A-Za-z0-9])",
+                                     f"{it.get('source_title', '')} {it.get('text', '')}", re.I))
+                ]
+                for name in requested_compounds
+            },
+            "what_each_investigated": [str(it.get("text", ""))[:180] for it in selected[:5]],
+            "methods_and_models": sorted({str(it.get("experimental_model")) for it in selected if it.get("experimental_model")}) or ["Not specified"],
+            "observed_results": [c["text"] for c in normalized],
+            "supporting_findings": [c["text"] for c in normalized if c.get("supporting_evidence_ids")],
+            "contradicting_findings": [c["text"] for c in normalized if c.get("contradicting_evidence_ids")],
+            "inconclusive_findings": [c["text"] for c in normalized if c.get("claim_type") in {"hypothesis", "unknown"}],
+            "mechanisms_investigated": [c["text"] for c in normalized if c.get("claim_type") in {"interpretation", "hypothesis"}],
+            "direct_vs_indirect_evidence": {
+                "direct_claims": sum(1 for c in normalized if c.get("evidence_directness") == "direct"),
+                "indirect_claims": sum(1 for c in normalized if c.get("evidence_directness") == "indirect"),
+            },
+            "limitations_and_unresolved": limitations,
+        }
         return InterpretationResult("COMPLETED", response.model, grounded_answer, normalized, warnings,
-                                    response.raw, response.content)
+                                    response.raw, response.content, structured_summary, run_id)

@@ -1,9 +1,11 @@
-"""COSIN Final Scientific Research Report Component.
+"""COSIN Final Scientific Research Report Component (v3.0).
 
-Supports both:
-- Workflow A (Research Assistant): Fast compound lookup with structure card & DailyMed status.
-- Workflow B (Research Investigation): Full 9-section report with verbatim hypothesis,
-  claim-level verdicts, transparent EVS/ARS scores, and provenance.
+Supports:
+- Workflow A (Research Assistant): Compound identity (with InChIKey & 2D structure),
+  multi-compound comparison, toxicity context table, DailyMed status, and references.
+- Workflow B (Research Investigation): 17-section Scientific Investigation Report
+  with verbatim hypothesis, KG fallback paths, Agent 2 summary, Agent 3 verification,
+  claim-level verdicts, and EVS/ARS with status distinction.
 """
 
 from __future__ import annotations
@@ -35,6 +37,75 @@ def _verdict_badge_html(verdict: str) -> str:
     )
 
 
+def _render_toxicity_table(tox_list: list[dict[str, Any]]) -> None:
+    if not tox_list:
+        st.caption("No structured dose/species/endpoint toxicity records were extracted from retrieved sources.")
+        return
+    st.markdown(
+        "Preserved experimental and regulatory toxicity context (no universal toxicity score is invented):"
+    )
+    rows = [
+        {
+            "Compound": t.get("compound_name", ""),
+            "Dose": t.get("dose", "Not specified"),
+            "Exposure": t.get("exposure", "Not specified"),
+            "Route": t.get("route", "Not specified"),
+            "Species": t.get("species", "Not specified"),
+            "Duration": t.get("duration", "Not specified"),
+            "Endpoint": t.get("endpoint", "Not specified"),
+            "Source": t.get("source_id", ""),
+        }
+        for t in tox_list
+    ]
+    st.dataframe(rows, width="stretch", hide_index=True)
+
+
+def _render_query_compound_structures(evidence_package: Any) -> None:
+    compound_map = _val(evidence_package, "compounds", {}) or {}
+    if not compound_map:
+        return
+    st.markdown("#### Query Compounds: Verified 2D Structures")
+    for name, bundle in compound_map.items():
+        data = (bundle or {}).get("pubchem") or {}
+        if data.get("found"):
+            render_compound_card({"compound_name": name}, compound_data=data)
+        else:
+            st.caption(f"{name}: a verified PubChem structure was not resolved for this run.")
+
+
+def _render_related_study_structures(evidence_package: Any) -> None:
+    links = _val(evidence_package, "study_compounds", []) or []
+    related = _val(evidence_package, "related_studies", []) or []
+    related_ids = {str(_val(record, "record_id", "")) for record in related}
+    links = [link for link in links if str(_val(link, "evidence_id", "")) in related_ids]
+    if not links:
+        return
+    st.markdown("#### Related Studies: Identified Compounds & 2D Structures")
+    seen: set[tuple[str, str]] = set()
+    for link in links:
+        key = (str(_val(link, "evidence_id", "")), str(_val(link, "compound_name", "")))
+        if key in seen:
+            continue
+        seen.add(key)
+        st.markdown(
+            f"**{_val(link, 'compound_name', 'Compound')}** — "
+            f"`{_val(link, 'role', 'mentioned')}` in study `{key[0]}` "
+            f"(`{_val(link, 'resolution_status', 'unresolved')}`)"
+        )
+        if _val(link, "smiles"):
+            render_compound_card(
+                {"compound_name": _val(link, "compound_name")},
+                compound_data={
+                    "cid": _val(link, "pubchem_cid"),
+                    "inchikey": _val(link, "inchikey"),
+                    "canonical_smiles": _val(link, "smiles"),
+                    "pubchem_url": _val(link, "structure_source_url"),
+                },
+            )
+        else:
+            st.caption("No verified structure is available for this study-compound link.")
+
+
 def render_scientific_report(result: Any) -> None:
     """Render the structured scientific research report for Workflow A or Workflow B."""
     status = str(_val(result, "status", "UNKNOWN"))
@@ -42,17 +113,19 @@ def render_scientific_report(result: Any) -> None:
     question = str(_val(result, "question", ""))
     workflow = str(_val(result, "workflow", "B"))
     compound_name = str(_val(result, "compound_name", "") or "Unresolved")
+    compounds = _val(result, "compounds", []) or ([compound_name] if compound_name != "Unresolved" else [])
     compound_formula = _val(result, "compound_formula") or "N/A"
     compound_mw = _val(result, "compound_mw")
     intent_type = _val(result, "intent_type") or "N/A"
     router_result = _val(result, "router_result") or {}
     source_status = _val(result, "source_status") or {}
+    ev_pkg = _val(result, "evidence_package") or {}
+    tox_contexts = _val(result, "toxicity_contexts") or _val(ev_pkg, "toxicity_contexts", []) or []
     timings = _val(result, "stage_timings_ms", {}) or {}
     total_ms = timings.get("total")
     total_time_str = f"{total_ms / 1000:.2f}s" if total_ms else "N/A"
     mw_text = f"{compound_mw:.2f} g/mol" if isinstance(compound_mw, (int, float)) else (str(compound_mw) if compound_mw else "N/A")
 
-    # Surface unavailable / failed source adapters transparently
     unavailable_sources = [k for k, v in source_status.items() if v in {"UNAVAILABLE", "ERROR"}]
     if unavailable_sources:
         st.info(
@@ -61,7 +134,6 @@ def render_scientific_report(result: Any) -> None:
             + "."
         )
 
-    # Surface ambiguity notice if Agent 0 flagged the query
     if isinstance(router_result, dict) and router_result.get("is_ambiguous"):
         st.warning(
             f"Routing Ambiguity Notice: {router_result.get('ambiguity_reason') or 'Ambiguous query'} "
@@ -69,7 +141,7 @@ def render_scientific_report(result: Any) -> None:
         )
 
     # =========================================================================
-    # WORKFLOW A — RESEARCH ASSISTANT FAST LOOKUP
+    # WORKFLOW A — RESEARCH ASSISTANT
     # =========================================================================
     if workflow == "A":
         st.markdown(
@@ -77,14 +149,14 @@ def render_scientific_report(result: Any) -> None:
             <div class="cosin-plain-summary">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                     <span style="font-size: 0.8125rem; font-weight: 700; color: #14746F; letter-spacing: 0.05em; text-transform: uppercase;">
-                        RESEARCH ASSISTANT — FACTUAL COMPOUND LOOKUP
+                        WORKFLOW A — INTELLIGENT SCIENTIFIC INFORMATION ASSISTANT
                     </span>
                     <div>{render_status_pill(status)}</div>
                 </div>
                 <div style="font-size: 0.925rem; color: #2D3748; line-height: 1.6;">
-                    <strong>Original Query:</strong> "{question}"<br/>
-                    <strong>Workflow:</strong> A (Direct API Lookup, no LLM inference) &nbsp;|&nbsp;
-                    <strong>Completed in:</strong> {total_time_str}
+                    <strong>Original Question:</strong> "{question}"<br/>
+                    <strong>Detected Compound(s):</strong> {', '.join(compounds) if compounds else compound_name} &nbsp;|&nbsp;
+                    <strong>Completed in:</strong> {total_time_str} (No LLM calls)
                 </div>
             </div>
             """,
@@ -93,57 +165,89 @@ def render_scientific_report(result: Any) -> None:
 
         st.markdown("#### Compound Identity & 2D Structure")
         render_compound_card(result)
+        _render_query_compound_structures(ev_pkg)
 
-        st.markdown("#### Retrieved Factual Summary & Product Label Status")
+        # Multi-compound comparison table when 2+ compounds were resolved
+        pkg_compounds = _val(ev_pkg, "compounds", {}) or {}
+        if len(pkg_compounds) >= 2:
+            st.markdown("#### Multi-Compound Property Comparison")
+            comp_rows = []
+            for cname, cbundle in pkg_compounds.items():
+                pc = (cbundle or {}).get("pubchem") or {}
+                comp_rows.append({
+                    "Compound": cname,
+                    "PubChem CID": pc.get("cid") or "N/A",
+                    "Formula": pc.get("molecular_formula") or "N/A",
+                    "MW (g/mol)": pc.get("molecular_weight") or "N/A",
+                    "XLogP": pc.get("xlogp") if pc.get("xlogp") is not None else "N/A",
+                    "TPSA": pc.get("tpsa") if pc.get("tpsa") is not None else "N/A",
+                    "InChIKey": pc.get("inchikey") or "N/A",
+                })
+            st.dataframe(comp_rows, width="stretch", hide_index=True)
+
+        st.markdown("#### Pharmacology, Regulatory Status & Summary")
         if answer:
             st.markdown(answer)
         else:
             st.warning("No factual compound or product label records were retrieved for this query.")
 
-        st.caption(
-            "This is a factual lookup (Workflow A). For scientific hypothesis or formulation verification, "
-            "rephrase your query as a specific testable claim."
-        )
+        st.markdown("#### Toxicity & Safety Context")
+        _render_toxicity_table(tox_contexts)
+
+        st.markdown("#### Direct Source References")
+        records = _val(result, "source_records") or _val(result, "evidence") or []
+        for idx, rec in enumerate(records, 1):
+            url = _val(rec, "source_url", "")
+            title = _val(rec, "title") or _val(rec, "source_title") or "Source Record"
+            prov = str(_val(rec, "provider", "")).upper()
+            ts = _val(rec, "retrieved_at", "")
+            st.markdown(f"{idx}. **[{prov}]** [{title}]({url}) *(retrieved: {ts or 'N/A'})*")
         return
 
     # =========================================================================
-    # WORKFLOW B — RESEARCH INVESTIGATION
+    # WORKFLOW B — 17-SECTION RESEARCH INVESTIGATION REPORT
     # =========================================================================
     evs = _val(result, "evidence_validation_score")
     ars = _val(result, "answer_relevance_score")
+    relevance_score = _val(result, "relevance_score")
+    decision_score = _val(result, "decision_score")
+    claims = _val(_val(result, "interpretation"), "claims", []) or []
+    summary_12 = _val(_val(result, "interpretation"), "structured_summary", {}) or {}
+    evidence_list = _val(result, "evidence", []) or []
+    verification = _val(result, "verification")
+    judgment = _val(result, "judgment")
+    cov = _val(ev_pkg, "coverage", {}) or {}
+    graph_paths = _val(ev_pkg, "graph_paths", []) or []
+    graph_edges = _val(ev_pkg, "graph_edges", []) or []
 
     st.markdown(
         f"""
         <div class="cosin-plain-summary">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                 <span style="font-size: 0.8125rem; font-weight: 700; color: #14746F; letter-spacing: 0.05em; text-transform: uppercase;">
-                    RESEARCH INVESTIGATION — EXECUTIVE SUMMARY
+                    WORKFLOW B — SCIENTIFIC HYPOTHESIS INVESTIGATION
                 </span>
                 <div>{render_status_pill(status)}</div>
             </div>
             <div style="font-size: 1.15rem; font-weight: 600; color: #1A202C; margin-bottom: 0.75rem; line-height: 1.4;">
                 {answer if answer else "No verified conclusion could be reached due to insufficient or contradictory evidence."}
             </div>
-            <div style="font-size: 0.9rem; color: #4A5568; line-height: 1.6;">
-                <strong>Original Researcher Hypothesis / Query:</strong> "{question}"<br/>
-                <strong>Analysis Status:</strong> Evaluated across COSIN routing and 4 scientific stages in <strong>{total_time_str}</strong>.
-            </div>
             <div class="cosin-fact-grid">
                 <div class="cosin-fact-item">
-                    <div class="cosin-fact-label">Detected Compound</div>
-                    <div class="cosin-fact-val" style="text-transform:capitalize;">{compound_name}</div>
+                    <div class="cosin-fact-label">Compound(s)</div>
+                    <div class="cosin-fact-val" style="text-transform:capitalize;">{', '.join(compounds) if compounds else compound_name}</div>
                 </div>
                 <div class="cosin-fact-item">
-                    <div class="cosin-fact-label">Formula & Weight</div>
+                    <div class="cosin-fact-label">Primary Formula & Weight</div>
                     <div class="cosin-fact-val">{compound_formula} ({mw_text})</div>
                 </div>
                 <div class="cosin-fact-item">
-                    <div class="cosin-fact-label">Detected Intent</div>
-                    <div class="cosin-fact-val">{intent_type}</div>
+                    <div class="cosin-fact-label">Intent & Duration</div>
+                    <div class="cosin-fact-val">{intent_type} ({total_time_str})</div>
                 </div>
                 <div class="cosin-fact-item">
-                    <div class="cosin-fact-label">Safety Standard</div>
-                    <div class="cosin-fact-val">Fail-Closed Verification</div>
+                    <div class="cosin-fact-label">KG Fallback</div>
+                    <div class="cosin-fact-val">{'Triggered' if _val(cov, 'graph_fallback_triggered') else 'Not Needed'}</div>
                 </div>
             </div>
         </div>
@@ -151,147 +255,199 @@ def render_scientific_report(result: Any) -> None:
         unsafe_allow_html=True,
     )
 
+    st.markdown("#### 1. Original Researcher Hypothesis")
+    st.info(question)
+
+    st.markdown("#### 2. Detected Compounds & Biological Entities")
+    render_compound_card(result)
+    _render_query_compound_structures(ev_pkg)
+    if isinstance(router_result, dict):
+        st.markdown(
+            f"- **Compounds:** {', '.join(router_result.get('compounds') or [compound_name])}\n"
+            f"- **Parent / Modification / Position:** {router_result.get('parent_compound') or 'N/A'} / "
+            f"{router_result.get('proposed_modification') or 'None'} / "
+            f"{router_result.get('modification_position') or 'N/A'} "
+            f"(`{router_result.get('structure_resolution_status', 'resolved')}`)\n"
+            f"- **Comparator:** {router_result.get('comparator') or 'N/A'}\n"
+            f"- **Proposed Effects / Endpoints:** {', '.join(router_result.get('proposed_effects') or ['None specified'])}\n"
+            f"- **Targets / Pathways:** {', '.join(router_result.get('targets_pathways') or ['None explicitly named'])}\n"
+            f"- **Excipients:** {', '.join(router_result.get('excipients') or ['None'])}\n"
+            f"- **Experimental Context Cues:** {', '.join(router_result.get('experimental_context') or ['None specified'])}"
+        )
+
+    st.markdown("#### 3. Retrieval Strategy & Evidence Coverage")
+    st.markdown(
+        f"- **Adequate coverage:** `{'YES' if _val(cov, 'sufficiency_status') == 'SUFFICIENT' else 'NO'}` | "
+        f"**Coverage status:** `{_val(cov, 'sufficiency_status', 'N/A')}` | "
+        f"**Direct Evidence Found:** `{_val(cov, 'direct_evidence_found', False)}` | "
+        f"**Compounds Covered:** `{', '.join(_val(cov, 'compounds_covered', []) or []) or 'None'}`"
+    )
+    if _val(cov, "missing_information"):
+        st.caption("Evidence Gaps Detected: " + "; ".join(_val(cov, "missing_information", [])))
+
+    st.markdown("#### 4. Direct Evidence Findings")
+    direct_recs = _val(ev_pkg, "direct_studies", []) or [e for e in evidence_list if _val(e, "evidence_tier") == "direct_hypothesis"]
+    if direct_recs:
+        for r in direct_recs[:5]:
+            st.markdown(f"- **[{str(_val(r, 'provider', '')).upper()}]** {_val(r, 'title') or _val(r, 'source_title')} — {_val(r, 'content') or _val(r, 'text', '')[:220]}")
+    else:
+        st.markdown("*No direct hypothesis-level experimental studies were retrieved.*")
+    st.markdown("#### 5. Individual Compound Research Findings")
+    indiv_recs = _val(ev_pkg, "individual_compound_studies", []) or [e for e in evidence_list if _val(e, "evidence_tier") == "individual_compound"]
+    if indiv_recs:
+        for r in indiv_recs[:5]:
+            st.markdown(f"- **[{_val(r, 'compound_name', '')}]** {_val(r, 'title') or _val(r, 'source_title')}")
+    else:
+        st.markdown("*No separate individual-compound studies listed.*")
+    _render_related_study_structures(ev_pkg)
+
+    st.markdown("#### 6. Knowledge Graph Investigation & 7. Relevant Graph Relationships")
+    if graph_paths or graph_edges:
+        for p in graph_paths[:5]:
+            st.markdown(f"- **Path:** `{' -> '.join(p)}`")
+        st.caption(f"Inspect all {len(graph_edges)} traversed provenance edges in the **Knowledge Graph & Entities** tab.")
+    else:
+        st.markdown("*Knowledge graph fallback was not triggered or no paths were required.*")
+
+    st.markdown("#### 8. Agent 2 Scientific Evidence Summary")
+    if summary_12:
+        summary_text = summary_12.get("summary_text") or ""
+        if summary_text:
+            st.info(summary_text)
+        summary_citations = summary_12.get("summary_citations") or []
+        if summary_citations:
+            citation_map = "; ".join(f"{item['ref']} = {item['evidence_id']}" for item in summary_citations)
+            st.caption(f"Summary citation mapping (Agent 2 reference to stable evidence ID): {citation_map}")
+        if summary_12.get("evidence_status") == "INSUFFICIENT_EVIDENCE":
+            st.warning("Agent 2 did not turn titles, citation metadata, or unrelated records into scientific findings.")
+        summary_entities = summary_12.get("entities_involved") or compounds or [compound_name]
+        if isinstance(summary_entities, str):
+            summary_entities = [summary_entities]
+        st.markdown(
+            f"- **Compounds addressed:** {', '.join(summary_entities)}\n"
+            f"- **Methods / Models:** {', '.join(summary_12.get('methods_and_models') or ['Not specified'])}\n"
+            f"- **Direct vs. Indirect Claims:** {summary_12.get('direct_vs_indirect_evidence', {})}"
+        )
+        for label, key in (
+            ("Observed results", "observed_results"),
+            ("Supporting findings", "supporting_findings"),
+            ("Contradictory findings", "contradicting_findings"),
+            ("Mechanisms discussed", "mechanisms_investigated"),
+            ("Evidence limitations", "limitations_and_unresolved"),
+        ):
+            values = summary_12.get(key) or []
+            if values:
+                st.markdown(f"**{label}**")
+                for value in values:
+                    st.markdown(f"- {value}")
+        evidence_basis = summary_12.get("evidence_basis") or []
+        if evidence_basis:
+            if all(item.get("metadata_only") for item in evidence_basis):
+                heading = "Available records (metadata only; not used as findings)"
+            elif summary_12.get("evidence_status") == "INSUFFICIENT_EVIDENCE":
+                heading = "Candidate records reviewed (none used as findings)"
+            else:
+                heading = "Studies Agent 2 used"
+            st.markdown(f"**{heading}**")
+            for item in evidence_basis:
+                title = item.get("title") or "Source record"
+                url = item.get("source_url") or ""
+                evidence_id = item.get("evidence_id") or "ID unavailable"
+                compound = item.get("compound_name") or "compound not tagged"
+                source = f"[{title}]({url})" if url else title
+                st.markdown(f"- `{compound}` · `{evidence_id}` · {source} ({item.get('provider', 'unknown')})")
+                if item.get("excerpt"):
+                    st.caption(item["excerpt"])
+    if claims:
+        for c in claims:
+            refs = ", ".join(_val(c, "evidence_ids", []) or []) or "No evidence IDs"
+            st.markdown(f"- **[{_val(c, 'claim_id')}] ({_val(c, 'evidence_directness', 'unknown')})** {_val(c, 'text')}  \n  Evidence: `{refs}`")
+    else:
+        st.markdown("*No Agent 2 claims formulated.*")
+
+    st.markdown("#### 9. Agent 3 Independent Literature Verification")
+    ext_claims = _val(verification, "claims", []) or []
+    if ext_claims:
+        for ec in ext_claims:
+            st.markdown(
+                f"- **Claim {_val(ec, 'claim_id')}:** `{_val(ec, 'status')}` "
+                f"(Attempts: {_val(ec, 'attempt_count', 1)}, Records: {len(_val(ec, 'records', []) or [])}, "
+                f"Supporting: {len(_val(ec, 'supporting_records', []) or [])}, Contradicting: {len(_val(ec, 'contradicting_records', []) or [])})"
+            )
+    else:
+        st.markdown("*Agent 3 verification records unavailable.*")
+
+    st.markdown("#### 10. Supporting Evidence & 11. Contradictory Evidence")
+    supp_f = _val(ev_pkg, "supporting_findings", []) or []
+    contr_f = _val(ev_pkg, "contradicting_findings", []) or []
+    c_sup, c_con = st.columns(2)
+    with c_sup:
+        st.markdown(f"**Supporting ({len(supp_f)})**")
+        for r in supp_f[:4]:
+            st.markdown(f"- {_val(r, 'title')}")
+    with c_con:
+        st.markdown(f"**Contradictory ({len(contr_f)})**")
+        for r in contr_f[:4]:
+            st.markdown(f"- {_val(r, 'title')}")
+
+    st.markdown("#### 12. Experimental Comparisons & Toxicity Context")
+    _render_toxicity_table(tox_contexts)
+
+    st.markdown("#### 13. Claim-Level Verdicts & 14. Relevance / Decision Scores")
+    score1, score2 = st.columns(2)
+    with score1:
+        st.metric("Relevance Score (RS)", f"{relevance_score} / 100" if relevance_score is not None else "NOT_EVALUABLE")
+    with score2:
+        st.metric("Decision Score (DS)", f"{decision_score} / 100" if decision_score is not None else "NOT_EVALUABLE")
+    st.caption("RS summarizes hypothesis coverage in this run's retrieved records. DS summarizes Agent 3 claim verification. Neither is a probability of truth.")
+    st.caption(f"Score method: {_val(_val(result, 'score_breakdown', {}) or {}, 'method', 'unavailable')}")
     if evs is not None or ars is not None:
         sc1, sc2 = st.columns(2)
         with sc1:
-            st.metric("Evidence Validation Score (EVS)", f"{evs if evs is not None else 0} / 100")
+            st.metric("Overall Evidence Validation Score (EVS)", f"{evs if evs is not None else 0} / 100")
         with sc2:
-            st.metric("Answer Relevance Score (ARS)", f"{ars if ars is not None else 0} / 100")
+            st.metric("Overall Answer Relevance Score (ARS)", f"{ars if ars is not None else 0} / 100")
         st.caption(
-            "These scores indicate operational evidence quality and query relevance, "
-            "not the clinical truth or probability of the claim. Contradictory evidence always overrides high scores."
+            "EVS and ARS are operational quality and relevance indicators, NOT probabilities of truth or clinical accuracy. "
+            "Contradictory evidence always overrides high scores."
+        )
+    j_claims = _val(judgment, "claims", []) or []
+    for jc in j_claims:
+        cid = _val(jc, "claim_id", "")
+        verdict = _val(jc, "claim_verdict", "INSUFFICIENT_EVIDENCE")
+        dec = _val(jc, "decision", "UNKNOWN")
+        c_evs = _val(jc, "evidence_validation_score", 0)
+        c_ars = _val(jc, "answer_relevance_score", 0)
+        ars_st = _val(jc, "ars_status", "SCORED")
+        rat = _val(jc, "rationale", "")
+        st.markdown(
+            f"""
+            <div style="background-color:#FFFFFF;border:1px solid #E2E8F0;border-left:4px solid #14746F;border-radius:6px;padding:0.75rem 1rem;margin-bottom:0.6rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+                    <span><strong>Claim {cid}</strong> &nbsp; {_verdict_badge_html(verdict)} &nbsp; <code>{dec}</code></span>
+                    <span style="font-size:0.8rem;color:#4A5568;">EVS: <strong>{c_evs}/100</strong> &nbsp;|&nbsp; ARS: <strong>{c_ars}/100</strong> (<code>{ars_st}</code>)</span>
+                </div>
+                <div style="font-size:0.875rem;color:#2D3748;">{rat}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
 
-    st.markdown("#### 1. Compound Identity & Structure")
-    render_compound_card(result)
+    st.markdown("#### 15. Final Scientific Assessment")
+    st.markdown(f"**Final Status:** `{status}` — {answer or 'Abstained / Needs more evidence.'}")
 
-    st.markdown("#### 2. Original Researcher Hypothesis & Routing")
-    st.markdown(f"**Verbatim Hypothesis / Question:** `{question}`")
-    if isinstance(router_result, dict) and router_result.get("routing_rationale"):
-        st.caption(f"Routing Rationale: {router_result['routing_rationale']}")
-
-    claims = _val(_val(result, "interpretation"), "claims", []) or []
-    evidence_list = _val(result, "evidence", []) or []
-    verification = _val(result, "verification")
-    judgment = _val(result, "judgment")
-
-    st.markdown("---")
-    st.markdown("### Formal Scientific Research Report")
-
-    # 3. Established Findings & Proposed Mechanisms
-    st.markdown("#### 3. Formulated Claims & Evidence Binding")
-    if claims:
-        for c in claims:
-            cid = _val(c, "claim_id", "")
-            ctype = _val(c, "claim_type", "finding")
-            txt = _val(c, "text", "")
-            refs = _val(c, "evidence_ids", []) or []
-            ref_badges = "".join([f'<span class="citation-tag">SRC-{str(r)[:8]}</span>' for r in refs])
-            st.markdown(
-                f"""
-                <div style="background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 0.75rem 1rem; margin-bottom: 0.5rem;">
-                    <div style="font-size: 0.925rem; color: #1A202C;">{txt}</div>
-                    <div style="margin-top: 0.35rem; font-size: 0.75rem; color: #5A6A80;">
-                        Claim ID: <code>{cid}</code> ({ctype}) &nbsp; {ref_badges}
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-    else:
-        st.markdown("*No formulated claims available.*")
-
-    # 4. Supporting Evidence
-    st.markdown("#### 4. Retrieved Multi-Source Evidence")
-    if evidence_list:
-        for idx, ev in enumerate(evidence_list, 1):
-            eid = str(_val(ev, "evidence_id", "N/A"))
-            src = _val(ev, "source_title") or _val(ev, "source", "Unknown Source")
-            prov = str(_val(ev, "provider", "source")).upper()
-            url = _val(ev, "source_url", "")
-            text = _val(ev, "text") or _val(ev, "content", "")
-            score = _val(ev, "relevance_score") or 0.0
-            link_str = f'<a href="{url}" target="_blank" style="color: #14746F; text-decoration: none;">[View Source ↗]</a>' if url else ""
-            with st.expander(f"Evidence #{idx} [{prov}]: {src}", expanded=(idx == 1)):
-                st.markdown(f"**Relevance:** `{score:.4f}` | **Record ID:** `{eid}` {link_str}", unsafe_allow_html=True)
-                st.markdown(f"> {text}")
-    else:
-        st.markdown("*No external source records retrieved.*")
-
-    # 5. Claim-Level Verdicts, EVS/ARS & Quality Review
-    st.markdown("#### 5. Claim-Level Verdicts & Quality Review (Scientific Judge)")
-    j_claims = _val(judgment, "claims", []) or []
-    if j_claims:
-        for jc in j_claims:
-            cid = _val(jc, "claim_id", "")
-            dec = _val(jc, "decision", "UNKNOWN")
-            verdict = _val(jc, "claim_verdict", "INSUFFICIENT_EVIDENCE")
-            c_evs = _val(jc, "evidence_validation_score", 0)
-            c_ars = _val(jc, "answer_relevance_score", 0)
-            rat = _val(jc, "rationale", "")
-            st.markdown(
-                f"""
-                <div style="background-color:#FFFFFF;border:1px solid #E2E8F0;border-left:4px solid #14746F;border-radius:6px;padding:0.75rem 1rem;margin-bottom:0.6rem;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
-                        <span><strong>Claim {cid}</strong> &nbsp; {_verdict_badge_html(verdict)} &nbsp; <code>{dec}</code></span>
-                        <span style="font-size:0.8rem;color:#4A5568;">EVS: <strong>{c_evs}/100</strong> &nbsp;|&nbsp; ARS: <strong>{c_ars}/100</strong></span>
-                    </div>
-                    <div style="font-size:0.875rem;color:#2D3748;">{rat}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-    else:
-        st.markdown("*Stage 4 claim-level evaluation was not performed or failed closed.*")
-
-    # 6. Uncertainties, Safeguards & Limitations
-    st.markdown("#### 6. Uncertainties, Safeguards & Limitations")
-    uncertainty_items = []
-    for jc in j_claims:
-        for w in _val(jc, "warnings", []) or []:
-            uncertainty_items.append(f"- **{_val(jc, 'claim_id')}:** {w}")
-    for w in _val(_val(result, "interpretation"), "warnings", []) or []:
-        uncertainty_items.append(f"- {w}")
-    for w in _val(verification, "warnings", []) or []:
-        uncertainty_items.append(f"- {w}")
+    st.markdown("#### 16. Limitations & Missing Experiments")
+    lim_items = list(_val(cov, "missing_information", []) or [])
     for r in _val(judgment, "reasons", []) or []:
-        uncertainty_items.append(f"- {r}")
-    if uncertainty_items:
-        st.markdown("\n".join(uncertainty_items))
-    else:
-        st.markdown("- Model decisions and retrieval outputs are research aids; they do not establish clinical accuracy or medical safety.")
+        lim_items.append(r)
+    for w in _val(verification, "warnings", []) or []:
+        lim_items.append(w)
+    for item in lim_items:
+        st.markdown(f"- {item}")
 
-    # 7. External Literature References
-    st.markdown("#### 7. External Literature Verification References")
-    ext_claims = _val(verification, "claims", []) or []
-    has_refs = False
-    for ec in ext_claims:
-        for rec in (_val(ec, "records", []) or []):
-            has_refs = True
-            title = _val(rec, "title", "Untitled Literature Candidate")
-            prov = _val(rec, "provider", "Scientific Database")
-            url = _val(rec, "source_url", "")
-            pmid = _val(rec, "pmid", "")
-            doi = _val(rec, "doi", "")
-            year = _val(rec, "year", "")
-            meta_parts = [prov]
-            if year:
-                meta_parts.append(str(year))
-            if pmid:
-                meta_parts.append(f"PMID: <a href='https://pubmed.ncbi.nlm.nih.gov/{pmid}/' target='_blank'>{pmid}</a>")
-            if doi:
-                meta_parts.append(f"DOI: <a href='https://doi.org/{doi}' target='_blank'>{doi}</a>")
-            link_html = f"<a href='{url}' target='_blank' style='color:#14746F;'>[Direct Link ↗]</a>" if url else ""
-            st.markdown(
-                f"""
-                <div style="background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 0.65rem 0.9rem; margin-bottom: 0.5rem;">
-                    <div style="font-weight: 500; font-size: 0.9rem; color: #1A202C;">{title}</div>
-                    <div style="font-size: 0.775rem; color: #5A6A80; margin-top: 0.25rem;">
-                        {' • '.join(meta_parts)} &nbsp; {link_html}
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-    if not has_refs:
-        st.markdown("*No external literature records retrieved or external verification was partial/unavailable.*")
+    st.markdown("#### 17. Complete References")
+    for idx, ev in enumerate(evidence_list, 1):
+        url = _val(ev, "source_url", "")
+        title = _val(ev, "source_title") or _val(ev, "source", "Source")
+        prov = str(_val(ev, "provider", "")).upper()
+        st.markdown(f"{idx}. **[{prov}]** [{title}]({url})")

@@ -5,10 +5,11 @@ from __future__ import annotations
 import json
 import re
 from copy import deepcopy
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Any, Mapping, Sequence
 
 from agents.ollama_client import JUDGE_MODEL, OllamaClient, OllamaError
+from agents.contracts import Agent4Input
 
 
 class JudgeOutputInvalid(ValueError):
@@ -29,6 +30,7 @@ class ClaimJudgment:
     claim_verdict: str = "INSUFFICIENT_EVIDENCE"
     evidence_validation_score: int = 0
     answer_relevance_score: int = 0
+    ars_status: str = "SCORED"
 
 
 @dataclass(frozen=True)
@@ -41,6 +43,10 @@ class JudgeResult:
     raw_response: dict[str, Any] | None
     evidence_validation_score: int = 0
     answer_relevance_score: int = 0
+    ars_status: str = "SCORED"
+    relevance_score: int | None = None
+    decision_score: int | None = None
+    score_breakdown: dict[str, Any] | None = None
 
 
 _CLAIM_VERDICTS = (
@@ -88,20 +94,65 @@ class JudgeAgent:
 
     def evaluate(
         self,
-        question: str,
-        evidence: Sequence[Mapping[str, Any]],
-        interpretation: Any,
-        verification: Any,
+        question: str | Agent4Input,
+        evidence: Sequence[Mapping[str, Any]] = (),
+        interpretation: Any = None,
+        verification: Any = None,
         *,
         compound_name: str = "",
+        requested_endpoints: Sequence[str] = (),
     ) -> JudgeResult:
+        handoff: Agent4Input | None = question if isinstance(question, Agent4Input) else None
+        package_context: dict[str, Any] | None = None
+
+        def with_scores(result: JudgeResult) -> JudgeResult:
+            if handoff is None:
+                return result
+            rs, ds, breakdown = self._calculate_rs_ds(handoff)
+            return replace(result, relevance_score=rs, decision_score=ds, score_breakdown=breakdown)
+
+        if handoff is not None:
+            question = handoff.original_hypothesis
+            package = handoff.evidence_package
+            records: dict[str, dict[str, Any]] = {}
+            for field_name in (
+                "direct_studies", "individual_compound_studies", "related_studies",
+                "kg_guided_studies", "supporting_findings", "contradicting_findings",
+                "neutral_findings",
+            ):
+                for record in getattr(package, field_name, ()) or ():
+                    record_dict = asdict(record)
+                    record_dict["evidence_id"] = record_dict.get("record_id", "")
+                    records[record_dict["evidence_id"]] = record_dict
+            evidence = list(records.values())
+            interpretation = {
+                "status": "COMPLETED",
+                "claims": list(handoff.agent2_claims),
+                "structured_summary": dict(handoff.agent2_summary),
+            }
+            verification = handoff.agent3_findings
+            cov = getattr(package, "coverage", None)
+            package_context = {
+                "run_id": package.run_id,
+                "coverage": asdict(cov) if cov is not None else {},
+                "direct_study_ids": [getattr(r, "record_id", "") for r in package.direct_studies],
+                "related_study_ids": [getattr(r, "record_id", "") for r in package.related_studies],
+                "graph_paths": package.graph_paths,
+                "study_compounds": [asdict(item) for item in package.study_compounds],
+            }
         try:
-            return self._evaluate_once(question, evidence, interpretation, verification, compound_name=compound_name)
+            result = self._evaluate_once(
+                question, evidence, interpretation, verification,
+                compound_name=compound_name, requested_endpoints=requested_endpoints,
+                evidence_package_context=package_context,
+            )
+            return with_scores(result)
         except JudgeOutputInvalid as first_error:
             try:
                 result = self._evaluate_once(
                     question, evidence, interpretation, verification,
                     compound_name=compound_name,
+                    requested_endpoints=requested_endpoints,
                     repair_feedback=(
                         "Your previous response violated the identifier/schema contract. "
                         "Return exactly one decision, claim_verdict, evidence_validation_score (0-100), and answer_relevance_score (0-100) "
@@ -109,14 +160,15 @@ class JudgeAgent:
                         "Use only evidence IDs supplied in local_evidence. Do not create claims or numeric IDs. "
                         "If the evidence is inadequate, choose NEEDS_MORE_EVIDENCE."
                     ),
+                    evidence_package_context=package_context,
                 )
-                return result
+                return with_scores(result)
             except (JudgeOutputInvalid, OllamaError) as retry_error:
-                return self._safe_abstention(
+                return with_scores(self._safe_abstention(
                     interpretation, "Judge output remained invalid after one retry", retry_error
-                )
+                ))
         except OllamaError as exc:
-            return self._safe_abstention(interpretation, "Judge model is unavailable", exc)
+            return with_scores(self._safe_abstention(interpretation, "Judge model is unavailable", exc))
 
     def _safe_abstention(self, interpretation: Any, reason: str, error: Exception) -> JudgeResult:
         """Keep the workflow auditable when Judge inference or validation fails."""
@@ -141,6 +193,66 @@ class JudgeAgent:
             [f"{reason}; abstained safely ({type(error).__name__})."], None, raw, 0, 0,
         )
 
+    @staticmethod
+    def _calculate_rs_ds(handoff: Agent4Input) -> tuple[int | None, int | None, dict[str, Any]]:
+        """Calculate run-scoped evidence relevance (RS) and decision support (DS).
+
+        RS measures textual coverage of the hypothesis by Agent 1 study records.
+        DS measures independent Agent 3 claim verification. Neither is a probability.
+        """
+        package = handoff.evidence_package
+        records_by_id: dict[str, Any] = {}
+        for field_name in (
+            "direct_studies", "individual_compound_studies", "related_studies",
+            "kg_guided_studies", "supporting_findings", "contradicting_findings",
+            "neutral_findings",
+        ):
+            for record in getattr(package, field_name, ()) or ():
+                records_by_id[str(getattr(record, "record_id", ""))] = record
+
+        def tokens(text: str) -> set[str]:
+            return {t for t in re.findall(r"[a-z0-9]{3,}", text.lower())
+                    if t not in {"the", "and", "for", "with", "from", "that", "this", "are", "was", "were", "has", "have", "does", "into", "between", "compared"}}
+
+        hypothesis_terms = tokens(handoff.original_hypothesis)
+        record_coverage: list[float] = []
+        for record in records_by_id.values():
+            text = f"{getattr(record, 'title', '')} {getattr(record, 'content', '')}"
+            rec_terms = tokens(text)
+            if hypothesis_terms and rec_terms:
+                record_coverage.append(len(hypothesis_terms & rec_terms) / len(hypothesis_terms))
+        rs = round(100 * sum(record_coverage) / len(record_coverage)) if record_coverage else None
+
+        verification = handoff.agent3_findings
+        verify_claims = _field(verification, "claims", []) or []
+        statuses: list[float] = []
+        for item in verify_claims:
+            status = str(_field(item, "status", "")).upper()
+            records = _field(item, "relevant_records", None)
+            if records is None:
+                records = _field(item, "records", []) or []
+            if status not in {"RECORDS_FOUND", "COMPLETED"} or not records:
+                continue
+            supporting = _field(item, "supporting_records", []) or []
+            contradicting = _field(item, "contradicting_records", []) or []
+            if supporting and contradicting:
+                statuses.append(0.5)
+            elif supporting:
+                statuses.append(1.0)
+            elif contradicting:
+                statuses.append(0.0)
+            else:
+                # Relevant literature with no classified stance is not evidence of support.
+                statuses.append(0.5)
+        ds = round(100 * sum(statuses) / len(statuses)) if statuses else None
+        breakdown = {
+            "method": "deterministic_run_scoped_v1",
+            "relevance_score": {"value": rs, "evidence_records": len(record_coverage), "hypothesis_terms": len(hypothesis_terms)},
+            "decision_score": {"value": ds, "assessable_claims": len(statuses), "claim_values": statuses},
+            "interpretation": "Operational evidence coverage and verification indicators; not probabilities of truth.",
+        }
+        return rs, ds, breakdown
+
     def _evaluate_once(
         self,
         question: str,
@@ -149,6 +261,8 @@ class JudgeAgent:
         verification: Any,
         repair_feedback: str | None = None,
         compound_name: str = "",
+        requested_endpoints: Sequence[str] = (),
+        evidence_package_context: Mapping[str, Any] | None = None,
     ) -> JudgeResult:
         claims = _field(interpretation, "claims", []) or []
         stage_status = _field(interpretation, "status", "COMPLETED")
@@ -186,26 +300,36 @@ class JudgeAgent:
         )} for item in selected]
         for item in local_context:
             item["text"] = str(item.get("text", ""))[:2200]
+        endpoint_text = ", ".join(requested_endpoints) if requested_endpoints else "the specific endpoint stated in the user's question"
         system = (
             "You are an independent scientific evidence judge. Evaluate each claim against the actual supplied "
-            "passages and external literature records. A search result is not proof; abstracts and source type matter. "
-            "Do not infer scientific facts from model memory. Reject unsupported statements, distinguish evidence from "
+            "passages, external literature records, and the user's exact hypothesis/requested endpoint "
+            f"({endpoint_text}). Do not evaluate against generic medication safety unless asked. "
+            "A search result is not proof; abstracts and source type matter. "
+            "Do not infer scientific facts from model memory. Reject unsupported or off-topic statements, distinguish evidence from "
             "interpretation, preserve uncertainty, and abstain when needed. Cite only the provided local evidence IDs. "
             "Do not provide medical advice or dosing. Return only the requested JSON. "
             "Return exactly one review item for every supplied Agent 2 claim, with its exact claim_id, "
             "claim_verdict (SUPPORTED, CONTRADICTED, MIXED, INSUFFICIENT_EVIDENCE, or NOT_EVALUABLE), "
             "evidence_validation_score (integer 0-100 measuring literature corroboration), and "
             "answer_relevance_score (integer 0-100 measuring how directly the evidence addresses the user's question). "
+            "Never pair NOT_EVALUABLE with APPROVED, and never pair INSUFFICIENT_EVIDENCE with APPROVED or SUPPORTED. "
             "Scores are operational quality indicators, not truth probabilities. "
             "Evidence IDs must be copied exactly from the supplied local evidence; never invent or renumber them. "
             "Do not create extra claims. If evidence is insufficient, use NEEDS_MORE_EVIDENCE."
         )
         if repair_feedback:
             system += " " + repair_feedback
-        user = json.dumps({"question": question, "allowed_claim_ids": [
-                               str(_field(claim, "claim_id", "")) for claim in claims],
-                           "allowed_evidence_ids": sorted(allowed_ids), "local_evidence": local_context,
-                           "agent2_claims": claim_payload, "agent3_literature_candidates": external}, ensure_ascii=False)
+        user = json.dumps({
+            "question": question,
+            "requested_endpoint": endpoint_text,
+            "allowed_claim_ids": [str(_field(claim, "claim_id", "")) for claim in claims],
+            "allowed_evidence_ids": sorted(allowed_ids),
+            "local_evidence": local_context,
+            "agent2_claims": claim_payload,
+            "agent3_literature_candidates": external,
+            "agent1_evidence_package": dict(evidence_package_context or {}),
+        }, ensure_ascii=False)
         output_schema = deepcopy(_SCHEMA)
         output_schema["properties"]["claims"]["minItems"] = len(claim_payload)
         output_schema["properties"]["claims"]["maxItems"] = len(claim_payload)
@@ -282,12 +406,34 @@ class JudgeAgent:
                 if claim_verdict == "SUPPORTED":
                     claim_verdict = "INSUFFICIENT_EVIDENCE"
                 evs = min(evs, 35)
+                ars_status = "MISSING_RETRIEVAL" if ars == 0 else "SCORED"
+            elif claim_verdict in {"CONTRADICTED", "MIXED"}:
+                ars_status = "CONTRADICTORY"
+            else:
+                ars_status = "LOW_RELEVANCE" if ars < 30 else "SCORED"
+
+            # Deterministic verdict consistency enforcement:
+            # 1. NOT_EVALUABLE can NEVER pair with APPROVED / APPROVED_WITH_LIMITATIONS
+            # 2. INSUFFICIENT_EVIDENCE can NEVER pair with APPROVED / SUPPORTED
+            # 3. Missing evidence_ids for non-unknown claims -> NEEDS_REVISION / NOT_EVALUABLE
+            if not refs and _field(source_claim, "claim_type", "") != "unknown":
+                claim_verdict = "NOT_EVALUABLE"
+                decision = "NEEDS_REVISION"
+                evs = 0
+                ars_status = "LOW_RELEVANCE"
+            if claim_verdict == "NOT_EVALUABLE" and decision in {"APPROVED", "APPROVED_WITH_LIMITATIONS"}:
+                decision = "NEEDS_REVISION"
+                evs = min(evs, 20)
+            if claim_verdict == "INSUFFICIENT_EVIDENCE" and decision in {"APPROVED", "APPROVED_WITH_LIMITATIONS"}:
+                decision = "NEEDS_MORE_EVIDENCE"
+                evs = min(evs, 35)
+
             judgments.append(ClaimJudgment(
                 item["claim_id"], decision, rationale, refs, warnings,
-                claim_verdict, evs, ars,
+                claim_verdict, evs, ars, ars_status,
             ))
         if invalid_refs:
-            return JudgeResult("NEEDS_REVISION", judgments, "", ["Judge cited an unknown local evidence ID."], response.model, response.raw, 0, 0)
+            return JudgeResult("NEEDS_REVISION", judgments, "", ["Judge cited an unknown or missing local evidence ID."], response.model, response.raw, 0, 0, "LOW_RELEVANCE")
         if len(judgments) != len(claims):
             raise JudgeOutputInvalid("Judge did not return a decision for every claim.", raw_response=response.raw)
         overall_evs = round(sum(j.evidence_validation_score for j in judgments) / len(judgments)) if judgments else 0

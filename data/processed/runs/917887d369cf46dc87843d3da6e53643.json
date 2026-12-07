@@ -1,0 +1,563 @@
+{
+  "request_id": "917887d369cf46dc87843d3da6e53643",
+  "question": "Investigate the mechanism of action of paracetamol (acetaminophen).\n\nIdentify and compare the competing scientific hypotheses explaining its analgesic and antipyretic effects.\n\nEvaluate:\n1. Cyclooxygenase inhibition hypothesis.\n2. Central nervous system prostaglandin modulation.\n3. AM404 formation and TRPV1/endocannabinoid signalling.\n4. Other experimentally proposed mechanisms.\n\nFor each hypothesis, provide:\n- Molecular targets and biological pathways.\n- Supporting primary experimental studies.\n- Contradictory experimental findings.\n- Evidence from animal versus human studies.\n- Limitations of the proposed mechanism.\n\nDetermine which mechanisms have the strongest experimental support and which remain controversial.\n\nDo not simply list mechanisms. Rank them according to evidence strength.\n\nUse verifiable primary research papers, DOI identifiers and authoritative databases. Never fabricate references or claim that a proposed mechanism is conclusively established without sufficient evidence.",
+  "status": "NEEDS_REVISION",
+  "answer": "",
+  "retrieval_assessment": {
+    "status": "RETRIEVAL_RELEVANT_REVIEW_REQUIRED",
+    "reason": "Retrieved 5 ranked source record(s) from dailymed, pubchem, pubmed.",
+    "evidence_count": 5,
+    "providers": [
+      "dailymed",
+      "pubchem",
+      "pubmed"
+    ]
+  },
+  "evidence": [
+    {
+      "evidence_id": "190175fa-34aa-47d6-9f2b-2aa6fc228716",
+      "chunk_id": "190175fa-34aa-47d6-9f2b-2aa6fc228716",
+      "rank": 1,
+      "source": "Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival.",
+      "source_title": "Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival.",
+      "source_id": "190175fa-34aa-47d6-9f2b-2aa6fc228716",
+      "provider": "pubmed",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/26998291/",
+      "section": "PUBMED",
+      "page": null,
+      "text": "Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).",
+      "content": "Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).",
+      "compound_name": "acetaminophen",
+      "pmid": "26998291",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T05:57:48.818478+00:00",
+      "content_hash": "60f23a30373ced65681795f6f9e00260a458b9eebae4bb61b2d1b1e915d87cba",
+      "relevance_score": 1.17
+    },
+    {
+      "evidence_id": "e5db20d7-365e-486a-83a3-9da378ab9a65",
+      "chunk_id": "e5db20d7-365e-486a-83a3-9da378ab9a65",
+      "rank": 2,
+      "source": "PubChem Pharmacology & Biochemistry: acetaminophen",
+      "source_title": "PubChem Pharmacology & Biochemistry: acetaminophen",
+      "source_id": "e5db20d7-365e-486a-83a3-9da378ab9a65",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983#section=Pharmacology-and-Biochemistry",
+      "section": "pharmacology",
+      "page": null,
+      "text": "Animal and clinical studies have determined that acetaminophen has both antipyretic and analgesic effects. This drug has been shown to lack anti-inflammatory effects. As opposed to the _salicylate_ drug class, acetaminophen does not disrupt tubular secretion of uric acid and does not affect acid-base balance if taken at the recommended doses. Acetaminophen does not disrupt hemostasis and does not have inhibitory activities against platelet aggregation. Allergic reactions are rare occurrences following acetaminophen use. Drugs that are used to reduce body temperature in fever. A subclass of analgesic agents that typically do not bind to OPIOID RECEPTORS and are not addictive. Many non-narcotic analgesics are offered as NONPRESCRIPTION DRUGS. N02BE01 N - Nervous system",
+      "content": "Animal and clinical studies have determined that acetaminophen has both antipyretic and analgesic effects. This drug has been shown to lack anti-inflammatory effects. As opposed to the _salicylate_ drug class, acetaminophen does not disrupt tubular secretion of uric acid and does not affect acid-base balance if taken at the recommended doses. Acetaminophen does not disrupt hemostasis and does not have inhibitory activities against platelet aggregation. Allergic reactions are rare occurrences following acetaminophen use. Drugs that are used to reduce body temperature in fever. A subclass of analgesic agents that typically do not bind to OPIOID RECEPTORS and are not addictive. Many non-narcotic analgesics are offered as NONPRESCRIPTION DRUGS. N02BE01 N - Nervous system",
+      "compound_name": "acetaminophen",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 1983,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T05:57:40.439766+00:00",
+      "content_hash": "220130f6d999d4076edbdf443fe87ca53faf9917866e2e2b9ddfccad02d6e41d",
+      "relevance_score": 1.1356
+    },
+    {
+      "evidence_id": "77718ca5-0fae-40c8-9a7f-85aff6506277",
+      "chunk_id": "77718ca5-0fae-40c8-9a7f-85aff6506277",
+      "rank": 3,
+      "source": "DailyMed SPL Record: WALGREENS COLD COUGH AND FLU RELIEF (ACETAMINOPHEN, DEXTROMETHORPHAN HYDROBROMIDE) LIQUID [WALGREENS CO.]",
+      "source_title": "DailyMed SPL Record: WALGREENS COLD COUGH AND FLU RELIEF (ACETAMINOPHEN, DEXTROMETHORPHAN HYDROBROMIDE) LIQUID [WALGREENS CO.]",
+      "source_id": "77718ca5-0fae-40c8-9a7f-85aff6506277",
+      "provider": "dailymed",
+      "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1e903034-942e-4c6e-9f96-eb097c266580",
+      "section": "SPL_METADATA",
+      "page": null,
+      "text": "FDA Structured Product Labeling entry for acetaminophen (DailyMed setid: 1e903034-942e-4c6e-9f96-eb097c266580).",
+      "content": "FDA Structured Product Labeling entry for acetaminophen (DailyMed setid: 1e903034-942e-4c6e-9f96-eb097c266580).",
+      "compound_name": "acetaminophen",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": "1e903034-942e-4c6e-9f96-eb097c266580",
+      "retrieved_at": "2026-11-30T05:57:45.842938+00:00",
+      "content_hash": "f191768cb3538559fb3d31f6ce5782614a02f36ec9f3a23ada7641318b84ad73",
+      "relevance_score": 1.035
+    },
+    {
+      "evidence_id": "22871171-a9ff-466b-8d0f-2616b6e32c88",
+      "chunk_id": "22871171-a9ff-466b-8d0f-2616b6e32c88",
+      "rank": 4,
+      "source": "PubChem Safety & Hazards: acetaminophen",
+      "source_title": "PubChem Safety & Hazards: acetaminophen",
+      "source_id": "22871171-a9ff-466b-8d0f-2616b6e32c88",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983#section=Safety-and-Hazards",
+      "section": "safety",
+      "page": null,
+      "text": "This chemical does not meet GHS hazard criteria for 1.2% (5 of 432) of reports. Warning H302 (98.1%): Harmful if swallowed [Warning Acute toxicity, oral] H315 (17.4%): Causes skin irritation [Warning Skin corrosion/irritation]",
+      "content": "This chemical does not meet GHS hazard criteria for 1.2% (5 of 432) of reports. Warning H302 (98.1%): Harmful if swallowed [Warning Acute toxicity, oral] H315 (17.4%): Causes skin irritation [Warning Skin corrosion/irritation]",
+      "compound_name": "acetaminophen",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 1983,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T05:57:40.439766+00:00",
+      "content_hash": "5efd0382630e7dc0eb31b4e267f809f3211a34efaed782c5ea6e47c6280fb3ac",
+      "relevance_score": 1.0062
+    },
+    {
+      "evidence_id": "2f72aabd-2cd7-487d-b52d-1b8724f69336",
+      "chunk_id": "2f72aabd-2cd7-487d-b52d-1b8724f69336",
+      "rank": 5,
+      "source": "PubChem Compound Summary: acetaminophen (CID 1983)",
+      "source_title": "PubChem Compound Summary: acetaminophen (CID 1983)",
+      "source_id": "2f72aabd-2cd7-487d-b52d-1b8724f69336",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983",
+      "section": "properties",
+      "page": null,
+      "text": "PubChem CID 1983 (acetaminophen): Formula C8H9NO2; MW 151.16 g/mol; IUPAC N-(4-hydroxyphenyl)acetamide; SMILES CC(=O)NC1=CC=C(C=C1)O; XLogP 0.5; TPSA 49.3.",
+      "content": "PubChem CID 1983 (acetaminophen): Formula C8H9NO2; MW 151.16 g/mol; IUPAC N-(4-hydroxyphenyl)acetamide; SMILES CC(=O)NC1=CC=C(C=C1)O; XLogP 0.5; TPSA 49.3.",
+      "compound_name": "acetaminophen",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 1983,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T05:57:40.438770+00:00",
+      "content_hash": "844d5f622f009391479ee28d03541757d85ca84abdb3e1149df6e35e15939c10",
+      "relevance_score": 0.9919
+    }
+  ],
+  "interpretation": {
+    "status": "COMPLETED",
+    "model": "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
+    "answer": "Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\n{\"claim_type\": \"hypothesis\", \"evidence_refs\": [\"E1\"], \"requiring_verification\": true, \"text\": \"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "explanation": "",
+        "claim_type": "hypothesis",
+        "requires_verification": true,
+        "text": "Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\n{\"claim_type\": \"hypothesis\", \"evidence_refs\": [\"E1\"], \"requiring_verification\": true, \"text\": \"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)",
+        "uncertainty": "true",
+        "evidence_ids": [
+          "190175fa-34aa-47d6-9f2b-2aa6fc228716"
+        ]
+      }
+    ],
+    "warnings": [
+      "Agent 2 output is a draft interpretation, not scientific validation.",
+      "Removed 4 exact duplicate claim(s) from the model draft."
+    ],
+    "raw_response": {
+      "model": "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
+      "created_at": "2026-11-30T05:59:04.8916796Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"claims\": [{\"claim_type\": \"hypothesis\", \"evidence_refs\": [\"E1\"], \"requires_verification\": true, \"text\": \"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\\n{\\\"claim_type\\\": \\\"hypothesis\\\", \\\"evidence_refs\\\": [\\\"E1\\\"], \\\"requiring_verification\\\": true, \\\"text\\\": \\\"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\", \"uncertainty\": \"true\"}, {\"claim_type\": \"hypothesis\", \"evidence_refs\": [\"E1\"], \"requires_verification\": true, \"text\": \"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\\n{\\\"claim_type\\\": \\\"hypothesis\\\", \\\"evidence_refs\\\": [\\\"E1\\\"], \\\"requiring_verification\\\": true, \\\"text\\\": \\\"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\", \"uncertainty\": \"true\"}, {\"claim_type\": \"hypothesis\", \"evidence_refs\": [\"E1\"], \"requires_verification\": true, \"text\": \"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\\n{\\\"claim_type\\\": \\\"hypothesis\\\", \\\"evidence_refs\\\": [\\\"E1\\\"], \\\"requiring_verification\\\": true, \\\"text\\\": \\\"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\", \"uncertainty\": \"true\"}, {\"claim_type\": \"hypothesis\", \"evidence_refs\": [\"E1\"], \"requires_verification\": true, \"text\": \"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\\n{\\\"claim_type\\\": \\\"hypothesis\\\", \\\"evidence_refs\\\": [\\\"E1\\\"], \\\"requiring_verification\\\": true, \\\"text\\\": \\\"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\", \"uncertainty\": \"true\"}, {\"claim_type\": \"hypothesis\", \"evidence_refs\": [\"E1\"], \"requires_verification\": true, \"text\": \"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\\n{\\\"claim_type\\\": \\\"hypothesis\\\", \\\"evidence_refs\\\": [\\\"E1\\\"], \\\"requiring_verification\\\": true, \\\"text\\\": \\\"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\", \"uncertainty\": \"true\"}] }"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 70171644700,
+      "load_duration": 16289235800,
+      "prompt_eval_count": 1470,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration": 1633914000,
+      "eval_count": 754,
+      "eval_duration": 52198915000
+    },
+    "raw_content": "{\"claims\": [{\"claim_type\": \"hypothesis\", \"evidence_refs\": [\"E1\"], \"requires_verification\": true, \"text\": \"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\\n{\\\"claim_type\\\": \\\"hypothesis\\\", \\\"evidence_refs\\\": [\\\"E1\\\"], \\\"requiring_verification\\\": true, \\\"text\\\": \\\"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\", \"uncertainty\": \"true\"}, {\"claim_type\": \"hypothesis\", \"evidence_refs\": [\"E1\"], \"requires_verification\": true, \"text\": \"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\\n{\\\"claim_type\\\": \\\"hypothesis\\\", \\\"evidence_refs\\\": [\\\"E1\\\"], \\\"requiring_verification\\\": true, \\\"text\\\": \\\"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\", \"uncertainty\": \"true\"}, {\"claim_type\": \"hypothesis\", \"evidence_refs\": [\"E1\"], \"requires_verification\": true, \"text\": \"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\\n{\\\"claim_type\\\": \\\"hypothesis\\\", \\\"evidence_refs\\\": [\\\"E1\\\"], \\\"requiring_verification\\\": true, \\\"text\\\": \\\"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\", \"uncertainty\": \"true\"}, {\"claim_type\": \"hypothesis\", \"evidence_refs\": [\"E1\"], \"requires_verification\": true, \"text\": \"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\\n{\\\"claim_type\\\": \\\"hypothesis\\\", \\\"evidence_refs\\\": [\\\"E1\\\"], \\\"requiring_verification\\\": true, \\\"text\\\": \\\"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\", \"uncertainty\": \"true\"}, {\"claim_type\": \"hypothesis\", \"evidence_refs\": [\"E1\"], \"requires_verification\": true, \"text\": \"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\\n{\\\"claim_type\\\": \\\"hypothesis\\\", \\\"evidence_refs\\\": [\\\"E1\\\"], \\\"requiring_verification\\\": true, \\\"text\\\": \\\"Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).)\", \"uncertainty\": \"true\"}] }"
+  },
+  "verification": {
+    "status": "COMPLETED",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "status": "RECORDS_FOUND",
+        "query": "(\"acetaminophen\" OR \"Paracetamol\" OR \"4-Acetamidophenol\") AND \"sensitivity\" AND \"ovarian\" AND \"cancer\" AND \"cells\"",
+        "records": [
+          {
+            "provider": "Europe PMC",
+            "title": "Integrative Bioinformatic and Epidemiological Analysis of Acetaminophen Use and Risk of Sex Hormone-Related Cancers.",
+            "authors": [
+              "Górawski F",
+              "Wicik Z",
+              "Blecharz-Klin K."
+            ],
+            "year": "2025",
+            "journal": "",
+            "doi": "10.3390/ijms27010376",
+            "pmid": "41516250",
+            "pmcid": "PMC12786045",
+            "abstract": "Acetaminophen (paracetamol) is one of the most widely used analgesic and antipyretic drugs worldwide, yet its potential impact on hormonal balance and the risk of hormone-dependent cancers remains unclear. This study aimed to integrate epidemiological and bioinformatic evidence to assess the association between acetaminophen use and the risk of sex hormone-related cancers. A systematic review of preclinical and human studies was complemented by in silico analyses of acetaminophen's molecular targets and their involvement in cancer-related pathways. Epidemiological data indicate that, although experimental studies suggest possible hormonal and reproductive effects, most population-based studies do not support an increased cancer risk, and some even suggest a potential protective effect. Bioinformatic analyses identified genes and pathways associated with ovarian and prostate cancers that may be modulated by acetaminophen, as well as possible links with breast cancer through drug metabolism-related genes. These findings reveal a shared molecular network that may underlie the observed epidemiological patterns. This integrative analysis underscores the need for further basic and clinical research to elucidate acetaminophen's role in hormone-related carcinogenesis and to inform its safe therapeutic use.",
+            "source_url": "https://europepmc.org/article/MED/41516250",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Special Issue \"Molecular Mechanisms of Cancer Invasion and Metastasis\".",
+            "authors": [
+              "Baster Z."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.3390/ijms27219919",
+            "pmid": "43028164",
+            "pmcid": "PMC13763691",
+            "abstract": "In the past decades, substantial progress has been made in the detection and treatment of localized tumors [...].",
+            "source_url": "https://europepmc.org/article/MED/43028164",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Prenatal exposure to paracetamol is associated with smaller testicular volume: a COPANA cohort study of 287 healthy infant boys.",
+            "authors": [
+              "Mola G",
+              "Fischer MB",
+              "Frederiksen H",
+              "Holm Petersen J",
+              "Scheel L",
+              "Wraae KB",
+              "Rom AL",
+              "Hegaard HK",
+              "Kristensen DM",
+              "Juul A",
+              "Hagen CP."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.1093/hropen/hoag089",
+            "pmid": "42953900",
+            "pmcid": "PMC13716481",
+            "abstract": "<h4>Study question</h4>Is prenatal exposure to paracetamol associated with testicular function in male offspring?<h4>Summary answer</h4>Prenatal paracetamol exposure was associated with smaller testicular volume in infant boys.<h4>What is known already</h4>Paracetamol (also known as acetaminophen) is available over the counter and is frequently used by pregnant women. Animal studies and secondary analyses of mother-child cohorts suggest paracetamol can adversely affect testicular development. To our knowledge, this is the first cohort study primarily designed to test the association between prenatal paracetamol exposure and postnatal testicular function.<h4>Study design size duration</h4>Prospective, observational pregnancy and birth cohort at a university hospital (2020-2022). Healthy, singleton pregnant women (n = 685) were enrolled during the first trimester, and 589 (287 boys) infants completed follow-up examination at 3 months of age.<h4>Participants/materials setting methods</h4>Data on maternal paracetamol use (yes/no and dose) were collected prospectively every 2 weeks throughout pregnancy. Based on the timing of fetal masculinization, participants were classified as exposed at any time during fetal life (n = 137), early exposure (gestational week (GW) <b>≤</b> 15; n = 81), late exposure (GW <b>></b>15; n = 118), or exposed during both early and late fetal life (n = 62). Unexposed boys served as controls (n = 150).The boys were examined at infancy (i.e. minipuberty at mean age 3.1 months ±0.3 SD). Predefined primary outcomes: anogenital distance (AGD), testicular volume, and circulating levels of testosterone.<h4>Main results and the role of chance</h4>Across exposure windows, prenatal paracetamol exposure was consistently associated with smaller testicular volume at 3 months of age. Effect estimates were largest in boys exposed at early as well as late fetal life; dose of paracetamol, median (interquartile range (IQR)) 8.5 g (4.0-16.6), testicular volume (β) -34.1 mm³, 95% CI -65.5 to -2.7, <i>P</i> = 0.033.<h4>Limitations reasons for caution</h4>Residual confounding by indication cannot be excluded. The generalizability of the study may be affected by the homogeneity of the Copenhagen Analgesic Study (COPANA) cohort. Longitudinal follow-up is necessary for evaluation of reproductive health in adulthood.<h4>Wider implications of the findings</h4>In this prospective human cohort study, prenatal paracetamol exposure was associated with reduced testicular volume during minipuberty, a transient period of postnatal activation of the hypothalamic-pituitary-gonadal axis that is considered a critical window for assessing future reproductive function.<h4>Funding</h4>Rigshospitalet Research Council supports this work under grants (E-22778-02) and (E-22717-21). The research was furthermore funded by Læge Sofus Carl Emil Friis og hustru Doris Friis'Legat (F-23936-01), Aase og Ejnar Danielsens Foundation (20-10-0367), Helsefonden (20-B-0388), Axel Muusfeldt fond (2020-0385), and The Danish Centre for Endocrine Disrupting Substances (CeHoS) (2022-23219). The publication was completed as part of the MERLON project under grant agreement No. 101137411. The MERLON project is funded by the European Union. Views and opinions expressed are, however, those of the authors only and do not necessarily reflect those of the European Union or the European Health and Digital Executive Agency (HADEA). Neither the European Union nor HADEA can be held responsible for them.<h4>Disclosures</h4>D.M.K. has received speaker fees from Merck. A.J. has received speaker fees from Ipsen, Novo Nordisk, and Sandoz. A.J. is Head of Department at a department that has received unrestricted research grants from Novo Nordisk and Lundbeck. All other authors declare no conflicts of interest.<h4>Trial registration number</h4>The Copenhagen Analgesic Study (COPANA) (ClinicalTrials.gov NCT04369222).",
+            "source_url": "https://europepmc.org/article/MED/42953900",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Alkaliptosis: Mechanisms, Disease Relevance, and Translational Potential of a pH-Dependent Form of Regulated Cell Death.",
+            "authors": [
+              "Yao LJ",
+              "Huang TX",
+              "Xiao JS",
+              "Zhu ZT",
+              "Xie PL",
+              "Qi T."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.1002/cbf.70346",
+            "pmid": "43081847",
+            "pmcid": "PMC13798361",
+            "abstract": "Programmed cell death maintains organismal homeostasis and shapes the course of disease. Beyond classical apoptosis, several regulated cell death modalities have been defined, including ferroptosis, cuproptosis and disulfidptosis. Alkaliptosis is a distinct member of this family in which a sustained rise in intracellular pH operates as the proximate lethal signal rather than as a secondary consequence of injury. It differs from lysosome-dependent cell death, which requires lysosomal membrane permeabilization and cathepsin release, and from general alkaline stress-induced necrosis, which lacks dedicated molecular regulation. Cell death induced by JTC-801 proceeds without caspase, RIPK3/MLKL, or GPX4 machinery. Although the core regulatory axes are defined, the downstream execution events connecting intracellular alkalinization to plasma membrane rupture remain unresolved. This review synthesizes current knowledge of alkaliptosis within an explicit evidence framework that separates directly supported findings from bioinformatic associations and review-level statements. We summarize the two core axes, NF-κB/IKKβ/CA9 and ATP6V0D1-STAT3, together with extended regulatory networks that span ubiquitination, metabolic reprogramming, cholesterol metabolism and macropinocytosis. Evidence is strongest in pancreatic ductal adenocarcinoma, where multiple independent studies, including in vivo models, converge, and is moderate in acute myeloid leukemia, gastric cancer, ovarian cancer, and aortic dissection. Involvement in lung cancer, renal cell carcinoma, prostate cancer, head and neck cancer, and most non-neoplastic conditions currently rests on computational association or review-level mention. A structured comparison places pH homeostasis at the core of alkaliptosis relative to ferroptosis, cuproptosis, disulfidptosis, apoptosis, necroptosis, and pyroptosis. All available evidence remains preclinical. No alkaliptosis-targeting agent has entered clinical trials, and biomarker validation, definition of the therapeutic window and pathway-specific pharmacodynamics remain unresolved.",
+            "source_url": "https://europepmc.org/article/MED/43081847",
+            "open_access": true,
+            "license": "cc by-nc",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Gut microbiota-mediated drug metabolism and personalized pharmacotherapy: from mechanisms to clinical translation.",
+            "authors": [
+              "Tan X",
+              "Ma K",
+              "Li X",
+              "Song C."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.3389/fmed.2026.1981070",
+            "pmid": "43075308",
+            "pmcid": "PMC13792266",
+            "abstract": "Individual variability in drug efficacy and adverse reactions has long been a core challenge in clinical pharmacotherapy. Emerging evidence indicates that gut microbiota, as a critical metabolic organ outside the host, participates extensively in the biotransformation of numerous drugs, thereby reshaping pharmacological activity, toxicity, and interindividual therapeutic responses. This review summarizes the molecular mechanisms underlying gut microbiota-mediated drug metabolism, including enzymatic hydrolysis, reduction, dehydroxylation, and decarboxylation, as well as downstream signaling pathways such as bile acid metabolism, tryptophan metabolism, and short-chain fatty acid regulation. It further analyzes the associations between gut microbial dysbiosis and variable drug responses in metabolic diseases, neurological disorders, cancer, and inflammatory conditions. By integrating multi-omics evidence and translational research findings, this review discusses the translational prospects of microbiota-targeted interventions, including probiotic supplementation, prebiotic administration, fecal microbiota transplantation, and precision drug design tailored to microbial phenotypes. Current limitations, such as insufficient clinical validation, interindividual microbial heterogeneity, and challenges in mechanism standardization, are also highlighted. This narrative review aims to provide a theoretical and clinical framework for advancing personalized pharmacotherapy mediated by gut microbiota, promoting the translation of basic research into precise and safe clinical medication strategies.",
+            "source_url": "https://europepmc.org/article/MED/43075308",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Acetaminophen (APAP, Paracetamol) Interferes With the First Trimester Human Fetal Ovary Development in an Ex Vivo Model.",
+            "authors": [
+              "Lecante LL",
+              "Leverrier-Penna S",
+              "Gicquel T",
+              "Giton F",
+              "Costet N",
+              "Desdoits-Lethimonier C",
+              "Lesné L",
+              "Fromenty B",
+              "Lavoué V",
+              "Rolland AD",
+              "Mazaud-Guittot S"
+            ],
+            "year": "2022",
+            "journal": "The Journal of clinical endocrinology and metabolism",
+            "doi": "",
+            "pmid": "35147701",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/35147701/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival.",
+            "authors": [
+              "Bush SH",
+              "Tollin S",
+              "Marchion DC",
+              "Xiong Y",
+              "Abbasi F",
+              "Ramirez IJ",
+              "Zgheib NB",
+              "Boac B",
+              "Judson PL",
+              "Chon HS",
+              "Wenham RM",
+              "Apte SM",
+              "Cubitt CL",
+              "Berglund AE",
+              "Havrilesky LJ",
+              "Lancaster JM"
+            ],
+            "year": "2016",
+            "journal": "Molecular and clinical oncology",
+            "doi": "",
+            "pmid": "26998291",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/26998291/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Acetaminophen modulations of chemotherapy efficacy in MDAH 2774 human endometrioid ovarian cancer cells in vitro.",
+            "authors": [
+              "Bilir A",
+              "Altinoz MA",
+              "Attar E",
+              "Erkan M",
+              "Aydiner A"
+            ],
+            "year": "2002",
+            "journal": "Neoplasma",
+            "doi": "",
+            "pmid": "12044058",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/12044058/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          }
+        ],
+        "provider_errors": {},
+        "attempt_count": 1,
+        "query_history": [
+          "(\"acetaminophen\" OR \"Paracetamol\" OR \"4-Acetamidophenol\") AND \"sensitivity\" AND \"ovarian\" AND \"cancer\" AND \"cells\""
+        ]
+      }
+    ],
+    "warnings": [
+      "Search results are candidate literature records; retrieval alone does not establish support or contradiction.",
+      "Only indexed abstracts/metadata are returned. No full text was downloaded; verify individual reuse terms before any later retrieval."
+    ]
+  },
+  "judgment": {
+    "status": "NEEDS_REVISION",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "decision": "APPROVED",
+        "rationale": "The claim is not relevant to the topic of paracetamol exposure and testicular function in male offspring.",
+        "evidence_ids": [],
+        "warnings": [],
+        "claim_verdict": "NOT_EVALUABLE",
+        "evidence_validation_score": 0,
+        "answer_relevance_score": 0
+      }
+    ],
+    "answer": "",
+    "reasons": [
+      "Judge cited an unknown local evidence ID."
+    ],
+    "model": "llama3.2:3b",
+    "raw_response": {
+      "model": "llama3.2:3b",
+      "created_at": "2026-11-30T05:59:48.3431421Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"claims\": [{\"claim_id\": \"a2-1\", \"decision\": \"APPROVED\", \"claim_verdict\": \"NOT_EVALUABLE\", \"evidence_validation_score\": 0, \"answer_relevance_score\": 0, \"rationale\": \"The claim is not relevant to the topic of paracetamol exposure and testicular function in male offspring.\", \"evidence_ids\": []}],\"answer\": \"The evidence is not sufficient to determine the effect of paracetamol exposure on testicular function in male offspring. The study found an association between prenatal paracetamol exposure and smaller testicular volume in infant boys, but the evidence is not conclusive and more research is needed to fully understand the relationship between paracetamol exposure and testicular function in male offspring.\"}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 4665404000,
+      "load_duration": 30536100,
+      "prompt_eval_count": 2050,
+      "prompt_eval_cached_count": 2049,
+      "prompt_eval_duration": 54839000,
+      "eval_count": 178,
+      "eval_duration": 4519829000
+    },
+    "evidence_validation_score": 0,
+    "answer_relevance_score": 0
+  },
+  "stage_errors": {},
+  "audit_path": "C:\\Users\\Surendra Babu\\Downloads\\DrugCo\\data\\processed\\runs\\917887d369cf46dc87843d3da6e53643.json",
+  "stage_timings_ms": {
+    "agent0": 9,
+    "agent1": 27451,
+    "agent2": 70235,
+    "agent3": 6233,
+    "agent4": 37183,
+    "total": 141186
+  },
+  "workflow": "B",
+  "compound_name": "acetaminophen",
+  "compound_cid": 1983,
+  "compound_smiles": "CC(=O)NC1=CC=C(C=C1)O",
+  "compound_formula": "C8H9NO2",
+  "compound_mw": 151.16,
+  "structure_png_b64": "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",
+  "source_records": [
+    {
+      "record_id": "190175fa-34aa-47d6-9f2b-2aa6fc228716",
+      "provider": "pubmed",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/26998291/",
+      "title": "Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival.",
+      "content": "Sensitivity of ovarian cancer cells to acetaminophen reveals biological pathways that affect patient survival. (Molecular and clinical oncology, 2016).",
+      "compound_name": "acetaminophen",
+      "pmid": "26998291",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T05:57:48.818478+00:00",
+      "content_hash": "60f23a30373ced65681795f6f9e00260a458b9eebae4bb61b2d1b1e915d87cba",
+      "relevance_score": 1.17,
+      "metadata": {
+        "authors": [
+          "Bush SH",
+          "Tollin S",
+          "Marchion DC",
+          "Xiong Y",
+          "Abbasi F"
+        ],
+        "year": "2016",
+        "journal": "Molecular and clinical oncology"
+      }
+    },
+    {
+      "record_id": "e5db20d7-365e-486a-83a3-9da378ab9a65",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983#section=Pharmacology-and-Biochemistry",
+      "title": "PubChem Pharmacology & Biochemistry: acetaminophen",
+      "content": "Animal and clinical studies have determined that acetaminophen has both antipyretic and analgesic effects. This drug has been shown to lack anti-inflammatory effects. As opposed to the _salicylate_ drug class, acetaminophen does not disrupt tubular secretion of uric acid and does not affect acid-base balance if taken at the recommended doses. Acetaminophen does not disrupt hemostasis and does not have inhibitory activities against platelet aggregation. Allergic reactions are rare occurrences following acetaminophen use. Drugs that are used to reduce body temperature in fever. A subclass of analgesic agents that typically do not bind to OPIOID RECEPTORS and are not addictive. Many non-narcotic analgesics are offered as NONPRESCRIPTION DRUGS. N02BE01 N - Nervous system",
+      "compound_name": "acetaminophen",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 1983,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T05:57:40.439766+00:00",
+      "content_hash": "220130f6d999d4076edbdf443fe87ca53faf9917866e2e2b9ddfccad02d6e41d",
+      "relevance_score": 1.1356,
+      "metadata": {
+        "section": "pharmacology"
+      }
+    },
+    {
+      "record_id": "77718ca5-0fae-40c8-9a7f-85aff6506277",
+      "provider": "dailymed",
+      "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1e903034-942e-4c6e-9f96-eb097c266580",
+      "title": "DailyMed SPL Record: WALGREENS COLD COUGH AND FLU RELIEF (ACETAMINOPHEN, DEXTROMETHORPHAN HYDROBROMIDE) LIQUID [WALGREENS CO.]",
+      "content": "FDA Structured Product Labeling entry for acetaminophen (DailyMed setid: 1e903034-942e-4c6e-9f96-eb097c266580).",
+      "compound_name": "acetaminophen",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": "1e903034-942e-4c6e-9f96-eb097c266580",
+      "retrieved_at": "2026-11-30T05:57:45.842938+00:00",
+      "content_hash": "f191768cb3538559fb3d31f6ce5782614a02f36ec9f3a23ada7641318b84ad73",
+      "relevance_score": 1.035,
+      "metadata": {
+        "section": "SPL_METADATA",
+        "published_date": "Nov 27, 2026"
+      }
+    },
+    {
+      "record_id": "22871171-a9ff-466b-8d0f-2616b6e32c88",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983#section=Safety-and-Hazards",
+      "title": "PubChem Safety & Hazards: acetaminophen",
+      "content": "This chemical does not meet GHS hazard criteria for 1.2% (5 of 432) of reports. Warning H302 (98.1%): Harmful if swallowed [Warning Acute toxicity, oral] H315 (17.4%): Causes skin irritation [Warning Skin corrosion/irritation]",
+      "compound_name": "acetaminophen",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 1983,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T05:57:40.439766+00:00",
+      "content_hash": "5efd0382630e7dc0eb31b4e267f809f3211a34efaed782c5ea6e47c6280fb3ac",
+      "relevance_score": 1.0062,
+      "metadata": {
+        "section": "safety"
+      }
+    },
+    {
+      "record_id": "2f72aabd-2cd7-487d-b52d-1b8724f69336",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/1983",
+      "title": "PubChem Compound Summary: acetaminophen (CID 1983)",
+      "content": "PubChem CID 1983 (acetaminophen): Formula C8H9NO2; MW 151.16 g/mol; IUPAC N-(4-hydroxyphenyl)acetamide; SMILES CC(=O)NC1=CC=C(C=C1)O; XLogP 0.5; TPSA 49.3.",
+      "compound_name": "acetaminophen",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 1983,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-30T05:57:40.438770+00:00",
+      "content_hash": "844d5f622f009391479ee28d03541757d85ca84abdb3e1149df6e35e15939c10",
+      "relevance_score": 0.9919,
+      "metadata": {
+        "section": "properties"
+      }
+    }
+  ],
+  "source_status": {
+    "pubchem": "AVAILABLE",
+    "dailymed": "AVAILABLE",
+    "pubmed": "AVAILABLE",
+    "europepmc": "ERROR"
+  },
+  "evidence_validation_score": 0,
+  "answer_relevance_score": 0,
+  "claim_verdicts": [
+    {
+      "claim_id": "a2-1",
+      "decision": "APPROVED",
+      "claim_verdict": "NOT_EVALUABLE",
+      "evidence_validation_score": 0,
+      "answer_relevance_score": 0,
+      "rationale": "The claim is not relevant to the topic of paracetamol exposure and testicular function in male offspring.",
+      "evidence_ids": [],
+      "warnings": []
+    }
+  ],
+  "router_result": {
+    "original_query": "Investigate the mechanism of action of paracetamol (acetaminophen).\n\nIdentify and compare the competing scientific hypotheses explaining its analgesic and antipyretic effects.\n\nEvaluate:\n1. Cyclooxygenase inhibition hypothesis.\n2. Central nervous system prostaglandin modulation.\n3. AM404 formation and TRPV1/endocannabinoid signalling.\n4. Other experimentally proposed mechanisms.\n\nFor each hypothesis, provide:\n- Molecular targets and biological pathways.\n- Supporting primary experimental studies.\n- Contradictory experimental findings.\n- Evidence from animal versus human studies.\n- Limitations of the proposed mechanism.\n\nDetermine which mechanisms have the strongest experimental support and which remain controversial.\n\nDo not simply list mechanisms. Rank them according to evidence strength.\n\nUse verifiable primary research papers, DOI identifiers and authoritative databases. Never fabricate references or claim that a proposed mechanism is conclusively established without sufficient evidence.",
+    "compound_name": "acetaminophen",
+    "intent_type": "HYPOTHESIS_TEST",
+    "workflow": "B",
+    "confidence": 0.9,
+    "is_ambiguous": false,
+    "ambiguity_reason": null,
+    "routing_rationale": "Scientific hypothesis/comparative claim cues detected; routed to Workflow B."
+  },
+  "intent_type": "HYPOTHESIS_TEST",
+  "created_at": "2026-11-30T05:59:48.375756+00:00"
+}

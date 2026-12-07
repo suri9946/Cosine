@@ -11,10 +11,12 @@ from pathlib import Path
 from typing import Any
 
 from agents.agent0_router import WORKFLOW_A, route_query
+from agents.contracts import Agent3Input, Agent4Input
 from agents.chemistry_pharmacology_agent import ChemistryPharmacologyAgent
 from agents.judge_agent import JudgeAgent
 from agents.knowledge_agent import KnowledgeAgent
 from agents.literature_verification_agent import LiteratureVerificationAgent
+from agents.retrieval.source_record import EvidenceCoverage, EvidencePackage, SourceRecord
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -55,6 +57,8 @@ class ResearchRun:
     compound_smiles: str | None = None
     compound_formula: str | None = None
     compound_mw: float | None = None
+    compound_inchikey: str | None = None
+    compounds: list[str] = field(default_factory=list)
     structure_png_b64: str | None = None
     source_records: list[dict[str, Any]] = field(default_factory=list)
     source_status: dict[str, str] = field(default_factory=dict)
@@ -63,6 +67,13 @@ class ResearchRun:
     claim_verdicts: list[dict[str, Any]] = field(default_factory=list)
     router_result: dict[str, Any] | None = None
     intent_type: str | None = None
+    evidence_package: dict[str, Any] | None = None
+    graph_data: dict[str, Any] | None = None
+    toxicity_contexts: list[dict[str, Any]] = field(default_factory=list)
+    execution_path: list[dict[str, Any]] = field(default_factory=list)
+    relevance_score: Any = None
+    decision_score: Any = None
+    score_breakdown: dict[str, Any] | None = None
 
 
 def _format_workflow_a_answer(compound_name: str, compound_data: dict[str, Any], dailymed_data: dict[str, Any]) -> str:
@@ -138,6 +149,13 @@ class ResearchOrchestrator:
         router_res = route_query(question)
         timings["agent0"] = round((time.perf_counter() - s0_start) * 1000)
         router_dict = asdict(router_res)
+        if router_res.workflow not in {"A", "B"}:
+            notify("agent0", "failed", {"error": "invalid workflow route"})
+            return finish(ResearchRun(
+                request_id, question, "ABSTAIN", "", {"status": "ROUTING_FAILED"},
+                [], None, None, None, {"agent0": "invalid workflow route"}, None,
+                router_result=router_dict, execution_path=[{"stage": "agent0", "status": "failed"}],
+            ))
         notify("agent0", "completed", {
             "router_result": router_dict,
             "workflow": router_res.workflow,
@@ -148,6 +166,11 @@ class ResearchOrchestrator:
         })
 
         errors: dict[str, str] = {}
+        workflow_mode = "factual" if router_res.workflow == WORKFLOW_A else "hypothesis"
+        execution_path: list[dict[str, Any]] = [
+            {"stage": "agent0", "status": "completed", "workflow": router_res.workflow},
+            {"stage": "routing", "status": "validated", "selected_mode": workflow_mode},
+        ]
         stage_started = time.perf_counter()
         notify("agent1", "running", {"stage_name": "Multi-Source Scientific Retrieval"})
 
@@ -155,20 +178,35 @@ class ResearchOrchestrator:
         dailymed_data: dict[str, Any] = {}
         source_records_plain: list[dict[str, Any]] = []
         source_status: dict[str, str] = {}
+        evidence_package_obj: Any = None
+        evidence_package_plain: dict[str, Any] | None = None
+        graph_data_plain: dict[str, Any] | None = None
+        toxicity_plain: list[dict[str, Any]] = []
 
         try:
             if isinstance(self.retriever, KnowledgeAgent):
-                retrieval_res = self.retriever.retrieve(
+                retrieval_method = (
+                    self.retriever.retrieve_factual
+                    if router_res.workflow == WORKFLOW_A
+                    else self.retriever.retrieve_hypothesis
+                )
+                retrieval_res = retrieval_method(
                     question,
                     compound_name=router_res.compound_name,
                     intent_type=router_res.intent_type,
-                    workflow=router_res.workflow,
+                    router_result=router_res,
                     top_k=self.top_k,
+                    run_id=request_id,
                 )
                 compound_data = dict(retrieval_res.compound_data or {})
                 dailymed_data = dict(retrieval_res.dailymed_data or {})
                 source_status = dict(retrieval_res.source_status or {})
                 source_records_plain = [_plain(r) for r in retrieval_res.source_records]
+                evidence_package_obj = retrieval_res.evidence_package
+                evidence_package_plain = _plain(evidence_package_obj) if evidence_package_obj is not None else None
+                graph_data_plain = dict(retrieval_res.graph_data or {}) if retrieval_res.graph_data else None
+                if evidence_package_obj is not None:
+                    toxicity_plain = [_plain(t) for t in getattr(evidence_package_obj, "toxicity_contexts", [])]
                 evidence = [
                     {
                         "evidence_id": rec.record_id,
@@ -191,13 +229,61 @@ class ResearchOrchestrator:
                         "retrieved_at": rec.retrieved_at,
                         "content_hash": rec.content_hash,
                         "relevance_score": rec.relevance_score,
+                        "evidence_tier": getattr(rec, "evidence_tier", "individual_compound"),
+                        "evidence_directness": getattr(rec, "evidence_directness", "unknown"),
+                        "relevance_category": getattr(rec, "relevance_category", "INDIRECT_MECHANISTIC_EVIDENCE"),
+                        "stance": getattr(rec, "stance", "neutral"),
+                        "experimental_model": getattr(rec, "experimental_model", ""),
+                        "abstract_available": rec.metadata.get("abstract_available"),
                     }
                     for idx, rec in enumerate(retrieval_res.source_records, start=1)
                 ]
                 assessment = self.retriever.assess_evidence(question, evidence)
             else:
+                # Legacy retrieval adapters remain supported, but routing is already
+                # validated and selected before this workflow-specific call.
                 evidence = self.retriever.search(question, top_k=self.top_k)
                 assessment = self.retriever.assess_evidence(question, evidence)
+                if router_res.workflow != WORKFLOW_A:
+                    # Adapt legacy retrieval plugins into the same validated,
+                    # current-run package contract used by the first-party Agent 1.
+                    normalized: list[SourceRecord] = []
+                    for idx, item in enumerate(evidence, start=1):
+                        data = item if isinstance(item, dict) else _plain(item)
+                        evidence_id = str(data.get("evidence_id") or data.get("source_id") or f"{request_id}:agent1:{idx}")
+                        data["evidence_id"] = evidence_id
+                        data.setdefault("source_id", evidence_id)
+                        data.setdefault("run_id", request_id)
+                        record = SourceRecord(
+                            record_id=evidence_id,
+                            provider=str(data.get("provider") or "legacy_retriever"),
+                            source_url=str(data.get("source_url") or ""),
+                            title=str(data.get("title") or data.get("source_title") or data.get("source") or "Retrieved evidence"),
+                            content=str(data.get("content") or data.get("text") or ""),
+                            compound_name=str(data.get("compound_name") or router_res.compound_name or ""),
+                            run_id=request_id,
+                            pmid=str(data["pmid"]) if data.get("pmid") else None,
+                            pmc_id=str(data["pmc_id"]) if data.get("pmc_id") else None,
+                            relevance_score=float(data.get("relevance_score") or 0),
+                            evidence_tier=str(data.get("evidence_tier") or "direct_hypothesis"),
+                            evidence_directness=str(data.get("evidence_directness") or "unknown"),
+                            relevance_category=str(data.get("relevance_category") or "INDIRECT_MECHANISTIC_EVIDENCE"),
+                            stance=str(data.get("stance") or "neutral"),
+                            experimental_model=str(data.get("experimental_model") or ""),
+                        )
+                        normalized.append(record)
+                    evidence_package_obj = EvidencePackage(
+                        original_hypothesis=question,
+                        router_extraction=router_dict,
+                        compounds={},
+                        direct_studies=normalized,
+                        coverage=EvidenceCoverage(
+                            direct_evidence_found=bool(normalized),
+                            sufficiency_status="PARTIAL" if normalized else "INSUFFICIENT",
+                        ),
+                        run_id=request_id,
+                    )
+                    evidence_package_plain = _plain(evidence_package_obj)
         except Exception as exc:
             timings["agent1"] = round((time.perf_counter() - stage_started) * 1000)
             notify("agent1", "failed", {"error": type(exc).__name__})
@@ -212,6 +298,7 @@ class ResearchOrchestrator:
 
         timings["agent1"] = round((time.perf_counter() - stage_started) * 1000)
         a1_status = "completed" if assessment.get("status") == "RETRIEVAL_RELEVANT_REVIEW_REQUIRED" else "needs_attention"
+        execution_path.append({"stage": "agent1", "status": a1_status, "mode": workflow_mode})
         notify("agent1", a1_status, {
             "evidence": evidence,
             "assessment": assessment,
@@ -227,18 +314,24 @@ class ResearchOrchestrator:
             "compound_smiles": compound_data.get("canonical_smiles"),
             "compound_formula": compound_data.get("molecular_formula"),
             "compound_mw": compound_data.get("molecular_weight"),
+            "compound_inchikey": compound_data.get("inchikey"),
+            "compounds": list(router_res.compounds or ([router_res.compound_name] if router_res.compound_name else [])),
             "structure_png_b64": compound_data.get("structure_png_b64"),
             "source_records": source_records_plain,
             "source_status": source_status,
             "router_result": router_dict,
             "intent_type": router_res.intent_type,
+            "evidence_package": evidence_package_plain,
+            "graph_data": graph_data_plain,
+            "toxicity_contexts": toxicity_plain,
+            "execution_path": execution_path,
         }
 
         # Workflow A — Fast Research Assistant Path (No Ollama, skips Agents 2-4)
         if router_res.workflow == WORKFLOW_A:
-            notify("agent2", "skipped", {"message": "Bypassed in Workflow A (Research Assistant)"})
-            notify("agent3", "skipped", {"message": "Bypassed in Workflow A (Research Assistant)"})
-            notify("agent4", "skipped", {"message": "Bypassed in Workflow A (Research Assistant)"})
+            for stage in ("agent2", "agent3", "agent4"):
+                notify(stage, "skipped", {"message": "Workflow A does not invoke scientific hypothesis agents."})
+                execution_path.append({"stage": stage, "status": "skipped", "reason": "workflow_a"})
             answer_a = _format_workflow_a_answer(
                 common_kwargs["compound_name"], compound_data, dailymed_data
             )
@@ -249,10 +342,19 @@ class ResearchOrchestrator:
             ))
 
         # Workflow B — Full Research Investigation
-        if assessment.get("status") != "RETRIEVAL_RELEVANT_REVIEW_REQUIRED":
-            notify("agent2", "waiting", {"message": "Skipped due to insufficient retrieval evidence"})
-            notify("agent3", "waiting", {"message": "Skipped due to insufficient retrieval evidence"})
-            notify("agent4", "waiting", {"message": "Skipped due to insufficient retrieval evidence"})
+        if not evidence:
+            for stage in ("agent2", "agent3", "agent4"):
+                notify(stage, "skipped", {"message": "No current-run evidence was available; the pipeline abstained."})
+                execution_path.append({"stage": stage, "status": "skipped", "reason": "no_current_run_evidence"})
+            return finish(ResearchRun(
+                request_id, question, "ABSTAIN", "", assessment, evidence, None, None, None,
+                {}, None, **common_kwargs,
+            ))
+        assessment_status = str(assessment.get("status", "")).upper()
+        if assessment_status in {"INSUFFICIENT_EVIDENCE", "RETRIEVAL_INSUFFICIENT_EVIDENCE", "RETRIEVAL_FAILED"}:
+            for stage in ("agent2", "agent3", "agent4"):
+                notify(stage, "skipped", {"message": "Agent 1 explicitly assessed current-run evidence as insufficient."})
+                execution_path.append({"stage": stage, "status": "skipped", "reason": "insufficient_current_run_evidence"})
             return finish(ResearchRun(
                 request_id, question, "ABSTAIN", "", assessment, evidence, None, None, None,
                 {}, None, **common_kwargs,
@@ -268,11 +370,11 @@ class ResearchOrchestrator:
                 question,
                 evidence,
                 compound_name=common_kwargs["compound_name"],
+                compound_names=common_kwargs["compounds"],
                 compound_smiles=common_kwargs["compound_smiles"],
+                evidence_package=evidence_package_obj,
+                run_id=request_id,
             )
-        except TypeError:
-            # Backward compatibility for mock interpreters in tests
-            interpretation = self.interpreter.interpret(question, evidence)
         except Exception as exc:
             timings["agent2"] = round((time.perf_counter() - stage_started) * 1000)
             notify("agent2", "failed", {"error": type(exc).__name__})
@@ -282,6 +384,7 @@ class ResearchOrchestrator:
             ))
         timings["agent2"] = round((time.perf_counter() - stage_started) * 1000)
         a2_status = "completed" if getattr(interpretation, "status", "") == "COMPLETED" else "needs_attention"
+        execution_path.append({"stage": "agent2", "status": a2_status})
         notify("agent2", a2_status, {
             "interpretation": interpretation,
             "claims": getattr(interpretation, "claims", []),
@@ -302,20 +405,36 @@ class ResearchOrchestrator:
         })
         try:
             synonyms = list(compound_data.get("synonyms") or [])
-            try:
-                verification = self.verifier.verify(
-                    interpretation.claims,
-                    compound_name=common_kwargs["compound_name"],
-                    compound_aliases=synonyms,
-                )
-            except TypeError:
-                verification = self.verifier.verify(interpretation.claims)
+            if evidence_package_obj is None:
+                raise ValueError("Workflow B requires an Agent 1 EvidencePackage")
+            agent3_input = Agent3Input(
+                run_id=request_id,
+                original_hypothesis=question,
+                evidence_package=evidence_package_obj,
+                agent2_summary=(getattr(interpretation, "structured_summary", {})
+                                if isinstance(getattr(interpretation, "structured_summary", {}), dict) else {}),
+                agent2_claims=interpretation.claims,
+            )
+            verification = self.verifier.verify(
+                agent3_input,
+                compound_name=common_kwargs["compound_name"],
+                compound_aliases=synonyms,
+            )
+            verification_run_id = (verification.get("run_id", "") if isinstance(verification, dict)
+                                   else getattr(verification, "run_id", ""))
+            if verification_run_id and verification_run_id != request_id:
+                raise ValueError("Agent 3 findings belong to a different research run")
+            if isinstance(verification, dict):
+                verification.setdefault("run_id", request_id)
+            elif not verification_run_id:
+                setattr(verification, "run_id", request_id)
         except Exception as exc:
             errors["agent3"] = type(exc).__name__
             verification = {"status": "UNAVAILABLE", "claims": [], "warnings": ["Verifier raised an error."]}
         timings["agent3"] = round((time.perf_counter() - stage_started) * 1000)
         v_status = verification.get("status", "") if isinstance(verification, dict) else getattr(verification, "status", "")
         a3_status = "completed" if v_status == "COMPLETED" else ("failed" if v_status == "UNAVAILABLE" else "needs_attention")
+        execution_path.append({"stage": "agent3", "status": a3_status})
         notify("agent3", a3_status, {
             "verification": verification,
             "status": v_status,
@@ -328,13 +447,23 @@ class ResearchOrchestrator:
             "model": getattr(self.judge, "model", "llama3.2:3b"),
         })
         try:
-            try:
-                judgment = self.judge.evaluate(
-                    question, evidence, interpretation, verification,
-                    compound_name=common_kwargs["compound_name"],
-                )
-            except TypeError:
-                judgment = self.judge.evaluate(question, evidence, interpretation, verification)
+            agent4_input = Agent4Input(
+                run_id=request_id,
+                original_hypothesis=question,
+                evidence_package=evidence_package_obj,
+                agent2_summary={
+                    **(getattr(interpretation, "structured_summary", {})
+                       if isinstance(getattr(interpretation, "structured_summary", {}), dict) else {}),
+                    "material_claims": interpretation.claims,
+                },
+                agent2_claims=interpretation.claims,
+                agent3_findings=verification,
+            )
+            judgment = self.judge.evaluate(
+                agent4_input, interpretation=interpretation,
+                compound_name=common_kwargs["compound_name"],
+                requested_endpoints=router_res.proposed_effects,
+            )
         except Exception as exc:
             errors["agent4"] = type(exc).__name__
             timings["agent4"] = round((time.perf_counter() - stage_started) * 1000)
@@ -345,6 +474,7 @@ class ResearchOrchestrator:
             ))
         timings["agent4"] = round((time.perf_counter() - stage_started) * 1000)
         final_status = judgment.status
+        execution_path.append({"stage": "agent4", "status": "completed"})
         if errors or final_status not in {"APPROVED", "APPROVED_WITH_LIMITATIONS"}:
             if final_status in {"APPROVED", "APPROVED_WITH_LIMITATIONS"}:
                 final_status = "NEEDS_MORE_EVIDENCE"
@@ -374,6 +504,9 @@ class ResearchOrchestrator:
             evidence_validation_score=getattr(judgment, "evidence_validation_score", None),
             answer_relevance_score=getattr(judgment, "answer_relevance_score", None),
             claim_verdicts=claim_verdicts,
+            relevance_score=getattr(judgment, "relevance_score", None),
+            decision_score=getattr(judgment, "decision_score", None),
+            score_breakdown=getattr(judgment, "score_breakdown", None),
             **common_kwargs,
         )
         return finish(result)
@@ -385,6 +518,17 @@ class ResearchOrchestrator:
         # Do not bloat audit JSON with huge base64 PNG strings if unneeded; keep flag/metadata
         if isinstance(payload.get("structure_png_b64"), str) and len(payload["structure_png_b64"]) > 64000:
             payload["structure_png_b64"] = None
+        def strip_large_images(value: Any) -> None:
+            if isinstance(value, dict):
+                for key, item in list(value.items()):
+                    if key == "structure_png_b64" and isinstance(item, str) and len(item) > 64000:
+                        value[key] = None
+                    else:
+                        strip_large_images(item)
+            elif isinstance(value, list):
+                for item in value:
+                    strip_large_images(item)
+        strip_large_images(payload.get("evidence_package"))
         payload["created_at"] = datetime.now(timezone.utc).isoformat()
         payload["audit_path"] = str(path)
         temporary = path.with_suffix(".tmp")

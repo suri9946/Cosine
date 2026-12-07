@@ -1,0 +1,747 @@
+{
+  "request_id": "374374da387445f585e39b48de1f017f",
+  "question": "What is the mechanism of action of aspirin?",
+  "status": "NEEDS_REVISION",
+  "answer": "",
+  "retrieval_assessment": {
+    "status": "RETRIEVAL_RELEVANT_REVIEW_REQUIRED",
+    "reason": "Retrieved 8 ranked source record(s) from europepmc, pubchem, pubmed.",
+    "evidence_count": 8,
+    "providers": [
+      "europepmc",
+      "pubchem",
+      "pubmed"
+    ]
+  },
+  "evidence": [
+    {
+      "evidence_id": "970bc259-c0af-49e1-85db-2de42ea2ee32",
+      "chunk_id": "970bc259-c0af-49e1-85db-2de42ea2ee32",
+      "rank": 1,
+      "source": "The mechanism of action of aspirin.",
+      "source_title": "The mechanism of action of aspirin.",
+      "source_id": "970bc259-c0af-49e1-85db-2de42ea2ee32",
+      "provider": "pubmed",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/14592543/",
+      "section": "PUBMED",
+      "page": null,
+      "text": "The mechanism of action of aspirin. (Thrombosis research, 2003).",
+      "content": "The mechanism of action of aspirin. (Thrombosis research, 2003).",
+      "compound_name": "aspirin",
+      "pmid": "14592543",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T16:54:08.242091+00:00",
+      "content_hash": "e9d05873ea1231661ea2e4bc69c5fd844c01223467fafa2e373df48ce49de672",
+      "relevance_score": 2.405
+    },
+    {
+      "evidence_id": "2223c6eb-0288-4d7f-835c-7556af1f5fbc",
+      "chunk_id": "2223c6eb-0288-4d7f-835c-7556af1f5fbc",
+      "rank": 2,
+      "source": "Low-dose aspirin in pregnancy: indications, efficacy, safety, and remaining controversies.",
+      "source_title": "Low-dose aspirin in pregnancy: indications, efficacy, safety, and remaining controversies.",
+      "source_id": "2223c6eb-0288-4d7f-835c-7556af1f5fbc",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42622982",
+      "section": "EUROPEPMC",
+      "page": null,
+      "text": "<h4>Background</h4>Aspirin is widely used in obstetric practice, but its effects in pregnancy depend strongly on indication, dose, and timing. Contemporary practice guidelines support low-dose aspirin for selected pregnant women at increased risk of preeclampsia, while historical reports of adverse outcomes often involve higher analgesic doses, prolonged exposure, or older non-selective NSAID-era data.<h4>Method</h4>We conducted a narrative review of the literature on aspirin use in pregnancy and organized the evidence by study design and clinical theme, including mechanism of action, indications, efficacy, maternal safety, fetal safety, guideline recommendations, and ongoing research.<h4>Results</h4>Evidence from randomized trials, meta-analyses, and guideline statements supports low-dose aspirin for prevention of preeclampsia in appropriately selected high-risk pregnancies. NICE recommends 75-150 mg daily from 12 weeks until birth in women at high risk or with more than one moderate risk factor, while US practice summaries of ACOG guidance describe 81 mg daily beginning after the first trimester for comparable risk groups. In the ASPRE trial, a 150 mg regimen begun between 11...",
+      "content": "<h4>Background</h4>Aspirin is widely used in obstetric practice, but its effects in pregnancy depend strongly on indication, dose, and timing. Contemporary practice guidelines support low-dose aspirin for selected pregnant women at increased risk of preeclampsia, while historical reports of adverse outcomes often involve higher analgesic doses, prolonged exposure, or older non-selective NSAID-era data.<h4>Method</h4>We conducted a narrative review of the literature on aspirin use in pregnancy and organized the evidence by study design and clinical theme, including mechanism of action, indications, efficacy, maternal safety, fetal safety, guideline recommendations, and ongoing research.<h4>Results</h4>Evidence from randomized trials, meta-analyses, and guideline statements supports low-dose aspirin for prevention of preeclampsia in appropriately selected high-risk pregnancies. NICE recommends 75-150 mg daily from 12 weeks until birth in women at high risk or with more than one moderate risk factor, while US practice summaries of ACOG guidance describe 81 mg daily beginning after the first trimester for comparable risk groups. In the ASPRE trial, a 150 mg regimen begun between 11...",
+      "compound_name": "aspirin",
+      "pmid": "42622982",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T16:54:13.995168+00:00",
+      "content_hash": "9c9111b68c5e819af8a1c9f3692daa8575981c05b8824e4b1198b84455b26c79",
+      "relevance_score": 2.405
+    },
+    {
+      "evidence_id": "dc3157d3-d1d8-4684-8476-5e53221ce879",
+      "chunk_id": "dc3157d3-d1d8-4684-8476-5e53221ce879",
+      "rank": 3,
+      "source": "The inhibitory action of camel urine on human platelet surface glycoproteins could be the potential mechanism for its reported anticancer effects.",
+      "source_title": "The inhibitory action of camel urine on human platelet surface glycoproteins could be the potential mechanism for its reported anticancer effects.",
+      "source_id": "dc3157d3-d1d8-4684-8476-5e53221ce879",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42824130",
+      "section": "EUROPEPMC",
+      "page": null,
+      "text": "<h4>Background</h4>Numerous medical properties have been attributed to camel urine (CU), including anticancer activity as reported in the literature. Laboratory studies have also demonstrated that CU inhibits platelet aggregation in a manner similar to aspirin (acetylsalicylic acid, ASP), a well-known antiplatelet agent with documented anticancer relevance. It is therefore of interest to further explore similarities in the actions of these agents using molecular approaches. This study aimed to characterize the effect of CU on the expression of human platelet GP receptors (CD41, CD61, CD42a, and CD42b) and to compare these effects with those of aspirin, a well-established antiplatelet agent.<h4>Methods</h4>The effect of CU on human platelet aggregation in response to adenosine diphosphate (ADP) and arachidonic acid was evaluated using light transmission aggregometry. CU that showed an inhibitory effect on platelet aggregation was subsequently used for flow cytometric analysis, and ASP was used for comparison as a positive control. Platelet rich plasma was prepared from human blood, and washed platelets were subsequently isolated. The washed platelets were incubated with fresh CU...",
+      "content": "<h4>Background</h4>Numerous medical properties have been attributed to camel urine (CU), including anticancer activity as reported in the literature. Laboratory studies have also demonstrated that CU inhibits platelet aggregation in a manner similar to aspirin (acetylsalicylic acid, ASP), a well-known antiplatelet agent with documented anticancer relevance. It is therefore of interest to further explore similarities in the actions of these agents using molecular approaches. This study aimed to characterize the effect of CU on the expression of human platelet GP receptors (CD41, CD61, CD42a, and CD42b) and to compare these effects with those of aspirin, a well-established antiplatelet agent.<h4>Methods</h4>The effect of CU on human platelet aggregation in response to adenosine diphosphate (ADP) and arachidonic acid was evaluated using light transmission aggregometry. CU that showed an inhibitory effect on platelet aggregation was subsequently used for flow cytometric analysis, and ASP was used for comparison as a positive control. Platelet rich plasma was prepared from human blood, and washed platelets were subsequently isolated. The washed platelets were incubated with fresh CU...",
+      "compound_name": "aspirin",
+      "pmid": "42824130",
+      "pmc_id": "PMC13627340",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T16:54:13.995168+00:00",
+      "content_hash": "bdbe91a2cb514aa4992d37a2b1f74bdfd481fb277652e3ec8437b9317fbce387",
+      "relevance_score": 2.405
+    },
+    {
+      "evidence_id": "5905258c-eb56-4ecd-b14a-a871d8b580f0",
+      "chunk_id": "5905258c-eb56-4ecd-b14a-a871d8b580f0",
+      "rank": 4,
+      "source": "[Gastrointestinal complications of dual antiplatelet therapy in patients with ischemic heart disease: risk stratification, current management tactics. A review].",
+      "source_title": "[Gastrointestinal complications of dual antiplatelet therapy in patients with ischemic heart disease: risk stratification, current management tactics. A review].",
+      "source_id": "5905258c-eb56-4ecd-b14a-a871d8b580f0",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/41801032",
+      "section": "EUROPEPMC",
+      "page": null,
+      "text": "Coronary heart disease is one of the leading causes of death worldwide, and antiaggregant therapy is crucial for both its prevention and treatment. The review article presents the data of clinical trials that allow to determine the tactics of management of patients at high risk of gastrointestinal complications on the background of dual antiaggregant therapy. The main risk factors for complications are described, such as: acetylsalicylic acid dose, ulcer or bleeding from the upper GI tract in anamnesis, advanced age, concomitant use of anticoagulants, non-aspirin non-steroidal anti-inflammatory drugs, including COX-2-selective non-steroidal anti-inflammatory drugs, <i>Helicobacter pylori</i> infection. The mechanism of action of antiaggregant drugs and pathogenesis of their damaging effect on the GI mucosa, the use of gastroprotective therapy for the prevention and treatment of existing damage to the GI mucosa are considered.",
+      "content": "Coronary heart disease is one of the leading causes of death worldwide, and antiaggregant therapy is crucial for both its prevention and treatment. The review article presents the data of clinical trials that allow to determine the tactics of management of patients at high risk of gastrointestinal complications on the background of dual antiaggregant therapy. The main risk factors for complications are described, such as: acetylsalicylic acid dose, ulcer or bleeding from the upper GI tract in anamnesis, advanced age, concomitant use of anticoagulants, non-aspirin non-steroidal anti-inflammatory drugs, including COX-2-selective non-steroidal anti-inflammatory drugs, <i>Helicobacter pylori</i> infection. The mechanism of action of antiaggregant drugs and pathogenesis of their damaging effect on the GI mucosa, the use of gastroprotective therapy for the prevention and treatment of existing damage to the GI mucosa are considered.",
+      "compound_name": "aspirin",
+      "pmid": "41801032",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T16:54:13.995168+00:00",
+      "content_hash": "d75e353aa76aa7dfcb8de6748f1500f5c9e618bb63fafc4404b9364b91e3766d",
+      "relevance_score": 2.405
+    },
+    {
+      "evidence_id": "f751bb55-6353-4a9b-919d-5c448f17e97e",
+      "chunk_id": "f751bb55-6353-4a9b-919d-5c448f17e97e",
+      "rank": 5,
+      "source": "PubChem Pharmacology & Biochemistry: aspirin",
+      "source_title": "PubChem Pharmacology & Biochemistry: aspirin",
+      "source_id": "f751bb55-6353-4a9b-919d-5c448f17e97e",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+      "section": "pharmacology",
+      "page": null,
+      "text": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disruption of the production and prevention of release of prostaglandins in inflammation, this drug may stop their action at pain receptors, preventing symptoms of pain. Acetylsalicylic acid is considered an antipyretic agent because of its ability to interfere with the production of brain prostaglandin E1. Prostaglandin E1 is known to be an extremely powerful fever-inducing agent. **Effects on platelet aggregation** The inhibition of platelet aggregation by ASA occurs because of its interference with thromboxane A2 in platelets, caused by COX-1 inhibition. Thromboxane A2 is an important lipid responsible for platelet aggregation, which can lead to clot formation and future risk of heart attack or stroke. **A note on cancer prevention** ASA has been studied in...",
+      "content": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disruption of the production and prevention of release of prostaglandins in inflammation, this drug may stop their action at pain receptors, preventing symptoms of pain. Acetylsalicylic acid is considered an antipyretic agent because of its ability to interfere with the production of brain prostaglandin E1. Prostaglandin E1 is known to be an extremely powerful fever-inducing agent. **Effects on platelet aggregation** The inhibition of platelet aggregation by ASA occurs because of its interference with thromboxane A2 in platelets, caused by COX-1 inhibition. Thromboxane A2 is an important lipid responsible for platelet aggregation, which can lead to clot formation and future risk of heart attack or stroke. **A note on cancer prevention** ASA has been studied in...",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 2244,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T16:53:56.064968+00:00",
+      "content_hash": "c5253d1c4b0b86abfcf193581c1d205ce0d05e11c8366a9f93b7b1c568bc2e31",
+      "relevance_score": 1.7442
+    },
+    {
+      "evidence_id": "2c2e05b9-29ae-47aa-9175-73c19efd46d7",
+      "chunk_id": "2c2e05b9-29ae-47aa-9175-73c19efd46d7",
+      "rank": 6,
+      "source": "Low-dose aspirin for the prevention of atherosclerotic cardiovascular disease.",
+      "source_title": "Low-dose aspirin for the prevention of atherosclerotic cardiovascular disease.",
+      "source_id": "2c2e05b9-29ae-47aa-9175-73c19efd46d7",
+      "provider": "pubmed",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/38839268/",
+      "section": "PUBMED",
+      "page": null,
+      "text": "Low-dose aspirin for the prevention of atherosclerotic cardiovascular disease. (European heart journal, 2024).",
+      "content": "Low-dose aspirin for the prevention of atherosclerotic cardiovascular disease. (European heart journal, 2024).",
+      "compound_name": "aspirin",
+      "pmid": "38839268",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T16:54:08.242091+00:00",
+      "content_hash": "dfd158e8c6193633e2e522e1d47ede05d3fa0c4301ff54a0ab221cd80eca9494",
+      "relevance_score": 1.5383
+    },
+    {
+      "evidence_id": "7fd7bf5d-adee-42be-b2d8-5d54d49d18f7",
+      "chunk_id": "7fd7bf5d-adee-42be-b2d8-5d54d49d18f7",
+      "rank": 7,
+      "source": "The first 3500 years of aspirin history from its roots - A concise summary.",
+      "source_title": "The first 3500 years of aspirin history from its roots - A concise summary.",
+      "source_id": "7fd7bf5d-adee-42be-b2d8-5d54d49d18f7",
+      "provider": "pubmed",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/30391545/",
+      "section": "PUBMED",
+      "page": null,
+      "text": "The first 3500 years of aspirin history from its roots - A concise summary. (Vascular pharmacology, 2019).",
+      "content": "The first 3500 years of aspirin history from its roots - A concise summary. (Vascular pharmacology, 2019).",
+      "compound_name": "aspirin",
+      "pmid": "30391545",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T16:54:08.242091+00:00",
+      "content_hash": "8efc286346985097e9707a0f4272579cdf32835f080b92f87f3a7ff5c2e1c005",
+      "relevance_score": 1.5383
+    },
+    {
+      "evidence_id": "2ebf3b66-62e8-4a96-9859-095409eb81b8",
+      "chunk_id": "2ebf3b66-62e8-4a96-9859-095409eb81b8",
+      "rank": 8,
+      "source": "Comparative pharmacokinetic and pharmacodynamic study of enteric-coated sustained-release aspirin versus enteric-coated aspirin: a randomized, open-label, crossover trial.",
+      "source_title": "Comparative pharmacokinetic and pharmacodynamic study of enteric-coated sustained-release aspirin versus enteric-coated aspirin: a randomized, open-label, crossover trial.",
+      "source_id": "2ebf3b66-62e8-4a96-9859-095409eb81b8",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/43087091",
+      "section": "EUROPEPMC",
+      "page": null,
+      "text": "<h4>Background</h4>Whereas our previous single-dose study characterized the distinct pharmacokinetic (PK) profile of enteric-coated sustained-release (ECSR) aspirin compared with enteric-coated (EC) aspirin, featuring prolonged absorption and reduced variability, its pharmacodynamic (PD) effects under multiple-dose conditions remain unknown. This study was designed to compare the multiple-dose PK and PD profiles of 50 mg ECSR aspirin versus 100 mg EC aspirin.<h4>Methods</h4>An open-label, randomized, two-sequence, crossover study was conducted in 12 healthy Chinese male subjects. Participants received either 100 mg EC or 50 mg ECSR aspirin daily for 10 consecutive days. PK parameters and PD biomarkers, including serum thromboxane B<sub>2</sub> (TXB<sub>2</sub>), urinary 11-dehydro-thromboxane B<sub>2</sub> (11-dehydro-TXB<sub>2</sub>) and 2,3-dinor-6-keto prostaglandin F<sub>1α</sub> (2,3-dinor-6-keto PGF<sub>1α</sub>), were assessed.<h4>Results</h4>PK analysis revealed that dose-normalized systemic exposure to the parent drug (acetylsalicylic acid, ASA) for the ECSR formulation was only 37% of that for the EC formulation, indicative of extensive pre-systemic first-pass metaboli...",
+      "content": "<h4>Background</h4>Whereas our previous single-dose study characterized the distinct pharmacokinetic (PK) profile of enteric-coated sustained-release (ECSR) aspirin compared with enteric-coated (EC) aspirin, featuring prolonged absorption and reduced variability, its pharmacodynamic (PD) effects under multiple-dose conditions remain unknown. This study was designed to compare the multiple-dose PK and PD profiles of 50 mg ECSR aspirin versus 100 mg EC aspirin.<h4>Methods</h4>An open-label, randomized, two-sequence, crossover study was conducted in 12 healthy Chinese male subjects. Participants received either 100 mg EC or 50 mg ECSR aspirin daily for 10 consecutive days. PK parameters and PD biomarkers, including serum thromboxane B<sub>2</sub> (TXB<sub>2</sub>), urinary 11-dehydro-thromboxane B<sub>2</sub> (11-dehydro-TXB<sub>2</sub>) and 2,3-dinor-6-keto prostaglandin F<sub>1α</sub> (2,3-dinor-6-keto PGF<sub>1α</sub>), were assessed.<h4>Results</h4>PK analysis revealed that dose-normalized systemic exposure to the parent drug (acetylsalicylic acid, ASA) for the ECSR formulation was only 37% of that for the EC formulation, indicative of extensive pre-systemic first-pass metaboli...",
+      "compound_name": "aspirin",
+      "pmid": "43087091",
+      "pmc_id": "PMC13811038",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T16:54:13.995168+00:00",
+      "content_hash": "650b8bae8e41e55b8872239fe7927c96663072f8c993ebad1e5483ffb320c2f1",
+      "relevance_score": 1.5383
+    }
+  ],
+  "interpretation": {
+    "status": "COMPLETED",
+    "model": "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
+    "answer": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine, 5",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "explanation": "",
+        "claim_type": "finding",
+        "requires_verification": false,
+        "text": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine, 5",
+        "uncertainty": "The evidence is uncertain, as the claim is based on the evidence from the literature, but the evidence is not sufficient to support the verf",
+        "evidence_ids": [
+          "970bc259-c0af-49e1-85db-2de42ea2ee32",
+          "2223c6eb-0288-4d7f-835c-7556af1f5fbc",
+          "dc3157d3-d1d8-4684-8476-5e53221ce879",
+          "5905258c-eb56-4ecd-b14a-a871d8b580f0",
+          "f751bb55-6353-4a9b-919d-5c448f17e97e"
+        ]
+      }
+    ],
+    "warnings": [
+      "Agent 2 output is a draft interpretation, not scientific validation."
+    ],
+    "raw_response": {
+      "model": "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
+      "created_at": "2026-11-28T16:55:58.7585825Z",
+      "message": {
+        "role": "assistant",
+        "content": "{ \"claims\": [{\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine, 5\", \"uncertainty\": \"The evidence is uncertain, as the claim is based on the evidence from the literature, but the evidence is not sufficient to support the verf\"}\n\n    ]}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 102615059600,
+      "load_duration": 13574695600,
+      "prompt_eval_count": 1803,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration": 71496634000,
+      "eval_count": 193,
+      "eval_duration": 17430571000
+    },
+    "raw_content": "{ \"claims\": [{\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine, 5\", \"uncertainty\": \"The evidence is uncertain, as the claim is based on the evidence from the literature, but the evidence is not sufficient to support the verf\"}\n\n    ]}"
+  },
+  "verification": {
+    "status": "COMPLETED",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "status": "RECORDS_FOUND",
+        "query": "(\"aspirin\" OR \"ACETYLSALICYLIC ACID\" OR \"50-78-2\") AND \"effects\" AND \"pain\" AND \"fever\" AND \"acetylsalicylic\"",
+        "records": [
+          {
+            "provider": "Europe PMC",
+            "title": "Pain and stress cycle and the role of aspirin (acetylsalicylic acid): an assessment through a 5A framework.",
+            "authors": [
+              "Guillén Núñez MDR",
+              "Juárez Lemus AM",
+              "Serrano N",
+              "Argueta Díaz I",
+              "Stephenson Gussinye T",
+              "Tahir S."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.3389/fpain.2026.1891254",
+            "pmid": "43041329",
+            "pmcid": "PMC13771109",
+            "abstract": "Stress and pain are biologically interconnected in a mutually reinforcing cycle. Stress may precipitate and exacerbate episodes of acute headache disorders such as migraine and tension-type headache (TTH), which rank among the most prevalent, disabling conditions worldwide. Timely and effective management of stress-related acute headache disorders can restore function and support engagement in longer-term management strategies. Over-the-counter (OTC) analgesics, given their favorable benefit-risk profile, may be an appropriate first-line treatment option for selected patients. However, their real-world benefit depends on factors beyond efficacy/safety, including determinants of access and use and patient-specific considerations such as symptom severity, expected frequency and duration of use, and risk of adverse effects. This framework-based narrative review explores a 5A model (Affordability, Availability, Accessibility, Acceptability, and Appropriateness) to assess the real-world suitability of OTC options. We used acetylsalicylic acid (ASA) as an example and conducted targeted literature searches across five domains, focusing on acute migraine and episodic TTH, and including accompanying neck/shoulder symptoms where relevant. Available evidence supports the clinical efficacy of ASA in acute migraine and episodic TTH, while real-world studies report favorable tolerability and patient-reported effectiveness. ASA remains widely available in diverse formulations, readily accessible as an OTC medicine, affordable compared with prescription and other OTC alternatives, and generally acceptable to patients, as demonstrated by its long-standing use. Its identification as one of the most cost-effective evidence-based interventions for migraine in population-level analyses further supports its appropriateness for selected patients within the 5A framework. As applied to ASA, the 5A framework illustrates how these five dimensions can be considered together to inform treatment decisions. We propose this framework to help patients and healthcare providers weigh the relative advantages and limitations of OTC analgesics and support safe, timely, clinically appropriate, and cost-effective self-care.",
+            "source_url": "https://europepmc.org/article/MED/43041329",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Potentially Hazardous Drugs in the Paediatric ICU: A Narrative Review on the Exemplary Cases of Propofol, Chloramphenicol, and Acetylsalicylic Acid.",
+            "authors": [
+              "Beckers L",
+              "Verbruggen J",
+              "Saldien V",
+              "De Dooy J",
+              "van Zanten E",
+              "Peros T",
+              "Wiggelinkhuizen M",
+              "Jorens PG."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.3390/children13040579",
+            "pmid": "42073156",
+            "pmcid": "PMC13114626",
+            "abstract": "<b>Background:</b> In the paediatric intensive care unit (PICU), certain drugs should be avoided or administered with strict precautions and close monitoring. This is due to their potential for toxicity or adverse effects or a lack of safety data, especially for critically ill children with organ failure. Additionally, practitioners must assess the unique pharmacokinetic and pharmacodynamic properties of drugs when treating critically ill children. In this narrative review, we highlight the risks, advantages, and disadvantages of three exemplary cases of drugs for paediatric patients hospitalised in the PICU: chloramphenicol, acetylsalicylic acid, and propofol. <b>Methods:</b> Apart from key papers on these drugs, a retrospective analysis of the English literature on chloramphenicol, acetylsalicylic acid (ASA), and propofol was performed on PubMed for papers from January 2014 to December 2025. <b>Results:</b> Chloramphenicol should be avoided in neonates due to the risk of grey baby syndrome. Acetylsalicylic acid (ASA) is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's syndrome, but remains essential for Kawasaki disease and post-cardiac surgery antiplatelet therapy. Propofol should be avoided when used for a longer period at high doses. With proper dosing and monitoring, propofol-related infusion syndrome (PRIS) is preventable, but high-risk patients should receive alternative treatment. <b>Conclusions:</b> This narrative review highlights the significant risks associated with the use of chloramphenicol, ASA, and propofol in paediatric intensive care settings. Their potential for life-threatening and severe adverse reactions emphasises the need for cautious and informed use. Clinicians must carefully consider the risks and benefits of these drugs. To minimise adverse events, strict monitoring, dose adjustments, and the use of safer alternatives are essential. However, it appears that their use in well-defined circumstances in acute illness in children is still warranted. The findings of this narrative review underscore the need for further research to focus on identifying high-risk biomarkers, genetic predispositions, and safer alternatives to improve evidence-based guidelines and reduce morbidity and mortality in paediatric intensive care.",
+            "source_url": "https://europepmc.org/article/MED/42073156",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "The Diagnostic Elimination Diet and Challenge Protocol for Management of Patients with Food Intolerance-Purpose and Development.",
+            "authors": [
+              "Swain A",
+              "Malinao JA",
+              "Soutter V",
+              "Loblay R."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.3390/nu18193220",
+            "pmid": "42884671",
+            "pmcid": "PMC13666893",
+            "abstract": "<b>Background</b>: In the 1960s and 1970s, several authors reported that manipulation of diet by excluding certain additives and natural chemical substances led to apparent clinical benefit for patients with adverse food reactions involving the skin, gastrointestinal tract, respiratory tract, and central nervous system. <b>Methods</b>: Over the past 48 years, patients of all ages presenting to the Royal Prince Alfred Hospital Allergy Unit with adverse food reactions were offered an elimination diet low in natural salicylates, biogenic amines, and glutamate, and free of additives such as preservatives and colors, for two to six weeks. Those who became asymptomatic were offered testing with a \"N-of-1\" double-blind, placebo-controlled (DBPC) challenge protocol. <b>Results</b>: There were 14,119 patients who elected to undertake either the strict elimination diet (10,074) (71.4%), the moderate approach (2760) (19.5%), or the simple approach (1285) (9.1%). Of these, 6645 (47.1%) became asymptomatic within two to six weeks; 628 (4.4%) reported no improvement; and 6846 (48.5%) were lost to follow-up. Of those who improved, 4963 (35.2%) returned for interpretation of their challenges, and 2429 had undertaken open food challenges; 3326 had completed the DBPC capsule challenge protocol, and 1830 completed both DBPC capsule and food challenges. Although individual reactivity was idiosyncratic, a highly reproducible pattern was evident across the entire group. The proportion reacting to each of the active chemical challenges versus placebo was highly significant (<i>p</i> < 0.001). <b>Conclusions</b>: In many patients with food intolerance, idiosyncratic dietary triggers can be reliably identified with a standardized elimination diet and DBPC challenge protocol. Long-term symptom control can be achieved by appropriate dietary modification.",
+            "source_url": "https://europepmc.org/article/MED/42884671",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Evaluating the &lt;i&gt;in vivo&lt;/i&gt; effects of Aspirin on vaginal inflammation and barrier function.",
+            "authors": [
+              "Taverner MK",
+              "Costa Fujishima M",
+              "Nayar D",
+              "Oda C",
+              "Wong C",
+              "McKinnon LR",
+              "Ho EA",
+              "Fowke KR",
+              "Murooka TT."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.3389/fimmu.2026.1901550",
+            "pmid": "42835080",
+            "pmcid": "PMC13634862",
+            "abstract": "Inflammation is an important component of protective immunity in the lower female genital tract but must be tightly regulated to limit host tissue damage. In this study, we evaluated the <i>in vivo</i> potential of the anti-inflammatory drug Acetylsalicylic Acid (ASA) to lower proinflammatory cytokine production, restore vaginal barrier integrity and reduce the frequency of activated T cells that serve as targets for HIV infection. Daily intraperitoneal administration of ASA in mice had no effect on epithelial layer structure and CD4<sup>+</sup> T cell activation status at homeostasis but significantly reduced barrier disruption in response to inflammatory bacteria <i>Mobiluncus mulieris (M. muleiris)</i>. ASA treatment lowered the frequency of activated CXCR6<sup>+</sup> T<sub>H</sub>17 subsets in the vaginal mucosa in response to <i>M. muleiris</i> and <i>Gardnerella vaginalis</i> challenge, also reducing the number of CCR5<sup>+</sup> T cells in the latter. RNAseq analysis of the draining lymph nodes indicate that ASA treatment modulates immunologic and metabolic pathways associated with inflammation, cytokine signaling and cell-cell junction proteins. Our data indicate that ASA administration may reduce inflammation and help restore vaginal homeostasis in mice and aligns with human cohort studies evaluating the potential for oral ASA to reduce HIV transmission.",
+            "source_url": "https://europepmc.org/article/MED/42835080",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "A Review of Nonsteroidal Anti-Inflammatory Drugs for Food-Producing Animals With a Focus on Potential Applications for Farmed Finfish.",
+            "authors": [
+              "English CJ",
+              "Huynh C",
+              "Roy W",
+              "Wynne JW",
+              "Rodger H."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.1111/jfd.70198",
+            "pmid": "42103484",
+            "pmcid": "PMC13532604",
+            "abstract": "In finfish aquaculture, there are several inflammatory diseases impacting productivity and animal welfare, however there are limited options available to veterinarians to treat inflammation and pain in fish. Nonsteroidal anti-inflammatory drugs (NSAIDs) are widely used in terrestrial animals raised for human consumption to treat a range of diseases and to manage pre- and postoperative pain as they offer anti-inflammatory, antipyretic and analgesic properties. This review examines the use of NSAIDs in terrestrial food animals with the pharmacological and safety learnings to the possible use in aquaculture, specifically for oral administration of farmed salmonids. Across Norway, United Kingdom and Australia, which are salmon producing regions burdened by inflammatory disorders such as complex gill disease, seven NSAIDs are authorised for use in terrestrial food-producing animals. The NSAIDs considered in this review have a good safety profile for users and the targeted terrestrial animal species, but more research is needed to develop safe and effective treatment regimens for farmed fish. Some NSAIDs have been shown to reduce pain sensitivity in fish but there is no published data demonstrating that they reduce inflammation. However, the targeted immune pathways of NSAIDs appear conserved between fish and terrestrial animals so it is highly likely that NSAIDs will have anti-inflammatory effects in fish if they can be delivered effectively through in-feed treatments. This review informs prescribing fish veterinarians and fish health professionals, as well as researchers, national licensing authorities and other stakeholders, to assist with consideration of the use and potential applications of the NSAIDs in finfish aquaculture.",
+            "source_url": "https://europepmc.org/article/MED/42103484",
+            "open_access": true,
+            "license": "cc by-nc-nd",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Efficacy and Safety of NSAIDs in Infants: A Comprehensive Review of the Literature of the Past 20 Years.",
+            "authors": [
+              "Ziesenitz VC",
+              "Welzel T",
+              "van Dyk M",
+              "Saur P",
+              "Gorenflo M",
+              "van den Anker JN"
+            ],
+            "year": "2022",
+            "journal": "Paediatric drugs",
+            "doi": "",
+            "pmid": "36053397",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/36053397/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Aspirin: Bitter pill or miracle drug?",
+            "authors": [
+              "Fiala C",
+              "Pasic MD"
+            ],
+            "year": "2020",
+            "journal": "Clinical biochemistry",
+            "doi": "",
+            "pmid": "32721423",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/32721423/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Intravenously Administered Nonsteroidal Anti-Inflammatory Drugs in Clinical Practice: A Narrative Review.",
+            "authors": [
+              "Maurice-Szamburski A",
+              "Quemeneur C",
+              "Rozier R",
+              "Cuvillon P",
+              "Ecoffey C"
+            ],
+            "year": "2025",
+            "journal": "Pharmacy (Basel, Switzerland)",
+            "doi": "",
+            "pmid": "39998016",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/39998016/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Anti-inflammatory drugs in the 21st century.",
+            "authors": [
+              "Rainsford KD"
+            ],
+            "year": "2007",
+            "journal": "Sub-cellular biochemistry",
+            "doi": "",
+            "pmid": "17612044",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/17612044/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "PubMed",
+            "title": "Prenatal tolerability of acetaminophen and other over-the-counter non-selective cyclooxygenase inhibitors.",
+            "authors": [
+              "Burdan F",
+              "Starosławska E",
+              "Szumiło J"
+            ],
+            "year": "2012",
+            "journal": "Pharmacological reports : PR",
+            "doi": "",
+            "pmid": "22814005",
+            "pmcid": "",
+            "abstract": "",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/22814005/",
+            "open_access": null,
+            "license": null,
+            "full_text_downloaded": false
+          }
+        ],
+        "provider_errors": {},
+        "attempt_count": 1,
+        "query_history": [
+          "(\"aspirin\" OR \"ACETYLSALICYLIC ACID\" OR \"50-78-2\") AND \"effects\" AND \"pain\" AND \"fever\" AND \"acetylsalicylic\""
+        ]
+      }
+    ],
+    "warnings": [
+      "Search results are candidate literature records; retrieval alone does not establish support or contradiction.",
+      "Only indexed abstracts/metadata are returned. No full text was downloaded; verify individual reuse terms before any later retrieval."
+    ]
+  },
+  "judgment": {
+    "status": "NEEDS_REVISION",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "decision": "ABSTAIN",
+        "rationale": "The claim is not relevant to the topic of NSAIDs in finfish aquaculture.",
+        "evidence_ids": [],
+        "warnings": [],
+        "claim_verdict": "NOT_EVALUABLE",
+        "evidence_validation_score": 0,
+        "answer_relevance_score": 0
+      }
+    ],
+    "answer": "",
+    "reasons": [
+      "Judge cited an unknown local evidence ID."
+    ],
+    "model": "llama3.2:3b",
+    "raw_response": {
+      "model": "llama3.2:3b",
+      "created_at": "2026-11-28T16:56:47.0000898Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"claims\": [{\"claim_id\": \"a2-1\", \"decision\": \"ABSTAIN\", \"claim_verdict\": \"NOT_EVALUABLE\", \"evidence_validation_score\": 0, \"answer_relevance_score\": 0, \"rationale\": \"The claim is not relevant to the topic of NSAIDs in finfish aquaculture.\", \"evidence_ids\": []}],\"answer\": \"Nonsteroidal anti-inflammatory drugs (NSAIDs) are widely used in terrestrial animals raised for human consumption to treat a range of diseases and to manage pre- and postoperative pain. The use of NSAIDs in finfish aquaculture is limited, but some studies suggest that they may be effective in reducing inflammation and pain in fish. However, more research is needed to develop safe and effective treatment regimens for farmed fish. The targeted immune pathways of NSAIDs appear conserved between fish and terrestrial animals, suggesting that they may have anti-inflammatory effects in fish if they can be delivered effectively through in-feed treatments.\"}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 20980118700,
+      "load_duration": 13880323800,
+      "prompt_eval_count": 2050,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration": 983381000,
+      "eval_count": 224,
+      "eval_duration": 5978795000
+    },
+    "evidence_validation_score": 0,
+    "answer_relevance_score": 0
+  },
+  "stage_errors": {},
+  "audit_path": "C:\\Users\\Surendra Babu\\Downloads\\DrugCo\\data\\processed\\runs\\374374da387445f585e39b48de1f017f.json",
+  "stage_timings_ms": {
+    "agent0": 1,
+    "agent1": 17932,
+    "agent2": 104764,
+    "agent3": 25149,
+    "agent4": 23093,
+    "total": 170938
+  },
+  "workflow": "B",
+  "compound_name": "aspirin",
+  "compound_cid": 2244,
+  "compound_smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+  "compound_formula": "C9H8O4",
+  "compound_mw": 180.16,
+  "structure_png_b64": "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",
+  "source_records": [
+    {
+      "record_id": "970bc259-c0af-49e1-85db-2de42ea2ee32",
+      "provider": "pubmed",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/14592543/",
+      "title": "The mechanism of action of aspirin.",
+      "content": "The mechanism of action of aspirin. (Thrombosis research, 2003).",
+      "compound_name": "aspirin",
+      "pmid": "14592543",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T16:54:08.242091+00:00",
+      "content_hash": "e9d05873ea1231661ea2e4bc69c5fd844c01223467fafa2e373df48ce49de672",
+      "relevance_score": 2.405,
+      "metadata": {
+        "authors": [
+          "Vane JR",
+          "Botting RM"
+        ],
+        "year": "2003",
+        "journal": "Thrombosis research"
+      }
+    },
+    {
+      "record_id": "2223c6eb-0288-4d7f-835c-7556af1f5fbc",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42622982",
+      "title": "Low-dose aspirin in pregnancy: indications, efficacy, safety, and remaining controversies.",
+      "content": "<h4>Background</h4>Aspirin is widely used in obstetric practice, but its effects in pregnancy depend strongly on indication, dose, and timing. Contemporary practice guidelines support low-dose aspirin for selected pregnant women at increased risk of preeclampsia, while historical reports of adverse outcomes often involve higher analgesic doses, prolonged exposure, or older non-selective NSAID-era data.<h4>Method</h4>We conducted a narrative review of the literature on aspirin use in pregnancy and organized the evidence by study design and clinical theme, including mechanism of action, indications, efficacy, maternal safety, fetal safety, guideline recommendations, and ongoing research.<h4>Results</h4>Evidence from randomized trials, meta-analyses, and guideline statements supports low-dose aspirin for prevention of preeclampsia in appropriately selected high-risk pregnancies. NICE recommends 75-150 mg daily from 12 weeks until birth in women at high risk or with more than one moderate risk factor, while US practice summaries of ACOG guidance describe 81 mg daily beginning after the first trimester for comparable risk groups. In the ASPRE trial, a 150 mg regimen begun between 11...",
+      "compound_name": "aspirin",
+      "pmid": "42622982",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T16:54:13.995168+00:00",
+      "content_hash": "9c9111b68c5e819af8a1c9f3692daa8575981c05b8824e4b1198b84455b26c79",
+      "relevance_score": 2.405,
+      "metadata": {
+        "authors": [
+          "Yasmin S."
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.1007/s10787-026-02353-9"
+      }
+    },
+    {
+      "record_id": "dc3157d3-d1d8-4684-8476-5e53221ce879",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42824130",
+      "title": "The inhibitory action of camel urine on human platelet surface glycoproteins could be the potential mechanism for its reported anticancer effects.",
+      "content": "<h4>Background</h4>Numerous medical properties have been attributed to camel urine (CU), including anticancer activity as reported in the literature. Laboratory studies have also demonstrated that CU inhibits platelet aggregation in a manner similar to aspirin (acetylsalicylic acid, ASP), a well-known antiplatelet agent with documented anticancer relevance. It is therefore of interest to further explore similarities in the actions of these agents using molecular approaches. This study aimed to characterize the effect of CU on the expression of human platelet GP receptors (CD41, CD61, CD42a, and CD42b) and to compare these effects with those of aspirin, a well-established antiplatelet agent.<h4>Methods</h4>The effect of CU on human platelet aggregation in response to adenosine diphosphate (ADP) and arachidonic acid was evaluated using light transmission aggregometry. CU that showed an inhibitory effect on platelet aggregation was subsequently used for flow cytometric analysis, and ASP was used for comparison as a positive control. Platelet rich plasma was prepared from human blood, and washed platelets were subsequently isolated. The washed platelets were incubated with fresh CU...",
+      "compound_name": "aspirin",
+      "pmid": "42824130",
+      "pmc_id": "PMC13627340",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T16:54:13.995168+00:00",
+      "content_hash": "bdbe91a2cb514aa4992d37a2b1f74bdfd481fb277652e3ec8437b9317fbce387",
+      "relevance_score": 2.405,
+      "metadata": {
+        "authors": [
+          "Al-Ghumlas AK",
+          "Abdulla MH",
+          "El-Wetidy MS",
+          "Abdel Gader AGM."
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.3389/fphar.2026.1874341"
+      }
+    },
+    {
+      "record_id": "5905258c-eb56-4ecd-b14a-a871d8b580f0",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/41801032",
+      "title": "[Gastrointestinal complications of dual antiplatelet therapy in patients with ischemic heart disease: risk stratification, current management tactics. A review].",
+      "content": "Coronary heart disease is one of the leading causes of death worldwide, and antiaggregant therapy is crucial for both its prevention and treatment. The review article presents the data of clinical trials that allow to determine the tactics of management of patients at high risk of gastrointestinal complications on the background of dual antiaggregant therapy. The main risk factors for complications are described, such as: acetylsalicylic acid dose, ulcer or bleeding from the upper GI tract in anamnesis, advanced age, concomitant use of anticoagulants, non-aspirin non-steroidal anti-inflammatory drugs, including COX-2-selective non-steroidal anti-inflammatory drugs, <i>Helicobacter pylori</i> infection. The mechanism of action of antiaggregant drugs and pathogenesis of their damaging effect on the GI mucosa, the use of gastroprotective therapy for the prevention and treatment of existing damage to the GI mucosa are considered.",
+      "compound_name": "aspirin",
+      "pmid": "41801032",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T16:54:13.995168+00:00",
+      "content_hash": "d75e353aa76aa7dfcb8de6748f1500f5c9e618bb63fafc4404b9364b91e3766d",
+      "relevance_score": 2.405,
+      "metadata": {
+        "authors": [
+          "Deeva ES",
+          "Isaikina MA",
+          "Trushina OI",
+          "Fomin VV",
+          "Pogonin AV"
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.26442/00403660.2026.02.203532"
+      }
+    },
+    {
+      "record_id": "f751bb55-6353-4a9b-919d-5c448f17e97e",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+      "title": "PubChem Pharmacology & Biochemistry: aspirin",
+      "content": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disruption of the production and prevention of release of prostaglandins in inflammation, this drug may stop their action at pain receptors, preventing symptoms of pain. Acetylsalicylic acid is considered an antipyretic agent because of its ability to interfere with the production of brain prostaglandin E1. Prostaglandin E1 is known to be an extremely powerful fever-inducing agent. **Effects on platelet aggregation** The inhibition of platelet aggregation by ASA occurs because of its interference with thromboxane A2 in platelets, caused by COX-1 inhibition. Thromboxane A2 is an important lipid responsible for platelet aggregation, which can lead to clot formation and future risk of heart attack or stroke. **A note on cancer prevention** ASA has been studied in...",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 2244,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T16:53:56.064968+00:00",
+      "content_hash": "c5253d1c4b0b86abfcf193581c1d205ce0d05e11c8366a9f93b7b1c568bc2e31",
+      "relevance_score": 1.7442,
+      "metadata": {
+        "section": "pharmacology"
+      }
+    },
+    {
+      "record_id": "2c2e05b9-29ae-47aa-9175-73c19efd46d7",
+      "provider": "pubmed",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/38839268/",
+      "title": "Low-dose aspirin for the prevention of atherosclerotic cardiovascular disease.",
+      "content": "Low-dose aspirin for the prevention of atherosclerotic cardiovascular disease. (European heart journal, 2024).",
+      "compound_name": "aspirin",
+      "pmid": "38839268",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T16:54:08.242091+00:00",
+      "content_hash": "dfd158e8c6193633e2e522e1d47ede05d3fa0c4301ff54a0ab221cd80eca9494",
+      "relevance_score": 1.5383,
+      "metadata": {
+        "authors": [
+          "Patrono C"
+        ],
+        "year": "2024",
+        "journal": "European heart journal"
+      }
+    },
+    {
+      "record_id": "7fd7bf5d-adee-42be-b2d8-5d54d49d18f7",
+      "provider": "pubmed",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/30391545/",
+      "title": "The first 3500 years of aspirin history from its roots - A concise summary.",
+      "content": "The first 3500 years of aspirin history from its roots - A concise summary. (Vascular pharmacology, 2019).",
+      "compound_name": "aspirin",
+      "pmid": "30391545",
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T16:54:08.242091+00:00",
+      "content_hash": "8efc286346985097e9707a0f4272579cdf32835f080b92f87f3a7ff5c2e1c005",
+      "relevance_score": 1.5383,
+      "metadata": {
+        "authors": [
+          "Montinari MR",
+          "Minelli S",
+          "De Caterina R"
+        ],
+        "year": "2019",
+        "journal": "Vascular pharmacology"
+      }
+    },
+    {
+      "record_id": "2ebf3b66-62e8-4a96-9859-095409eb81b8",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/43087091",
+      "title": "Comparative pharmacokinetic and pharmacodynamic study of enteric-coated sustained-release aspirin versus enteric-coated aspirin: a randomized, open-label, crossover trial.",
+      "content": "<h4>Background</h4>Whereas our previous single-dose study characterized the distinct pharmacokinetic (PK) profile of enteric-coated sustained-release (ECSR) aspirin compared with enteric-coated (EC) aspirin, featuring prolonged absorption and reduced variability, its pharmacodynamic (PD) effects under multiple-dose conditions remain unknown. This study was designed to compare the multiple-dose PK and PD profiles of 50 mg ECSR aspirin versus 100 mg EC aspirin.<h4>Methods</h4>An open-label, randomized, two-sequence, crossover study was conducted in 12 healthy Chinese male subjects. Participants received either 100 mg EC or 50 mg ECSR aspirin daily for 10 consecutive days. PK parameters and PD biomarkers, including serum thromboxane B<sub>2</sub> (TXB<sub>2</sub>), urinary 11-dehydro-thromboxane B<sub>2</sub> (11-dehydro-TXB<sub>2</sub>) and 2,3-dinor-6-keto prostaglandin F<sub>1α</sub> (2,3-dinor-6-keto PGF<sub>1α</sub>), were assessed.<h4>Results</h4>PK analysis revealed that dose-normalized systemic exposure to the parent drug (acetylsalicylic acid, ASA) for the ECSR formulation was only 37% of that for the EC formulation, indicative of extensive pre-systemic first-pass metaboli...",
+      "compound_name": "aspirin",
+      "pmid": "43087091",
+      "pmc_id": "PMC13811038",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-28T16:54:13.995168+00:00",
+      "content_hash": "650b8bae8e41e55b8872239fe7927c96663072f8c993ebad1e5483ffb320c2f1",
+      "relevance_score": 1.5383,
+      "metadata": {
+        "authors": [
+          "Xu X",
+          "Qi W",
+          "Zhao F",
+          "Yang L",
+          "Liu X"
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.1186/s40360-026-01214-z"
+      }
+    }
+  ],
+  "source_status": {
+    "pubchem": "AVAILABLE",
+    "dailymed": "AVAILABLE",
+    "pubmed": "AVAILABLE",
+    "europepmc": "AVAILABLE"
+  },
+  "evidence_validation_score": 0,
+  "answer_relevance_score": 0,
+  "claim_verdicts": [
+    {
+      "claim_id": "a2-1",
+      "decision": "ABSTAIN",
+      "claim_verdict": "NOT_EVALUABLE",
+      "evidence_validation_score": 0,
+      "answer_relevance_score": 0,
+      "rationale": "The claim is not relevant to the topic of NSAIDs in finfish aquaculture.",
+      "evidence_ids": [],
+      "warnings": []
+    }
+  ],
+  "router_result": {
+    "original_query": "What is the mechanism of action of aspirin?",
+    "compound_name": "aspirin",
+    "intent_type": "MECHANISM_QUERY",
+    "workflow": "B",
+    "confidence": 0.85,
+    "is_ambiguous": false,
+    "ambiguity_reason": null,
+    "routing_rationale": "Mechanism/pharmacology investigation routed to Workflow B."
+  },
+  "intent_type": "MECHANISM_QUERY",
+  "created_at": "2026-11-28T16:56:47.004587+00:00"
+}

@@ -90,11 +90,11 @@ class CosinFrontendTests(unittest.TestCase):
         verifier.verify.assert_not_called()
         judge.evaluate.assert_not_called()
 
-        # Check that agent2, agent3, agent4 were marked as waiting
-        waiting_stages = [s[0] for s in stages_visited if s[1] == "waiting"]
-        self.assertIn("agent2", waiting_stages)
-        self.assertIn("agent3", waiting_stages)
-        self.assertIn("agent4", waiting_stages)
+        # Insufficient current-run evidence skips the scientific agents explicitly.
+        skipped_stages = [s[0] for s in stages_visited if s[1] == "skipped"]
+        self.assertIn("agent2", skipped_stages)
+        self.assertIn("agent3", skipped_stages)
+        self.assertIn("agent4", skipped_stages)
 
     def test_status_pill_rendering(self):
         """Verify HTML pills render cleanly for all statuses."""

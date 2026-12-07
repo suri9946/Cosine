@@ -5,13 +5,14 @@ from __future__ import annotations
 import base64
 import logging
 import os
+import re
 from functools import lru_cache
 from typing import Any
 from urllib.parse import quote
 
 import requests
 
-from agents.retrieval.source_record import SourceRecord, make_source_record
+from agents.retrieval.source_record import SourceRecord, ToxicityContext, make_source_record
 
 logger = logging.getLogger(__name__)
 
@@ -21,7 +22,7 @@ DEFAULT_TIMEOUT = (10, 25)
 USER_AGENT = "COSIN/2.0 (Scientific Drug Research Platform)"
 
 PROPERTY_FIELDS = (
-    "MolecularFormula,MolecularWeight,IUPACName,"
+    "MolecularFormula,MolecularWeight,IUPACName,InChIKey,"
     "CanonicalSMILES,IsomericSMILES,ConnectivitySMILES,"
     "XLogP,TPSA,HBondDonorCount,HBondAcceptorCount"
 )
@@ -144,6 +145,7 @@ def _lookup_compound_cached(normalized_name: str) -> dict[str, Any]:
         "molecular_formula": props.get("MolecularFormula"),
         "molecular_weight": mw,
         "iupac_name": props.get("IUPACName"),
+        "inchikey": props.get("InChIKey"),
         "canonical_smiles": smiles,
         "isomeric_smiles": props.get("IsomericSMILES"),
         "xlogp": props.get("XLogP"),
@@ -220,3 +222,58 @@ def pubchem_to_source_records(compound_data: dict[str, Any]) -> list[SourceRecor
         )
 
     return records
+
+
+def _parse_tox_fields(text: str) -> dict[str, str]:
+    low = (text or "").lower()
+    dose_m = re.search(r"(\d+(?:\.\d+)?\s*(?:mg/kg|mg|g/day|g|ug/ml|µm|um|mmol/l))", text, re.I)
+    route = next((r for r in ("oral", "intravenous", "iv", "intraperitoneal", "subcutaneous", "topical", "inhalation") if r in low), "Not specified")
+    species = next((s for s in ("human", "humans", "mouse", "mice", "rat", "rats", "rabbit", "dog") if s in low), "Not specified")
+    dur_m = re.search(r"(\d+\s*(?:hours?|hrs?|days?|weeks?|months?))", text, re.I)
+    endpoint = next((e for e in ("ld50", "hepatotoxicity", "nephrotoxicity", "cardiotoxicity", "gastrointestinal bleeding", "liver injury", "reye's syndrome", "mortality") if e in low), "Not specified")
+    exposure = "acute" if "acute" in low or "overdose" in low else ("chronic" if "chronic" in low or "long-term" in low else "Not specified")
+    return {
+        "dose": dose_m.group(1) if dose_m else "Not specified",
+        "exposure": exposure,
+        "route": route,
+        "species": species,
+        "duration": dur_m.group(1) if dur_m else "Not specified",
+        "endpoint": endpoint,
+    }
+
+
+def extract_toxicity_contexts(
+    compound_name: str,
+    compound_data: dict[str, Any] | None,
+    dailymed_data: dict[str, Any] | None = None,
+) -> list[ToxicityContext]:
+    """Extract structured toxicity contexts without inventing a universal toxicity score."""
+    contexts: list[ToxicityContext] = []
+    if compound_data and compound_data.get("found"):
+        cid = compound_data.get("cid")
+        url = f"{compound_data.get('pubchem_url', '')}#section=Safety-and-Hazards"
+        for note in (compound_data.get("safety_notes") or [])[:4]:
+            fields = _parse_tox_fields(note)
+            contexts.append(
+                ToxicityContext(
+                    compound_name=compound_name,
+                    finding=str(note)[:400],
+                    source_id=f"PubChem CID {cid}",
+                    source_url=url,
+                    **fields,
+                )
+            )
+    if dailymed_data and dailymed_data.get("label_status") == "AVAILABLE":
+        warnings_txt = (dailymed_data.get("sections") or {}).get("WARNINGS")
+        if warnings_txt:
+            fields = _parse_tox_fields(warnings_txt)
+            contexts.append(
+                ToxicityContext(
+                    compound_name=compound_name,
+                    finding=str(warnings_txt)[:400],
+                    source_id=f"DailyMed SPL {dailymed_data.get('setid')}",
+                    source_url=str(dailymed_data.get("source_url") or ""),
+                    **fields,
+                )
+            )
+    return contexts

@@ -1,0 +1,502 @@
+{
+  "request_id": "feb4d02ccb8c4c67b64865377cb442f9",
+  "question": "What is aspirin and what are its advantages and disadvantages?",
+  "status": "NEEDS_REVISION",
+  "answer": "",
+  "retrieval_assessment": {
+    "status": "RETRIEVAL_RELEVANT_REVIEW_REQUIRED",
+    "reason": "Retrieved 5 ranked source record(s) from dailymed, europepmc, pubchem.",
+    "evidence_count": 5,
+    "providers": [
+      "dailymed",
+      "europepmc",
+      "pubchem"
+    ]
+  },
+  "evidence": [
+    {
+      "evidence_id": "f5466d92-5f07-447f-8803-324324e4b241",
+      "chunk_id": "f5466d92-5f07-447f-8803-324324e4b241",
+      "rank": 1,
+      "source": "A Narrative Review of Recent Developments in Aspirin Therapy After Desensitization in NSAIDs-Exacerbated Respiratory Disease.",
+      "source_title": "A Narrative Review of Recent Developments in Aspirin Therapy After Desensitization in NSAIDs-Exacerbated Respiratory Disease.",
+      "source_id": "f5466d92-5f07-447f-8803-324324e4b241",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42614796",
+      "section": "EUROPEPMC",
+      "page": null,
+      "text": "NSAID-exacerbated respiratory disease (N-ERD) is characterized by asthma, chronic rhinosinusitis (CRS) with nasal polyps (CRSwNP), and intolerance to NSAIDs (including aspirin). In N-ERD, CRSwNP often remains refractory to standard medical and surgical treatment, necessitating escalation. Aspirin therapy after desensitization (ATAD) is an established option for CRSwNP in N-ERD, but its use is limited by adverse effects, non-response, and safety issues associated with aspirin desensitization. This narrative review focuses on newer developments in ATAD for N-ERD, including shortened desensitization schedules, lower aspirin maintenance doses, and use of intranasal preparations of aspirin such as intranasal lysine-aspirin. The developments in use of biomarkers for distinguishing the different underlying endotypes and phenotypes of N-ERD, and subsequent potential for individualization of treatment are also discussed. The availability of biologics for the treatment of CRSwNP may provide further treatment escalation options in N-ERD patients who do not tolerate or respond to ATAD; however, there is an absence of direct comparative evidence for ATAD versus biologics. Further, the conjun...",
+      "content": "NSAID-exacerbated respiratory disease (N-ERD) is characterized by asthma, chronic rhinosinusitis (CRS) with nasal polyps (CRSwNP), and intolerance to NSAIDs (including aspirin). In N-ERD, CRSwNP often remains refractory to standard medical and surgical treatment, necessitating escalation. Aspirin therapy after desensitization (ATAD) is an established option for CRSwNP in N-ERD, but its use is limited by adverse effects, non-response, and safety issues associated with aspirin desensitization. This narrative review focuses on newer developments in ATAD for N-ERD, including shortened desensitization schedules, lower aspirin maintenance doses, and use of intranasal preparations of aspirin such as intranasal lysine-aspirin. The developments in use of biomarkers for distinguishing the different underlying endotypes and phenotypes of N-ERD, and subsequent potential for individualization of treatment are also discussed. The availability of biologics for the treatment of CRSwNP may provide further treatment escalation options in N-ERD patients who do not tolerate or respond to ATAD; however, there is an absence of direct comparative evidence for ATAD versus biologics. Further, the conjun...",
+      "compound_name": "aspirin",
+      "pmid": "42614796",
+      "pmc_id": "PMC13484892",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-29T04:56:56.679810+00:00",
+      "content_hash": "6dfde2b74636da86523547adcc4ebbfb8584f797c3935ad6312fc3dc098a93e2",
+      "relevance_score": 1.755
+    },
+    {
+      "evidence_id": "bd064d44-3e0b-4b8c-b010-379494b0ccd4",
+      "chunk_id": "bd064d44-3e0b-4b8c-b010-379494b0ccd4",
+      "rank": 2,
+      "source": "PubChem Pharmacology & Biochemistry: aspirin",
+      "source_title": "PubChem Pharmacology & Biochemistry: aspirin",
+      "source_id": "bd064d44-3e0b-4b8c-b010-379494b0ccd4",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+      "section": "pharmacology",
+      "page": null,
+      "text": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disruption of the production and prevention of release of prostaglandins in inflammation, this drug may stop their action at pain receptors, preventing symptoms of pain. Acetylsalicylic acid is considered an antipyretic agent because of its ability to interfere with the production of brain prostaglandin E1. Prostaglandin E1 is known to be an extremely powerful fever-inducing agent. **Effects on platelet aggregation** The inhibition of platelet aggregation by ASA occurs because of its interference with thromboxane A2 in platelets, caused by COX-1 inhibition. Thromboxane A2 is an important lipid responsible for platelet aggregation, which can lead to clot formation and future risk of heart attack or stroke. **A note on cancer prevention** ASA has been studied in...",
+      "content": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disruption of the production and prevention of release of prostaglandins in inflammation, this drug may stop their action at pain receptors, preventing symptoms of pain. Acetylsalicylic acid is considered an antipyretic agent because of its ability to interfere with the production of brain prostaglandin E1. Prostaglandin E1 is known to be an extremely powerful fever-inducing agent. **Effects on platelet aggregation** The inhibition of platelet aggregation by ASA occurs because of its interference with thromboxane A2 in platelets, caused by COX-1 inhibition. Thromboxane A2 is an important lipid responsible for platelet aggregation, which can lead to clot formation and future risk of heart attack or stroke. **A note on cancer prevention** ASA has been studied in...",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 2244,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-29T04:56:36.174004+00:00",
+      "content_hash": "c5253d1c4b0b86abfcf193581c1d205ce0d05e11c8366a9f93b7b1c568bc2e31",
+      "relevance_score": 1.5525
+    },
+    {
+      "evidence_id": "d88756b6-ef2c-44d9-b37c-541c9d421318",
+      "chunk_id": "d88756b6-ef2c-44d9-b37c-541c9d421318",
+      "rank": 3,
+      "source": "DailyMed SPL Record: ASPIRIN ENTERIC COATED LOW DOSE (ASPIRIN) TABLET, DELAYED RELEASE [WALGREEN COMPANY]",
+      "source_title": "DailyMed SPL Record: ASPIRIN ENTERIC COATED LOW DOSE (ASPIRIN) TABLET, DELAYED RELEASE [WALGREEN COMPANY]",
+      "source_id": "d88756b6-ef2c-44d9-b37c-541c9d421318",
+      "provider": "dailymed",
+      "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=186a6270-e3de-4499-88a4-5f723fee3e34",
+      "section": "SPL_METADATA",
+      "page": null,
+      "text": "FDA Structured Product Labeling entry for aspirin (DailyMed setid: 186a6270-e3de-4499-88a4-5f723fee3e34).",
+      "content": "FDA Structured Product Labeling entry for aspirin (DailyMed setid: 186a6270-e3de-4499-88a4-5f723fee3e34).",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": "186a6270-e3de-4499-88a4-5f723fee3e34",
+      "retrieved_at": "2026-11-29T04:56:42.768073+00:00",
+      "content_hash": "43d9a94e15c44b24d29c976fad21c12b8cf24c1bf1c4eadc7f14016dc8c97583",
+      "relevance_score": 1.32
+    },
+    {
+      "evidence_id": "3a77a47c-1b09-4321-9395-b591a840078f",
+      "chunk_id": "3a77a47c-1b09-4321-9395-b591a840078f",
+      "rank": 4,
+      "source": "Potentially Hazardous Drugs in the Paediatric ICU: A Narrative Review on the Exemplary Cases of Propofol, Chloramphenicol, and Acetylsalicylic Acid.",
+      "source_title": "Potentially Hazardous Drugs in the Paediatric ICU: A Narrative Review on the Exemplary Cases of Propofol, Chloramphenicol, and Acetylsalicylic Acid.",
+      "source_id": "3a77a47c-1b09-4321-9395-b591a840078f",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42073156",
+      "section": "EUROPEPMC",
+      "page": null,
+      "text": "<b>Background:</b> In the paediatric intensive care unit (PICU), certain drugs should be avoided or administered with strict precautions and close monitoring. This is due to their potential for toxicity or adverse effects or a lack of safety data, especially for critically ill children with organ failure. Additionally, practitioners must assess the unique pharmacokinetic and pharmacodynamic properties of drugs when treating critically ill children. In this narrative review, we highlight the risks, advantages, and disadvantages of three exemplary cases of drugs for paediatric patients hospitalised in the PICU: chloramphenicol, acetylsalicylic acid, and propofol. <b>Methods:</b> Apart from key papers on these drugs, a retrospective analysis of the English literature on chloramphenicol, acetylsalicylic acid (ASA), and propofol was performed on PubMed for papers from January 2014 to December 2025. <b>Results:</b> Chloramphenicol should be avoided in neonates due to the risk of grey baby syndrome. Acetylsalicylic acid (ASA) is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's syndrome, but remains essential for Kawasaki disease and post-...",
+      "content": "<b>Background:</b> In the paediatric intensive care unit (PICU), certain drugs should be avoided or administered with strict precautions and close monitoring. This is due to their potential for toxicity or adverse effects or a lack of safety data, especially for critically ill children with organ failure. Additionally, practitioners must assess the unique pharmacokinetic and pharmacodynamic properties of drugs when treating critically ill children. In this narrative review, we highlight the risks, advantages, and disadvantages of three exemplary cases of drugs for paediatric patients hospitalised in the PICU: chloramphenicol, acetylsalicylic acid, and propofol. <b>Methods:</b> Apart from key papers on these drugs, a retrospective analysis of the English literature on chloramphenicol, acetylsalicylic acid (ASA), and propofol was performed on PubMed for papers from January 2014 to December 2025. <b>Results:</b> Chloramphenicol should be avoided in neonates due to the risk of grey baby syndrome. Acetylsalicylic acid (ASA) is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's syndrome, but remains essential for Kawasaki disease and post-...",
+      "compound_name": "aspirin",
+      "pmid": "42073156",
+      "pmc_id": "PMC13114626",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-29T04:56:56.678774+00:00",
+      "content_hash": "4fea74a176023b3944411a1039fbc2a35f91c865ba5523d2179a4c7751c116d9",
+      "relevance_score": 1.3
+    },
+    {
+      "evidence_id": "49663db4-1273-4da7-b6f9-ae1af1d352b9",
+      "chunk_id": "49663db4-1273-4da7-b6f9-ae1af1d352b9",
+      "rank": 5,
+      "source": "PubChem Compound Summary: aspirin (CID 2244)",
+      "source_title": "PubChem Compound Summary: aspirin (CID 2244)",
+      "source_id": "49663db4-1273-4da7-b6f9-ae1af1d352b9",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+      "section": "properties",
+      "page": null,
+      "text": "PubChem CID 2244 (aspirin): Formula C9H8O4; MW 180.16 g/mol; IUPAC 2-acetyloxybenzoic acid; SMILES CC(=O)OC1=CC=CC=C1C(=O)O; XLogP 1.2; TPSA 63.6.",
+      "content": "PubChem CID 2244 (aspirin): Formula C9H8O4; MW 180.16 g/mol; IUPAC 2-acetyloxybenzoic acid; SMILES CC(=O)OC1=CC=CC=C1C(=O)O; XLogP 1.2; TPSA 63.6.",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 2244,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-29T04:56:36.174004+00:00",
+      "content_hash": "bfcef6bf6cdd012f36b4db01d4321d7bd56180524b199e5a437b799c9579d33c",
+      "relevance_score": 1.265
+    }
+  ],
+  "interpretation": {
+    "status": "COMPLETED",
+    "model": "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
+    "answer": "ASA is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's syndrome, but remains essential for Kawasaki disease and post-viral syndrome. Chloramphenicol should be avoided in neonates due to the risk of grey baby syndrome. Acetylsalicylic acid (ASA) is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's...}, {",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "explanation": "",
+        "claim_type": "finding",
+        "requires_verification": false,
+        "text": "ASA is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's syndrome, but remains essential for Kawasaki disease and post-viral syndrome. Chloramphenicol should be avoided in neonates due to the risk of grey baby syndrome. Acetylsalicylic acid (ASA) is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's...}, {",
+        "uncertainty": "low",
+        "evidence_ids": [
+          "f5466d92-5f07-447f-8803-324324e4b241",
+          "bd064d44-3e0b-4b8c-b010-379494b0ccd4",
+          "d88756b6-ef2c-44d9-b37c-541c9d421318",
+          "3a77a47c-1b09-4321-9395-b591a840078f",
+          "49663db4-1273-4da7-b6f9-ae1af1d352b9"
+        ]
+      }
+    ],
+    "warnings": [
+      "Agent 2 output is a draft interpretation, not scientific validation.",
+      "Removed 4 exact duplicate claim(s) from the model draft."
+    ],
+    "raw_response": {
+      "model": "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
+      "created_at": "2026-11-29T04:58:34.0144078Z",
+      "message": {
+        "role": "assistant",
+        "content": "{ \"claims\": [{\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"ASA is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's syndrome, but remains essential for Kawasaki disease and post-viral syndrome. Chloramphenicol should be avoided in neonates due to the risk of grey baby syndrome. Acetylsalicylic acid (ASA) is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's...}, {\", \"uncertainty\": \"low\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"ASA is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's syndrome, but remains essential for Kawasaki disease and post-viral syndrome. Chloramphenicol should be avoided in neonates due to the risk of grey baby syndrome. Acetylsalicylic acid (ASA) is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's...}, {\", \"uncertainty\": \"low\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"ASA is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's syndrome, but remains essential for Kawasaki disease and post-viral syndrome. Chloramphenicol should be avoided in neonates due to the risk of grey baby syndrome. Acetylsalicylic acid (ASA) is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's...}, {\", \"uncertainty\": \"low\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"ASA is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's syndrome, but remains essential for Kawasaki disease and post-viral syndrome. Chloramphenicol should be avoided in neonates due to the risk of grey baby syndrome. Acetylsalicylic acid (ASA) is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's...}, {\", \"uncertainty\": \"low\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"ASA is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's syndrome, but remains essential for Kawasaki disease and post-viral syndrome. Chloramphenicol should be avoided in neonates due to the risk of grey baby syndrome. Acetylsalicylic acid (ASA) is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's...}, {\", \"uncertainty\": \"low\"}]}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 94815294000,
+      "load_duration": 39460030300,
+      "prompt_eval_count": 1799,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration": 2225993000,
+      "eval_count": 789,
+      "eval_duration": 53003724000
+    },
+    "raw_content": "{ \"claims\": [{\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"ASA is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's syndrome, but remains essential for Kawasaki disease and post-viral syndrome. Chloramphenicol should be avoided in neonates due to the risk of grey baby syndrome. Acetylsalicylic acid (ASA) is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's...}, {\", \"uncertainty\": \"low\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"ASA is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's syndrome, but remains essential for Kawasaki disease and post-viral syndrome. Chloramphenicol should be avoided in neonates due to the risk of grey baby syndrome. Acetylsalicylic acid (ASA) is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's...}, {\", \"uncertainty\": \"low\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"ASA is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's syndrome, but remains essential for Kawasaki disease and post-viral syndrome. Chloramphenicol should be avoided in neonates due to the risk of grey baby syndrome. Acetylsalicylic acid (ASA) is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's...}, {\", \"uncertainty\": \"low\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"ASA is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's syndrome, but remains essential for Kawasaki disease and post-viral syndrome. Chloramphenicol should be avoided in neonates due to the risk of grey baby syndrome. Acetylsalicylic acid (ASA) is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's...}, {\", \"uncertainty\": \"low\"}, {\"claim_type\": \"finding\", \"evidence_refs\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"], \"requires_verification\": false, \"text\": \"ASA is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's syndrome, but remains essential for Kawasaki disease and post-viral syndrome. Chloramphenicol should be avoided in neonates due to the risk of grey baby syndrome. Acetylsalicylic acid (ASA) is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's...}, {\", \"uncertainty\": \"low\"}]}"
+  },
+  "verification": {
+    "status": "COMPLETED",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "status": "RECORDS_FOUND",
+        "query": "(\"aspirin\" OR \"ACETYLSALICYLIC ACID\" OR \"50-78-2\") AND \"asa\" AND \"contraindicated\" AND \"children\" AND \"years\"",
+        "records": [
+          {
+            "provider": "Europe PMC",
+            "title": "Potentially Hazardous Drugs in the Paediatric ICU: A Narrative Review on the Exemplary Cases of Propofol, Chloramphenicol, and Acetylsalicylic Acid.",
+            "authors": [
+              "Beckers L",
+              "Verbruggen J",
+              "Saldien V",
+              "De Dooy J",
+              "van Zanten E",
+              "Peros T",
+              "Wiggelinkhuizen M",
+              "Jorens PG."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.3390/children13040579",
+            "pmid": "42073156",
+            "pmcid": "PMC13114626",
+            "abstract": "<b>Background:</b> In the paediatric intensive care unit (PICU), certain drugs should be avoided or administered with strict precautions and close monitoring. This is due to their potential for toxicity or adverse effects or a lack of safety data, especially for critically ill children with organ failure. Additionally, practitioners must assess the unique pharmacokinetic and pharmacodynamic properties of drugs when treating critically ill children. In this narrative review, we highlight the risks, advantages, and disadvantages of three exemplary cases of drugs for paediatric patients hospitalised in the PICU: chloramphenicol, acetylsalicylic acid, and propofol. <b>Methods:</b> Apart from key papers on these drugs, a retrospective analysis of the English literature on chloramphenicol, acetylsalicylic acid (ASA), and propofol was performed on PubMed for papers from January 2014 to December 2025. <b>Results:</b> Chloramphenicol should be avoided in neonates due to the risk of grey baby syndrome. Acetylsalicylic acid (ASA) is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's syndrome, but remains essential for Kawasaki disease and post-cardiac surgery antiplatelet therapy. Propofol should be avoided when used for a longer period at high doses. With proper dosing and monitoring, propofol-related infusion syndrome (PRIS) is preventable, but high-risk patients should receive alternative treatment. <b>Conclusions:</b> This narrative review highlights the significant risks associated with the use of chloramphenicol, ASA, and propofol in paediatric intensive care settings. Their potential for life-threatening and severe adverse reactions emphasises the need for cautious and informed use. Clinicians must carefully consider the risks and benefits of these drugs. To minimise adverse events, strict monitoring, dose adjustments, and the use of safer alternatives are essential. However, it appears that their use in well-defined circumstances in acute illness in children is still warranted. The findings of this narrative review underscore the need for further research to focus on identifying high-risk biomarkers, genetic predispositions, and safer alternatives to improve evidence-based guidelines and reduce morbidity and mortality in paediatric intensive care.",
+            "source_url": "https://europepmc.org/article/MED/42073156",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Prevalence, predictors, and clinical relevance of drug-drug interactions in outpatient prescribing: A national cross-sectional study.",
+            "authors": [
+              "Aarabi SS",
+              "Semnani F",
+              "Aminzade Z",
+              "Mehrizi R",
+              "Gholamnezhad M",
+              "Armand R",
+              "Armand N",
+              "Ghamkhar L."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.1371/journal.pone.0345076",
+            "pmid": "41950170",
+            "pmcid": "PMC13061183",
+            "abstract": "<h4>Background</h4>Drug-drug interactions (DDIs) represent a major preventable cause of medication-related harm globally. Their prevalence varies across health systems, but common drivers include polypharmacy, aging populations, and specialty-specific prescribing patterns. Large-scale pharmacoepidemiologic analyses of real-world prescription data can clarify the magnitude of the problem and inform strategies to reduce risks.<h4>Methods</h4>This retrospective study included 2,365,811 outpatient prescriptions (982,102 patients) from Tehran, Iran. The top 100 most prescribed medications were screened for potential DDIs via Micromedex®. Interactions were classified as contraindicated, major, or moderate. Logistic regression identified demographic, specialty, and prescription-level predictors.<h4>Results</h4>Potential DDIs occurred in 46.1% of prescriptions, with 57.8% of patients affected. Major DDIs (62.6%) dominated, followed by moderate (32.8%) and contraindicated (4.6%). ASA was a frequent contributor to high-risk pairs. Contraindicated interactions were largely NSAID duplications, most common in orthopedics and emergency medicine. Psychiatry and cardiology prescriptions showed the highest prevalence, while polypharmacy strongly predicted DDIs, with incremental risks amplified in older adults.<h4>Conclusions</h4>Outpatient DDIs represent a substantial burden in routine care, comparable to international reports. Prevention requires comprehensive strategies, including e-prescribing with CDSS, pharmacist-led reviews, patient education on OTC use, and policy interventions to limit reimbursement of unsafe combinations.",
+            "source_url": "https://europepmc.org/article/MED/41950170",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "The use of direct oral anticoagulants in children with congenital and acquired heart disease.",
+            "authors": [
+              "Abdelghani E",
+              "Thakkar M",
+              "Berthiaume J",
+              "Ahuja S."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.3389/fcvm.2026.1920897",
+            "pmid": "42630602",
+            "pmcid": "PMC13494385",
+            "abstract": "Direct oral anticoagulants (DOACs), including the direct thrombin inhibitor, dabigatran, and factor Xa inhibitors (rivaroxaban, apixaban, and edoxaban), represent a significant advancement in pediatric anticoagulation therapy. Following U.S. FDA approvals for dabigatran and rivaroxaban in 2021 and apixaban in 2025, DOACs are now available for venous thromboembolism (VTE) prevention and treatment in pediatric patients; edoxaban has not yet received pediatric approval. Children with congenital and acquired heart disease (CAHD) constitute a particularly high-risk population for thromboembolic complications due to altered hemodynamics, prosthetic materials, and surgical interventions, necessitating effective anticoagulation strategies. This review summarizes current evidence regarding DOAC use in pediatric CAHD, evaluates safety and efficacy data from recent clinical trials, and highlights key knowledge gaps and future research priorities.",
+            "source_url": "https://europepmc.org/article/MED/42630602",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "A Narrative Review of Recent Developments in Aspirin Therapy After Desensitization in NSAIDs-Exacerbated Respiratory Disease.",
+            "authors": [
+              "Patel PK",
+              "Sharma Khatiwada A",
+              "Andrews PJ",
+              "Scadding GK",
+              "Pendolino AL."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.2147/jir.s620047",
+            "pmid": "42614796",
+            "pmcid": "PMC13484892",
+            "abstract": "NSAID-exacerbated respiratory disease (N-ERD) is characterized by asthma, chronic rhinosinusitis (CRS) with nasal polyps (CRSwNP), and intolerance to NSAIDs (including aspirin). In N-ERD, CRSwNP often remains refractory to standard medical and surgical treatment, necessitating escalation. Aspirin therapy after desensitization (ATAD) is an established option for CRSwNP in N-ERD, but its use is limited by adverse effects, non-response, and safety issues associated with aspirin desensitization. This narrative review focuses on newer developments in ATAD for N-ERD, including shortened desensitization schedules, lower aspirin maintenance doses, and use of intranasal preparations of aspirin such as intranasal lysine-aspirin. The developments in use of biomarkers for distinguishing the different underlying endotypes and phenotypes of N-ERD, and subsequent potential for individualization of treatment are also discussed. The availability of biologics for the treatment of CRSwNP may provide further treatment escalation options in N-ERD patients who do not tolerate or respond to ATAD; however, there is an absence of direct comparative evidence for ATAD versus biologics. Further, the conjunctive use of ATAD and biologics provides an interesting avenue of research. Finally, following a discussion of the recent advancements in ATAD and biologics in N-ERD, clinical recommendations for treatment options and pathways are made.",
+            "source_url": "https://europepmc.org/article/MED/42614796",
+            "open_access": true,
+            "license": "cc by-nc",
+            "full_text_downloaded": false
+          },
+          {
+            "provider": "Europe PMC",
+            "title": "Cross-Reactivity and Cross-Intolerance Among Nonsteroidal Anti-Inflammatory Drugs (NSAIDs): Clinical Patterns, COX-1-Mediated Mechanisms, and Implications for COX-2 Inhibitors and Paracetamol.",
+            "authors": [
+              "Andryszkiewicz W",
+              "Lippik M",
+              "Makieła M",
+              "Modrzyk B",
+              "Gomułka K."
+            ],
+            "year": "2026",
+            "journal": "",
+            "doi": "10.3390/ijms27093727",
+            "pmid": "42123311",
+            "pmcid": "PMC13164292",
+            "abstract": "Cross-reactivity among nonsteroidal anti-inflammatory drugs (NSAIDs) creates a significant clinical difficulty, especially in patients with NSAID hypersensitivity. These reactions are based on cyclooxygenase-1 (COX-1) inhibition and non-immunoglobulin E (IgE)-mediated reactions. COX-1 inhibition leads to dysregulation of arachidonic acid metabolism, with decreased prostaglandin synthesis and increased leukotriene production. Clinically, cross-intolerant reactions manifest in different phenotypes, including NSAID-exacerbated respiratory disease (NERD), NSAID-induced urticaria/angioedema (NIUA), and NSAID-exacerbated cutaneous disease (NECD). In contrast, true allergic reactions-such as single-NSAID-induced urticaria/angioedema and anaphylaxis (SNIUAA) and single-NSAID-induced delayed hypersensitivity reactions (SNIDHR)-are immunologically mediated and drug-specific. These phenotypes differ in underlying conditions, clinical manifestations, and patterns of NSAID tolerance. Paracetamol is generally considered a safer alternative due to its weak COX-1 inhibition; however, reactions may still occur, particularly at higher doses. Selective COX-2 inhibitors are usually better tolerated, however their safety should be confirmed, preferably through controlled drug provocation testing due to sporadic reactions in cross-intolerant patients. Understanding the distinction between pharmacologically mediated cross-intolerance and true allergic reactions is essential for accurate diagnosis, risk stratification, and therapeutic decision-making. This review summarizes current evidence on the mechanisms underlying NSAID hypersensitivity, analyzes the tolerability of paracetamol and alternative analgesics, and discusses practical management strategies to reduce the risk of adverse reactions.",
+            "source_url": "https://europepmc.org/article/MED/42123311",
+            "open_access": true,
+            "license": "cc by",
+            "full_text_downloaded": false
+          }
+        ],
+        "provider_errors": {},
+        "attempt_count": 1,
+        "query_history": [
+          "(\"aspirin\" OR \"ACETYLSALICYLIC ACID\" OR \"50-78-2\") AND \"asa\" AND \"contraindicated\" AND \"children\" AND \"years\""
+        ]
+      }
+    ],
+    "warnings": [
+      "Search results are candidate literature records; retrieval alone does not establish support or contradiction.",
+      "Only indexed abstracts/metadata are returned. No full text was downloaded; verify individual reuse terms before any later retrieval."
+    ]
+  },
+  "judgment": {
+    "status": "NEEDS_REVISION",
+    "claims": [
+      {
+        "claim_id": "a2-1",
+        "decision": "ABSTAIN",
+        "rationale": "The claim is not relevant to the topic of the narrative review.",
+        "evidence_ids": [],
+        "warnings": [],
+        "claim_verdict": "NOT_EVALUABLE",
+        "evidence_validation_score": 0,
+        "answer_relevance_score": 0
+      }
+    ],
+    "answer": "",
+    "reasons": [
+      "Judge cited an unknown local evidence ID."
+    ],
+    "model": "llama3.2:3b",
+    "raw_response": {
+      "model": "llama3.2:3b",
+      "created_at": "2026-11-29T04:59:15.8905921Z",
+      "message": {
+        "role": "assistant",
+        "content": "{ \"claims\": [ { \"claim_id\": \"a2-1\", \"decision\": \"ABSTAIN\", \"claim_verdict\": \"NOT_EVALUABLE\", \"evidence_validation_score\": 0, \"answer_relevance_score\": 0, \"rationale\": \"The claim is not relevant to the topic of the narrative review.\", \"evidence_ids\": [] } ],\"answer\": \"The narrative review highlights the significant risks associated with the use of chloramphenicol, ASA, and propofol in pediatric intensive care settings. Their potential for life-threatening and severe adverse reactions emphasizes the need for cautious and informed use. Clinicians must carefully consider the risks and benefits of these medications in pediatric patients. The review also discusses the importance of drug-drug interactions, cross-reactivity among nonsteroidal anti-inflammatory drugs (NSAIDs), and the need for individualized treatment approaches. The development of new treatments and therapies is also discussed, including the use of direct oral anticoagulants in children with congenital and acquired heart disease. The review concludes that outpatient drug-drug interactions represent a substantial burden in routine care, comparable to international reports. Prevention requires comprehensive strategies, including e-prescribing with CDSS, pharmacist-led reviews, patient education on OTC use, and policy interventions to limit reimbursement of unsafe combinations. The use of direct oral anticoagulants in children with congenital and acquired heart disease is a significant advancement in pediatric anticoagulation therapy. The review also discusses the importance of biomarkers for distinguishing the different underlying endotypes and phenotypes of NSAID-exacerbated respiratory disease (NERD) and the potential for individualization of treatment. The conjunctive use of aspirin therapy after desensitization (ATAD) and biologics provides an interesting avenue of research. Finally, the review makes clinical recommendations for treatment options and pathways for patients with N-ERD.\" }"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 24282143400,
+      "load_duration": 13969105400,
+      "prompt_eval_count": 2050,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration": 911024000,
+      "eval_count": 404,
+      "eval_duration": 9304538000
+    },
+    "evidence_validation_score": 0,
+    "answer_relevance_score": 0
+  },
+  "stage_errors": {},
+  "audit_path": "C:\\Users\\Surendra Babu\\Downloads\\DrugCo\\data\\processed\\runs\\feb4d02ccb8c4c67b64865377cb442f9.json",
+  "stage_timings_ms": {
+    "agent0": 29,
+    "agent1": 20532,
+    "agent2": 97316,
+    "agent3": 15372,
+    "agent4": 26460,
+    "total": 159818
+  },
+  "workflow": "B",
+  "compound_name": "aspirin",
+  "compound_cid": 2244,
+  "compound_smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+  "compound_formula": "C9H8O4",
+  "compound_mw": 180.16,
+  "structure_png_b64": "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",
+  "source_records": [
+    {
+      "record_id": "f5466d92-5f07-447f-8803-324324e4b241",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42614796",
+      "title": "A Narrative Review of Recent Developments in Aspirin Therapy After Desensitization in NSAIDs-Exacerbated Respiratory Disease.",
+      "content": "NSAID-exacerbated respiratory disease (N-ERD) is characterized by asthma, chronic rhinosinusitis (CRS) with nasal polyps (CRSwNP), and intolerance to NSAIDs (including aspirin). In N-ERD, CRSwNP often remains refractory to standard medical and surgical treatment, necessitating escalation. Aspirin therapy after desensitization (ATAD) is an established option for CRSwNP in N-ERD, but its use is limited by adverse effects, non-response, and safety issues associated with aspirin desensitization. This narrative review focuses on newer developments in ATAD for N-ERD, including shortened desensitization schedules, lower aspirin maintenance doses, and use of intranasal preparations of aspirin such as intranasal lysine-aspirin. The developments in use of biomarkers for distinguishing the different underlying endotypes and phenotypes of N-ERD, and subsequent potential for individualization of treatment are also discussed. The availability of biologics for the treatment of CRSwNP may provide further treatment escalation options in N-ERD patients who do not tolerate or respond to ATAD; however, there is an absence of direct comparative evidence for ATAD versus biologics. Further, the conjun...",
+      "compound_name": "aspirin",
+      "pmid": "42614796",
+      "pmc_id": "PMC13484892",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-29T04:56:56.679810+00:00",
+      "content_hash": "6dfde2b74636da86523547adcc4ebbfb8584f797c3935ad6312fc3dc098a93e2",
+      "relevance_score": 1.755,
+      "metadata": {
+        "authors": [
+          "Patel PK",
+          "Sharma Khatiwada A",
+          "Andrews PJ",
+          "Scadding GK",
+          "Pendolino AL."
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.2147/jir.s620047"
+      }
+    },
+    {
+      "record_id": "bd064d44-3e0b-4b8c-b010-379494b0ccd4",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244#section=Pharmacology-and-Biochemistry",
+      "title": "PubChem Pharmacology & Biochemistry: aspirin",
+      "content": "**Effects on pain and fever** Acetylsalicylic acid disrupts the production of prostaglandins throughout the body by targeting cyclooxygenase-1 (COX-1) and cyclooxygenase-2 (COX-2). Prostaglandins are potent, irritating substances that have been shown to cause headaches and pain upon injection into humans. Prostaglandins increase the sensitivity of pain receptors and substances such as histamine and bradykinin. Through the disruption of the production and prevention of release of prostaglandins in inflammation, this drug may stop their action at pain receptors, preventing symptoms of pain. Acetylsalicylic acid is considered an antipyretic agent because of its ability to interfere with the production of brain prostaglandin E1. Prostaglandin E1 is known to be an extremely powerful fever-inducing agent. **Effects on platelet aggregation** The inhibition of platelet aggregation by ASA occurs because of its interference with thromboxane A2 in platelets, caused by COX-1 inhibition. Thromboxane A2 is an important lipid responsible for platelet aggregation, which can lead to clot formation and future risk of heart attack or stroke. **A note on cancer prevention** ASA has been studied in...",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 2244,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-29T04:56:36.174004+00:00",
+      "content_hash": "c5253d1c4b0b86abfcf193581c1d205ce0d05e11c8366a9f93b7b1c568bc2e31",
+      "relevance_score": 1.5525,
+      "metadata": {
+        "section": "pharmacology"
+      }
+    },
+    {
+      "record_id": "d88756b6-ef2c-44d9-b37c-541c9d421318",
+      "provider": "dailymed",
+      "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=186a6270-e3de-4499-88a4-5f723fee3e34",
+      "title": "DailyMed SPL Record: ASPIRIN ENTERIC COATED LOW DOSE (ASPIRIN) TABLET, DELAYED RELEASE [WALGREEN COMPANY]",
+      "content": "FDA Structured Product Labeling entry for aspirin (DailyMed setid: 186a6270-e3de-4499-88a4-5f723fee3e34).",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": null,
+      "spl_setid": "186a6270-e3de-4499-88a4-5f723fee3e34",
+      "retrieved_at": "2026-11-29T04:56:42.768073+00:00",
+      "content_hash": "43d9a94e15c44b24d29c976fad21c12b8cf24c1bf1c4eadc7f14016dc8c97583",
+      "relevance_score": 1.32,
+      "metadata": {
+        "section": "SPL_METADATA",
+        "published_date": "Nov 26, 2026"
+      }
+    },
+    {
+      "record_id": "3a77a47c-1b09-4321-9395-b591a840078f",
+      "provider": "europepmc",
+      "source_url": "https://europepmc.org/article/MED/42073156",
+      "title": "Potentially Hazardous Drugs in the Paediatric ICU: A Narrative Review on the Exemplary Cases of Propofol, Chloramphenicol, and Acetylsalicylic Acid.",
+      "content": "<b>Background:</b> In the paediatric intensive care unit (PICU), certain drugs should be avoided or administered with strict precautions and close monitoring. This is due to their potential for toxicity or adverse effects or a lack of safety data, especially for critically ill children with organ failure. Additionally, practitioners must assess the unique pharmacokinetic and pharmacodynamic properties of drugs when treating critically ill children. In this narrative review, we highlight the risks, advantages, and disadvantages of three exemplary cases of drugs for paediatric patients hospitalised in the PICU: chloramphenicol, acetylsalicylic acid, and propofol. <b>Methods:</b> Apart from key papers on these drugs, a retrospective analysis of the English literature on chloramphenicol, acetylsalicylic acid (ASA), and propofol was performed on PubMed for papers from January 2014 to December 2025. <b>Results:</b> Chloramphenicol should be avoided in neonates due to the risk of grey baby syndrome. Acetylsalicylic acid (ASA) is contraindicated in children ≤18 years with suspected viral illness because of the risk of Reye's syndrome, but remains essential for Kawasaki disease and post-...",
+      "compound_name": "aspirin",
+      "pmid": "42073156",
+      "pmc_id": "PMC13114626",
+      "pubchem_cid": null,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-29T04:56:56.678774+00:00",
+      "content_hash": "4fea74a176023b3944411a1039fbc2a35f91c865ba5523d2179a4c7751c116d9",
+      "relevance_score": 1.3,
+      "metadata": {
+        "authors": [
+          "Beckers L",
+          "Verbruggen J",
+          "Saldien V",
+          "De Dooy J",
+          "van Zanten E"
+        ],
+        "year": "2026",
+        "journal": "",
+        "doi": "10.3390/children13040579"
+      }
+    },
+    {
+      "record_id": "49663db4-1273-4da7-b6f9-ae1af1d352b9",
+      "provider": "pubchem",
+      "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+      "title": "PubChem Compound Summary: aspirin (CID 2244)",
+      "content": "PubChem CID 2244 (aspirin): Formula C9H8O4; MW 180.16 g/mol; IUPAC 2-acetyloxybenzoic acid; SMILES CC(=O)OC1=CC=CC=C1C(=O)O; XLogP 1.2; TPSA 63.6.",
+      "compound_name": "aspirin",
+      "pmid": null,
+      "pmc_id": null,
+      "pubchem_cid": 2244,
+      "spl_setid": null,
+      "retrieved_at": "2026-11-29T04:56:36.174004+00:00",
+      "content_hash": "bfcef6bf6cdd012f36b4db01d4321d7bd56180524b199e5a437b799c9579d33c",
+      "relevance_score": 1.265,
+      "metadata": {
+        "section": "properties"
+      }
+    }
+  ],
+  "source_status": {
+    "pubchem": "AVAILABLE",
+    "dailymed": "AVAILABLE",
+    "pubmed": "UNAVAILABLE",
+    "europepmc": "AVAILABLE"
+  },
+  "evidence_validation_score": 0,
+  "answer_relevance_score": 0,
+  "claim_verdicts": [
+    {
+      "claim_id": "a2-1",
+      "decision": "ABSTAIN",
+      "claim_verdict": "NOT_EVALUABLE",
+      "evidence_validation_score": 0,
+      "answer_relevance_score": 0,
+      "rationale": "The claim is not relevant to the topic of the narrative review.",
+      "evidence_ids": [],
+      "warnings": []
+    }
+  ],
+  "router_result": {
+    "original_query": "What is aspirin and what are its advantages and disadvantages?",
+    "compound_name": "aspirin",
+    "intent_type": "AMBIGUOUS",
+    "workflow": "B",
+    "confidence": 0.4,
+    "is_ambiguous": true,
+    "ambiguity_reason": "Query intent is ambiguous or open-ended.",
+    "routing_rationale": "Low-confidence/ambiguous query routed conservatively to Workflow B."
+  },
+  "intent_type": "AMBIGUOUS",
+  "created_at": "2026-11-29T04:59:15.920669+00:00"
+}

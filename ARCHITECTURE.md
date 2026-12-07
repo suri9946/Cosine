@@ -1,50 +1,60 @@
-# COSIN v2.0 Architecture
+# COSIN Final Architecture
 
-Status: **COSIN v2.0 implemented and verified.** Multi-drug, live-API, source-grounded architecture with Workflow A (Research Assistant) and Workflow B (Research Investigation).
-
-## System Overview
+This document records the finalized Workflow A/B architecture. Agent responsibilities remain fixed; handoffs are validated and scoped to the current research run.
 
 ```mermaid
-flowchart LR
-  U[User Query] --> UI[Streamlit UI: cosin_app.py]
+flowchart TD
+  Q[Researcher Query] --> UI[Streamlit: cosin_app.py]
   UI --> O[ResearchOrchestrator]
-  O --> A0[Agent 0: Rule-Based Intent Router]
-  A0 -->|Workflow A: Lookup| A1A[Agent 1: PubChem + DailyMed]
-  A1A --> UI
-  A0 -->|Workflow B: Investigation| A1[Agent 1: Multi-Source Retrieval Orchestrator]
-  A1 --> AD[PubChem / DailyMed / PubMed / Europe PMC / FDA IID]
-  A1 --> A2[Agent 2: ChemistryPharmacologyAgent - ChemLLM 7B]
-  A2 --> A3[Agent 3: LiteratureVerificationAgent - PubMed & Europe PMC up to 5 attempts]
-  A3 --> A4[Agent 4: JudgeAgent - Llama 3.2 3B with Claim-Level EVS & ARS]
-  A4 --> UI
+  O --> A0[Agent 0: Intent Routing and Entity Extraction]
+  A0 --> R{Workflow A or Workflow B?}
+  R -->|A| A1A[Agent 1: Efficient Factual Retrieval]
+  A1A --> VA[Validate and Rank Factual Sources]
+  VA --> RA[Factual Report with Citations]
+  RA --> AUD[Audit JSON]
+  R -->|B| A1B[Agent 1: Direct-First Hypothesis Retrieval]
+  A1B --> C{Adequate coverage?}
+  C -->|No| KG[Knowledge Graph Fallback]
+  C -->|Yes| SIM[Similar-Work Discovery]
+  KG --> SIM
+  SIM --> MAP[Rank Studies and Map Compounds per Study]
+  MAP --> IDS[Resolve Verified Chemical IDs and 2D Structures]
+  IDS --> EP[EvidencePackage]
+  EP --> A2[Agent 2: Primary Scientific Summary]
+  A2 --> A3[Agent 3: Independent Claim Verification]
+  A3 --> A4[Agent 4: Comparative Scientific Assessment]
+  EP --> A4
+  A2 --> A4
+  A4 --> S[Relevance Score and Decision Score]
+  S --> RB[Final Workflow B Report]
+  RB --> AUD
 ```
 
-## Component Responsibilities
+## Workflow responsibilities
 
-### Agent 0 — Deterministic Rule-Based Intent Router (`agents/agent0_router.py`)
-- Extracts compound names and classifies intent (`COMPOUND_LOOKUP`, `GENERAL_EDUCATION`, `MECHANISM_QUERY`, `HYPOTHESIS_TEST`, `FORMULATION_CHANGE`, `SAFETY_QUERY`, `AMBIGUOUS`).
-- Routes simple factual/chemical lookups to **Workflow A** without invoking Ollama.
-- Routes hypotheses, formulations, mechanisms, safety queries, and ambiguous inputs conservatively to **Workflow B**.
+- **Agent 0** routes the query immediately after intake and extracts entities before either retrieval path begins.
+- **Workflow A** uses Agent 1 factual retrieval, validates and ranks sources, and produces a cited factual report. It never invokes Agents 2, 3, or 4.
+- **Workflow B Agent 1** retrieves direct hypothesis evidence first, assesses coverage, invokes KG fallback when direct coverage is inadequate, and always runs similar-work discovery after that decision. It prepares the evidence package and study-level compound links; it does not write the scientific summary.
+- **Agent 2** remains the primary scientific summary writer and supplies material claims.
+- **Agent 3** independently searches literature to verify the original hypothesis and Agent 2's claims. It receives the original hypothesis, Agent 2 summary, and claims.
+- **Agent 4** makes the final comparative scientific assessment. It receives the original hypothesis, Agent 1 EvidencePackage, Agent 2 summary and claims, and Agent 3 findings.
 
-### Agent 1 — Multi-Source Retrieval Orchestrator (`agents/knowledge_agent.py`)
-- Replaces the legacy local paracetamol corpus with live API orchestration:
-  1. **Source Selection:** Selects adapters based on `workflow`, `intent_type`, and query cues.
-  2. **Source Adapters:** `pubchem_connector.py`, `dailymed_connector.py` (MVP required, explicit `AVAILABLE`/`UNAVAILABLE`/`ERROR` handling), `fda_inactive_ingredients.py`, and reused `LiteratureVerificationAgent` PubMed/Europe PMC search utilities.
-  3. **Normalization:** All adapter payloads normalize into `SourceRecord` (`agents/retrieval/source_record.py`) with SHA-256 content hashes and timestamps.
-  4. **Deduplication & Relevance Ranking:** Deduplicates by PMID, PMC ID, content hash, and provider+title, then ranks by query overlap, compound match, and provider priority.
-  5. **Provenance & Failure Handling:** Isolates per-adapter errors and reports `source_status` transparently.
+## Handoff and provenance rules
 
-### Agent 2 — Chemistry & Pharmacology Agent (`agents/chemistry_pharmacology_agent.py`)
-- Uses `hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M` via Ollama.
-- Drug-agnostic (`compound_name`, `compound_smiles`), up to 5 evidence-bound claims citing `SourceRecord` IDs.
+- Handoffs use validated contracts in `agents/contracts.py` and must carry the same `run_id` as the EvidencePackage.
+- Agent 1 evidence IDs remain unchanged across retrieval, Agent 2 citations, Agent 3 review, Agent 4 assessment, and audit output. Agent 3 literature records use stable PMID, PMCID, DOI, or provider identifiers.
+- Retrieved source records and literature findings include current-run provenance. Cross-run evidence references are rejected by handoff validation.
+- Coverage is adequate only when direct evidence meets the compound, endpoint, and experimental-model criteria. A returned record or a later similar-work match alone does not establish adequate direct coverage.
+- Study compound roles default to `mentioned`. `tested_together`, `tested_separately`, and `comparator` are assigned only when matching study text contains explicit role language. Chemical IDs and structures are resolved from PubChem; unresolved identities are displayed as unresolved rather than invented.
+- Relevance Score (RS) and Decision Score (DS) are deterministic, auditable operational indicators. They are not probabilities of truth.
 
-### Agent 3 — Literature Verification Agent (`agents/literature_verification_agent.py`)
-- Preserves and upgrades the existing PubMed (NCBI E-utilities) and Europe PMC connector.
-- Drug-agnostic query builder with PubChem synonym expansion and up to 5 adaptive verification attempts.
+## Main implementation files
 
-### Agent 4 — Scientific Judge Agent (`agents/judge_agent.py`)
-- Uses `llama3.2:3b` via Ollama.
-- Emits claim-level verdicts (`SUPPORTED`, `CONTRADICTED`, `MIXED`, `INSUFFICIENT_EVIDENCE`, `NOT_EVALUABLE`), claim-level and overall **Evidence Validation Score (EVS 0–100)** and **Answer Relevance Score (ARS 0–100)**, with fail-closed anti-contradiction safeguards.
-
-## Orchestration & Audit (`agents/orchestrator.py`)
-- Preserves the researcher's original hypothesis verbatim, tracks per-stage timings (`agent0`–`agent4`, `total`), and writes atomic JSON audit logs to `data/processed/runs/`.
+- `agents/orchestrator.py`: routing, workflow separation, contract handoffs, run audit.
+- `agents/knowledge_agent.py`: direct retrieval, coverage gate, KG fallback, similar-work discovery, evidence and study-compound mapping.
+- `agents/retrieval/source_record.py`: source, coverage, package, and study-compound data contracts.
+- `agents/contracts.py`: Agent 3 and Agent 4 validated handoffs.
+- `agents/chemistry_pharmacology_agent.py`: Agent 2 summary and material claims.
+- `agents/literature_verification_agent.py`: Agent 3 independent literature search and claim findings.
+- `agents/judge_agent.py`: Agent 4 review, safeguards, RS and DS.
+- `ui/report.py` and `ui/structure_view.py`: cited reports and query/study 2D structure displays.
