@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 from agents.orchestrator import ResearchOrchestrator
-from agents.chemistry_pharmacology_agent import Agent2OutputInvalid
+from agents.chemistry_pharmacology_agent import Agent2OutputInvalid, ChemistryPharmacologyAgent
 from agents.judge_agent import JudgeAgent
 from agents.ollama_client import JUDGE_MODEL
 
@@ -155,7 +155,9 @@ class OrchestratorTests(unittest.TestCase):
         retriever.assess_evidence.return_value = {"status": "INSUFFICIENT_EVIDENCE"}
         result = orchestrator.run("absent topic")
         self.assertEqual(result.status, "ABSTAIN")
-        interpreter.interpret.assert_not_called()
+        interpreter.interpret.assert_called_once()
+        self.assertEqual(result.interpretation.status, "INSUFFICIENT_EVIDENCE")
+        self.assertEqual(result.interpretation.claims, [])
         verifier.verify.assert_called_once()
         judge.evaluate.assert_not_called()
         agent3_input = verifier.verify.call_args.args[0]
@@ -189,6 +191,34 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(result.scientific_verdict, "NOT_EVALUABLE")
         self.assertEqual(result.score_breakdown["method"], "agent4_alignment_v1")
         self.assertEqual(result.relevance_score_status, "NOT_EVALUABLE")
+
+    def test_legacy_retrieval_records_without_relevance_labels_stay_unclassified(self):
+        retriever = Mock()
+        retriever.search.return_value = [{
+            "evidence_id": "legacy-1", "provider": "PubMed",
+            "source_title": "A researcher's career profile",
+            "text": "A profile mentions career stability and an introduction to the laboratory.",
+        }]
+        retriever.assess_evidence.return_value = ASSESSMENT
+        model_client = Mock()
+        interpreter = ChemistryPharmacologyAgent(model_client)
+        verifier = Mock()
+        verifier.verify.return_value = SimpleNamespace(status="COMPLETED", claims=[])
+        judge = Mock()
+        orchestrator = ResearchOrchestrator(
+            retriever, interpreter, verifier, judge, audit_dir=AUDIT_DIR,
+        )
+
+        result = orchestrator.run(
+            "Introducing fluorine into a molecule can improve metabolic stability, binding affinity or pharmacokinetic properties."
+        )
+
+        self.assertEqual(result.evidence[0]["relevance_category"], "UNCLASSIFIED")
+        self.assertEqual(result.interpretation.status, "INSUFFICIENT_EVIDENCE")
+        self.assertEqual(result.interpretation.claims, [])
+        model_client.chat.assert_not_called()
+        verifier.verify.assert_called_once()
+        judge.evaluate.assert_not_called()
 
     def test_judge_error_abstains(self):
         orchestrator, _, _, _, judge = self.setup_pipeline(AUDIT_DIR)

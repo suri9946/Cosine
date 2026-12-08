@@ -54,11 +54,12 @@ def render_sources_page(current_run: Any = None) -> None:
         content_hash = _val(rec, "content_hash", "")
         retrieved_at = _val(rec, "retrieved_at", "")
         score = _val(rec, "relevance_score", 0.0)
+        relevance = _val(rec, "relevance_category", "UNCLASSIFIED")
 
         with st.expander(f"{idx}. [{provider}] {title}", expanded=(idx == 1)):
             if url:
                 st.markdown(f"**Source URL:** [{url}]({url})")
-            st.markdown(f"**Relevance Score:** `{score}` | **Retrieved At:** `{retrieved_at or 'N/A'}`")
+            st.markdown(f"**Relevance:** `{relevance}` | **Relevance Score:** `{score}` | **Retrieved At:** `{retrieved_at or 'N/A'}`")
             if content_hash:
                 st.markdown(f"**SHA-256 Content Hash:** `{content_hash}`")
             st.markdown(f"> {content}")

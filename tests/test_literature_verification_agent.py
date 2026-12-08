@@ -48,6 +48,17 @@ class Agent3Tests(unittest.TestCase):
         for noise in ('"the"', '"listed"', '"local"', '"record"'):
             self.assertNotIn(noise, query)
 
+    def test_fluorination_hypothesis_query_uses_modification_and_requested_endpoints(self):
+        query = LiteratureVerificationAgent._query(
+            "Introducing fluorine into a molecule can improve metabolic stability, binding affinity or pharmacokinetic properties."
+        )
+        self.assertIn('"fluorination"', query)
+        self.assertIn('"metabolic stability"', query)
+        self.assertIn('"binding affinity"', query)
+        self.assertIn('"pharmacokinetics"', query)
+        self.assertNotIn('"introducing"', query)
+        self.assertNotIn('"molecule"', query)
+
     def test_three_search_paths_are_separate_and_run_scoped(self):
         agent = self.make_agent(pubmed=[record()], europe=[record()])
         result = agent.verify(handoff([{"claim_id": "c1", "text": "paracetamol liver metabolism", "evidence_ids": []}]))
@@ -80,11 +91,11 @@ class Agent3Tests(unittest.TestCase):
         self.assertIn("PubMed", result.claims[0].provider_errors)
         self.assertNotIn("secret-url", str(result))
 
-    def test_five_query_attempts_are_recorded_on_claim_search_path(self):
+    def test_five_query_attempts_are_recorded_for_a_relevant_claim_with_no_results(self):
         agent = self.make_agent()
         result = agent.verify(handoff([{
-            "claim_id": "c1", "text": "novel derivative inhibits cox pathway selectively", "evidence_ids": [],
-        }]), compound_name="aspirin", max_attempts=5)
+            "claim_id": "c1", "text": "Paracetamol mechanism involves selective COX pathway inhibition", "evidence_ids": [],
+        }]), compound_name="paracetamol", max_attempts=5)
         self.assertEqual(result.claims[0].status, "NO_RECORDS")
         self.assertEqual(result.claims[0].attempt_count, 5)
         self.assertEqual(len(result.claims[0].query_history), 5)

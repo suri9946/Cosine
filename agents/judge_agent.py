@@ -157,6 +157,128 @@ class JudgeAgent:
         self.max_tokens = max_tokens
         self.method_version = RS_METHOD_VERSION
 
+    def _evaluate_claims_bounded(
+        self,
+        question: str,
+        evidence: Sequence[Mapping[str, Any]],
+        interpretation: Any,
+        verification: Any,
+        *,
+        compound_name: str = "",
+        requested_endpoints: Sequence[str] = (),
+        evidence_package_context: Mapping[str, Any] | None = None,
+        repair_feedback: str | None = None,
+    ) -> JudgeResult:
+        """Adjudicate claims one at a time so one long response cannot truncate the run."""
+        claims = list(_field(interpretation, "claims", []) or [])
+        if len(claims) <= 1:
+            return self._evaluate_once(
+                question, evidence, interpretation, verification,
+                compound_name=compound_name, requested_endpoints=requested_endpoints,
+                evidence_package_context=evidence_package_context,
+                repair_feedback=repair_feedback,
+            )
+
+        all_verification_claims = list(_field(verification, "claims", []) or [])
+        all_claim_searches = list(_field(verification, "claim_searches", []) or [])
+        all_counter_paths = list(_field(verification, "counter_evidence_searches", []) or [])
+        per_claim_results: list[JudgeResult] = []
+        for claim in claims:
+            claim_id = str(_field(claim, "claim_id", ""))
+            verification_claim = next(
+                (item for item in all_verification_claims if str(_field(item, "claim_id", "")) == claim_id),
+                None,
+            )
+            if verification_claim is None:
+                raise JudgeOutputInvalid(f"Agent 3 is missing verification for claim {claim_id}.")
+            claim_searches = [
+                item for item in all_claim_searches
+                if str(_field(item, "claim_id", "")) == claim_id
+            ] or [verification_claim]
+            counter_paths = [
+                item for item in all_counter_paths
+                if _field(item, "claim_id", None) in (None, claim_id)
+            ]
+            verification_subset = {
+                "status": _field(verification, "status", "UNAVAILABLE"),
+                "run_id": _field(verification, "run_id", ""),
+                "claims": [verification_claim],
+                "claim_searches": claim_searches,
+                "counter_evidence_searches": counter_paths,
+                "original_hypothesis_search": _field(verification, "original_hypothesis_search", None),
+            }
+            interpretation_subset = {
+                "status": _field(interpretation, "status", "COMPLETED"),
+                "claims": [claim],
+            }
+            relevant_agent3_ids: set[str] = set()
+            for path in (
+                [verification_subset["original_hypothesis_search"]]
+                + claim_searches + counter_paths
+            ):
+                for record in (_field(path, "records", []) or []):
+                    record_id = str(_field(record, "evidence_id", "") or _field(record, "record_id", ""))
+                    if record_id:
+                        relevant_agent3_ids.add(record_id)
+            evidence_subset = [
+                item for item in evidence
+                if str(item.get("retrieval_agent", "")).casefold() != "agent3"
+                or str(item.get("evidence_id") or item.get("record_id") or "") in relevant_agent3_ids
+            ]
+            per_claim_results.append(self._evaluate_once(
+                question, evidence_subset, interpretation_subset, verification_subset,
+                compound_name=compound_name, requested_endpoints=requested_endpoints,
+                evidence_package_context=evidence_package_context,
+                repair_feedback=repair_feedback,
+            ))
+
+        first = per_claim_results[0]
+        judgments = [judgment for result in per_claim_results for judgment in result.claims]
+        if len(judgments) != len(claims) or len({item.claim_id for item in judgments}) != len(claims):
+            raise JudgeOutputInvalid("Bounded Judge responses did not return each claim exactly once.")
+        audit_items = list(first.scientific_audit or [])
+        audit_blockers = [item.audit_item for item in audit_items if item.status not in {"PASS", "NOT_APPLICABLE"}]
+        audit_failures = [item.audit_item for item in audit_items if item.status == "FAIL"]
+        outcomes = {item.scientific_outcome for item in judgments}
+        provider_errors = any(bool(_field(item, "provider_errors", {})) for item in all_verification_claims)
+        verification_gap = any(_field(item, "status", "UNAVAILABLE") != "RECORDS_FOUND" for item in all_verification_claims)
+        verify_status = str(_field(verification, "status", "UNAVAILABLE")).upper()
+        if "CONTRADICTED" in outcomes:
+            status = "NEEDS_REVISION"
+        elif "MIXED_EVIDENCE" in outcomes:
+            status = "NEEDS_MORE_EVIDENCE"
+        elif outcomes & {"NEUTRAL", "INSUFFICIENT_EVIDENCE", "NOT_EVALUABLE", "VERIFICATION_UNAVAILABLE"}:
+            status = "NEEDS_MORE_EVIDENCE"
+        elif verify_status != "COMPLETED" or provider_errors or verification_gap or audit_blockers:
+            status = "NEEDS_MORE_EVIDENCE"
+        elif audit_failures or "PARTIALLY_SUPPORTED" in outcomes:
+            status = "NEEDS_REVISION"
+        else:
+            status = "APPROVED"
+        if status == "APPROVED" and not all(item.scientific_outcome == "SUPPORTED" for item in judgments):
+            status = "NEEDS_MORE_EVIDENCE"
+        claim_text_by_id = {str(_field(item, "claim_id", "")): str(_field(item, "text", "")) for item in claims}
+        answer = "\n".join(claim_text_by_id[item.claim_id] for item in judgments if item.scientific_outcome == "SUPPORTED")
+        reasons = list(dict.fromkeys(reason for result in per_claim_results for reason in result.reasons))
+        if audit_blockers:
+            reasons.append("Mandatory scientific evidence audit incomplete: " + ", ".join(audit_blockers))
+        if verify_status != "COMPLETED" or provider_errors or verification_gap:
+            reasons.append("Independent literature verification was partial or unavailable.")
+        raw_response = {
+            "adjudication_mode": "CLAIM_LEVEL_BOUNDED",
+            "claim_responses": [
+                {"claim_id": str(_field(claim, "claim_id", "")), "response": result.raw_response}
+                for claim, result in zip(claims, per_claim_results)
+            ],
+        }
+        return replace(
+            first, status=status, claims=judgments, answer=answer,
+            reasons=list(dict.fromkeys(reasons)), raw_response=raw_response,
+            evidence_gaps=list(dict.fromkeys(
+                gap for result in per_claim_results for gap in (result.evidence_gaps or [])
+            )),
+        )
+
     def evaluate(
         self,
         question: str | Agent4Input,
@@ -254,7 +376,7 @@ class JudgeAgent:
                 "study_compounds": [asdict(item) for item in package.study_compounds],
             }
         try:
-            result = self._evaluate_once(
+            result = self._evaluate_claims_bounded(
                 question, evidence, interpretation, verification,
                 compound_name=compound_name, requested_endpoints=requested_endpoints,
                 evidence_package_context=package_context,
@@ -262,7 +384,7 @@ class JudgeAgent:
             return with_scores(result)
         except JudgeOutputInvalid as first_error:
             try:
-                result = self._evaluate_once(
+                result = self._evaluate_claims_bounded(
                     question, evidence, interpretation, verification,
                     compound_name=compound_name,
                     requested_endpoints=requested_endpoints,
@@ -549,8 +671,14 @@ class JudgeAgent:
         output_schema["properties"]["scientific_audit"]["minItems"] = len(_AUDIT_ITEMS)
         output_schema["properties"]["scientific_audit"]["maxItems"] = len(_AUDIT_ITEMS)
         output_schema["properties"]["scientific_audit"]["items"]["properties"]["evidence_ids"]["items"]["enum"] = sorted(allowed_ids)
+        configured_context = getattr(self.client, "num_ctx", None)
+        # Keep the configured context when it is a real numeric value, while
+        # allowing lightweight client doubles that expose arbitrary attributes.
+        context_size = max(6144, configured_context) if isinstance(configured_context, int) else 6144
         response = self.client.chat(self.model, [{"role": "system", "content": system},
-            {"role": "user", "content": user}], temperature=0.0, max_tokens=self.max_tokens, format=output_schema)
+            {"role": "user", "content": user}], temperature=0.0, max_tokens=self.max_tokens,
+            num_ctx=context_size,
+            format=output_schema)
         if response.raw.get("done") is False or str(response.raw.get("done_reason", "")).lower() in {"length", "max_tokens"}:
             raise JudgeOutputInvalid("Judge output was truncated before completion.", raw_response=response.raw)
         try:

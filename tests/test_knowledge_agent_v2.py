@@ -3,6 +3,9 @@
 import unittest
 from unittest.mock import MagicMock, patch
 
+import requests
+
+from agents.agent0_router import WORKFLOW_B, route_query
 from agents.knowledge_agent import KnowledgeAgent
 from agents.literature_verification_agent import LiteratureRecord
 from agents.retrieval.source_record import SourceRecord
@@ -86,9 +89,28 @@ class KnowledgeAgentV2Tests(unittest.TestCase):
         self.assertTrue(res.provider_timings)
         self.assertTrue(all(item["execution_mode"] == "SEQUENTIAL" for item in res.provider_timings))
         self.assertIn("pubmed", {item["provider"] for item in res.provider_timings})
-        self.assertTrue(res.provider_timings)
-        self.assertTrue(all(item["execution_mode"] == "SEQUENTIAL" for item in res.provider_timings))
-        self.assertIn("pubmed", {item["provider"] for item in res.provider_timings})
+
+    def test_pubmed_timeout_does_not_discard_europe_pmc_records(self):
+        mock_lit = MagicMock()
+        mock_lit._search_pubmed.side_effect = requests.Timeout()
+        mock_lit._search_europe_pmc.return_value = [LiteratureRecord(
+            provider="Europe PMC", title="Aspirin cyclooxygenase study", authors=[], year="2024",
+            journal="Example", doi="", pmid="123", pmcid="PMC123",
+            abstract="Aspirin inhibited cyclooxygenase in an experimental model.",
+            source_url="https://europepmc.org/article/MED/123", open_access=None, license=None,
+        )]
+        agent = KnowledgeAgent(literature_agent=mock_lit, top_k=5)
+        fake_pubchem = {"found": False, "status": "NOT_FOUND", "compound_name": "aspirin"}
+        fake_dailymed = {"label_status": "EMPTY_RESULTS", "drug_name": "aspirin"}
+
+        with patch("agents.knowledge_agent.lookup_compound", return_value=fake_pubchem), \
+             patch("agents.knowledge_agent.get_drug_label", return_value=fake_dailymed):
+            result = agent.retrieve("What is the mechanism of aspirin?", "aspirin", workflow=WORKFLOW_B)
+
+        self.assertEqual(result.source_status["pubmed"], "TIMEOUT")
+        self.assertEqual(result.source_status["europepmc"], "AVAILABLE")
+        self.assertTrue(any(record.provider == "europepmc" for record in result.source_records))
+        self.assertEqual(result.adapter_errors["pubmed"], "Timeout")
 
     def test_kg_fallback_triggered_when_direct_evidence_absent(self):
         mock_lit = MagicMock()
@@ -130,6 +152,69 @@ class KnowledgeAgentV2Tests(unittest.TestCase):
             "The substrates were demonstrated to inhibit the target.", "pubmed",
         )
         self.assertEqual(model, "")
+
+    def test_parentless_fluorination_uses_modification_and_endpoint_query_without_identity_lookup(self):
+        question = (
+            "Introducing fluorine into a molecule can improve metabolic stability, "
+            "binding affinity or pharmacokinetic properties."
+        )
+        router = route_query(question)
+        mock_lit = MagicMock()
+        mock_lit._search_pubmed.return_value = []
+        mock_lit._search_europe_pmc.return_value = []
+        agent = KnowledgeAgent(literature_agent=mock_lit)
+
+        with patch("agents.knowledge_agent.lookup_compound") as pubchem, \
+             patch("agents.knowledge_agent.get_drug_label") as dailymed:
+            result = agent.retrieve(question, router_result=router, workflow=WORKFLOW_B)
+
+        pubchem.assert_not_called()
+        dailymed.assert_not_called()
+        queries = [call.args[0] for call in mock_lit._search_pubmed.call_args_list]
+        self.assertTrue(queries)
+        self.assertTrue(any("fluorination" in query and "metabolic stability" in query for query in queries))
+        self.assertTrue(any("binding affinity" in query for query in queries))
+        self.assertTrue(any("pharmacokinetic" in query for query in queries))
+        self.assertTrue(any(query.endswith('AND "pharmacokinetic properties"') for query in queries))
+        self.assertFalse(result.compound_data.get("cid"))
+
+    def test_silylborane_bench_stability_is_irrelevant_to_parentless_fluorination(self):
+        source = SourceRecord(
+            record_id="pmid:silylborane", provider="pubmed", source_url="https://example.test/paper",
+            title="Introducing Steric Bulk Into Silylboranes: Enhanced Bench Stability",
+            content="Silylboranes are intermediates in organic synthesis; steric bulk improves bench stability.",
+            compound_name="", experimental_model="",
+        )
+        category = KnowledgeAgent._classify_relevance_category(
+            source, [], ["metabolic stability", "binding affinity", "pharmacokinetic properties"], "fluorine",
+        )
+        self.assertEqual(category, "IRRELEVANT_EVIDENCE")
+
+    def test_failed_study_identity_lookup_is_not_repeated_for_each_record(self):
+        question = "Introducing fluorine into a molecule may improve metabolic stability."
+        router = route_query(question)
+        study_records = [
+            LiteratureRecord(
+                provider="PubMed", title=f"Fluorinated aspirin analogue study {pmid}",
+                authors=[], year="2024", journal="Example", doi="", pmid=pmid, pmcid="",
+                abstract=f"Study {pmid} tested fluorinated aspirin analogs in mice and reported improved metabolic stability.",
+                source_url=f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/", open_access=None, license=None,
+            )
+            for pmid in ("101", "102")
+        ]
+        mock_lit = MagicMock()
+        mock_lit._search_pubmed.return_value = study_records
+        mock_lit._search_europe_pmc.return_value = []
+        agent = KnowledgeAgent(literature_agent=mock_lit, top_k=5)
+
+        with patch("agents.knowledge_agent.lookup_compound", return_value={
+            "found": False, "status": "NOT_FOUND", "compound_name": "aspirin",
+        }) as lookup, patch("agents.knowledge_agent.get_drug_label") as dailymed:
+            result = agent.retrieve(question, router_result=router, workflow=WORKFLOW_B)
+
+        self.assertEqual(len(result.evidence_package.direct_studies), 2)
+        self.assertEqual([call.args[0] for call in lookup.call_args_list], ["aspirin"])
+        dailymed.assert_not_called()
 
     def test_fluorinated_derivative_paper_is_related_not_direct_fluoro_aspirin_evidence(self):
         body = (

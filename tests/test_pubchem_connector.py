@@ -3,6 +3,8 @@
 import unittest
 from unittest.mock import patch
 
+import requests
+
 from agents.retrieval.pubchem_connector import (
     _lookup_compound_cached,
     extract_toxicity_contexts,
@@ -56,7 +58,20 @@ class PubChemConnectorTests(unittest.TestCase):
             data = lookup_compound("unknowncompoundxyz")
             self.assertFalse(data["found"])
             self.assertIsNone(data["cid"])
+            self.assertEqual(data["status"], "NOT_FOUND")
             self.assertEqual(pubchem_to_source_records(data), [])
+
+    def test_malformed_identity_payload_is_an_error_not_not_found(self):
+        with patch("agents.retrieval.pubchem_connector._get_json", return_value={}):
+            data = lookup_compound("aspirin")
+        self.assertFalse(data["found"])
+        self.assertEqual(data["status"], "ERROR")
+
+    def test_provider_timeout_is_reported_separately_from_not_found(self):
+        with patch("agents.retrieval.pubchem_connector._get_json", side_effect=requests.Timeout()):
+            data = lookup_compound("aspirin")
+        self.assertFalse(data["found"])
+        self.assertEqual(data["status"], "TIMEOUT")
 
     def test_hazard_notes_are_deduplicated_and_do_not_create_study_conditions(self):
         data = {

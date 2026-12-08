@@ -36,14 +36,15 @@ def get_drug_label(drug_name: str, pagesize: int = 3) -> dict[str, Any]:
     """Retrieve DailyMed SPL label sections for a drug name.
 
     Returns a structured dict with explicit `label_status`:
-      - "AVAILABLE": at least one SPL label retrieved
-      - "UNAVAILABLE": no FDA SPL label found for this compound
-      - "ERROR": HTTP/network error while querying DailyMed
+      - "AVAILABLE": a matching SPL label was retrieved
+      - "EMPTY_RESULTS": the search succeeded but found no matching label
+      - "TIMEOUT": the provider did not respond before the deadline
+      - "ERROR": HTTP/network error or malformed response
     """
     name = (drug_name or "").strip()
     if not name:
         return {
-            "label_status": "UNAVAILABLE",
+            "label_status": "SKIPPED",
             "drug_name": "",
             "setid": None,
             "title": None,
@@ -61,7 +62,7 @@ def get_drug_label(drug_name: str, pagesize: int = 3) -> dict[str, Any]:
         )
         if resp.status_code == 404:
             return {
-                "label_status": "UNAVAILABLE",
+                "label_status": "EMPTY_RESULTS",
                 "drug_name": name,
                 "setid": None,
                 "title": None,
@@ -71,6 +72,19 @@ def get_drug_label(drug_name: str, pagesize: int = 3) -> dict[str, Any]:
             }
         resp.raise_for_status()
         payload = resp.json()
+        if not isinstance(payload, dict):
+            raise ValueError("DailyMed returned a JSON value with an unexpected shape")
+    except requests.Timeout as exc:
+        logger.warning("DailyMed search timed out for '%s': %s", name, type(exc).__name__)
+        return {
+            "label_status": "TIMEOUT",
+            "drug_name": name,
+            "setid": None,
+            "title": None,
+            "source_url": None,
+            "sections": {},
+            "message": "DailyMed search timed out.",
+        }
     except Exception as exc:
         logger.warning("DailyMed search failed for '%s': %s", name, exc)
         return {
@@ -83,7 +97,17 @@ def get_drug_label(drug_name: str, pagesize: int = 3) -> dict[str, Any]:
             "message": f"DailyMed request failed: {type(exc).__name__}",
         }
 
-    items = (payload or {}).get("data") or []
+    items = payload.get("data")
+    if not isinstance(items, list):
+        return {
+            "label_status": "ERROR",
+            "drug_name": name,
+            "setid": None,
+            "title": None,
+            "source_url": None,
+            "sections": {},
+            "message": "DailyMed returned an invalid search-result shape.",
+        }
     # Filter out false-positive negated titles (e.g. "NON-ASPIRIN" when searching "aspirin")
     name_low = name.lower()
     filtered_items = [
@@ -94,7 +118,7 @@ def get_drug_label(drug_name: str, pagesize: int = 3) -> dict[str, Any]:
     items = filtered_items
     if not items:
         return {
-            "label_status": "UNAVAILABLE",
+            "label_status": "EMPTY_RESULTS",
             "drug_name": name,
             "setid": None,
             "title": None,

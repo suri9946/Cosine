@@ -17,6 +17,8 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Any, Callable, Sequence
 
+import requests
+
 from agents.agent0_router import (
     FORMULATION_CUES,
     INTENT_FORMULATION_CHANGE,
@@ -54,6 +56,17 @@ DEFAULT_TOP_K = 10
 _TOKEN_STOP = {
     "the", "and", "for", "with", "that", "this", "from", "what", "does",
     "how", "are", "was", "were", "into", "about", "using", "drug", "compound",
+    "introducing", "introduce", "molecule", "molecules", "can", "could", "improve",
+    "improves", "properties", "property", "scientific", "hypothesis", "study", "studies",
+}
+
+_ENDPOINT_TERMS = {
+    "metabolic stability": ("metabolic stability", "metabolism", "stability"),
+    "binding affinity": ("binding affinity", "affinity", "binding"),
+    "pharmacokinetic properties": ("pharmacokinetic", "pharmacokinetics", "pk"),
+    "pharmacokinetics": ("pharmacokinetic", "pharmacokinetics", "pk"),
+    "anti-inflammatory activity": ("anti-inflammatory", "inflammation", "prostaglandin", "cyclooxygenase", "cox-1", "cox-2"),
+    "anti-inflammatory": ("anti-inflammatory", "inflammation", "prostaglandin", "cyclooxygenase", "cox-1", "cox-2"),
 }
 
 _CONTRADICTION_TERMS = ("no significant difference", "failed to", "did not improve", "no effect", "ineffective", "contradict", "lack of efficacy")
@@ -132,11 +145,17 @@ class KnowledgeAgent:
                 if "label_status" in result:
                     outcome = str(result.get("label_status") or "UNKNOWN")
                 elif "found" in result:
-                    outcome = "AVAILABLE" if result.get("found") else "NOT_FOUND"
+                    outcome = ("AVAILABLE" if result.get("found") else
+                               str(result.get("status") or "NOT_FOUND").upper())
                     record_count = 1 if result.get("found") else 0
-                elif str(result.get("status", "")).upper() in {"AVAILABLE", "UNAVAILABLE", "ERROR"}:
+                elif str(result.get("status", "")).upper() in {
+                    "AVAILABLE", "UNAVAILABLE", "ERROR", "TIMEOUT", "NOT_FOUND", "EMPTY_RESULTS",
+                }:
                     outcome = str(result.get("status")).upper()
             return result
+        except requests.Timeout:
+            outcome = "TIMEOUT"
+            raise
         except Exception:
             outcome = "ERROR"
             raise
@@ -275,7 +294,7 @@ class KnowledgeAgent:
             for c in comp_lows
         )
         has_ep = any(
-            re.search(rf"(?<![A-Za-z0-9]){re.escape(e)}(?![A-Za-z0-9])", text, re.I)
+            any(term in text for term in _ENDPOINT_TERMS.get(e, (e,)))
             for e in ep_lows
         ) if ep_lows else True
 
@@ -285,7 +304,12 @@ class KnowledgeAgent:
         )
 
         if proposed_mod:
-            has_mod = bool(re.search(r"\b(?:fluor\w*|trifluoromethyl\w*|cf3)\b", text, re.I))
+            mod_low = proposed_mod.casefold()
+            mod_pattern = (
+                r"\b(?:fluor\w*|trifluoromethyl\w*|cf3)\b" if "fluor" in mod_low else
+                rf"\b{re.escape(mod_low)}\w*\b"
+            )
+            has_mod = bool(re.search(mod_pattern, text, re.I))
             has_modified_target_identity = False
             for compound in comp_lows:
                 target = re.escape(compound)
@@ -300,18 +324,17 @@ class KnowledgeAgent:
                     break
             literature_record = rec.provider.lower() in {"pubmed", "europepmc"}
             has_experimental_model = bool(rec.experimental_model)
-            measured_inflammatory_endpoint = has_ep or any(
-                marker in text for marker in (
-                    "prostaglandin", "thromboxane", "cyclooxygenase", "cox-1", "cox-2",
-                    "inflammatory activity", "anti-inflammatory", "inflammation",
-                )
+            measured_endpoint = has_ep or any(
+                term in text for endpoint in ep_lows for term in _ENDPOINT_TERMS.get(endpoint, ())
             )
-            if (has_modified_target_identity and has_ep and literature_record
+            if (comp_lows and has_modified_target_identity and measured_endpoint and literature_record
                     and has_experimental_model and not unrelated_control):
                 return "EXACT_DIRECT_EVIDENCE"
-            if has_mod and measured_inflammatory_endpoint and literature_record and has_experimental_model:
+            if has_mod and measured_endpoint and literature_record and has_experimental_model:
                 return "CLOSELY_RELATED_EXPERIMENTAL_EVIDENCE"
-            if rec.provider in {"pubchem", "dailymed"} or any(tp in text for tp in ("cox-1", "cox-2", "prostaglandin", "nf-kb", "cyclooxygenase")):
+            if rec.provider in {"pubchem", "dailymed"} or (comp_lows and any(
+                tp in text for tp in ("cox-1", "cox-2", "prostaglandin", "nf-kb", "cyclooxygenase")
+            )):
                 return "INDIRECT_MECHANISTIC_EVIDENCE"
             if unrelated_control or has_comp:
                 return "COMPOUND_MENTION_ONLY"
@@ -327,13 +350,19 @@ class KnowledgeAgent:
                 return "COMPOUND_MENTION_ONLY"
             return "IRRELEVANT_EVIDENCE"
 
-        if has_comp and has_ep and rec.provider in {"pubmed", "europepmc"} and not unrelated_control:
+        if (has_comp and has_ep and rec.provider in {"pubmed", "europepmc"}
+                and bool(rec.experimental_model) and not unrelated_control):
             return "EXACT_DIRECT_EVIDENCE"
         if rec.provider in {"pubchem", "dailymed"} or any(tp in text for tp in ("cox-1", "cox-2", "prostaglandin", "nf-kb", "ampk", "cyp2e1")):
             return "INDIRECT_MECHANISTIC_EVIDENCE"
         if has_comp:
             return "COMPOUND_MENTION_ONLY"
         return "IRRELEVANT_EVIDENCE"
+
+    @staticmethod
+    def _record_covers_endpoint(record: SourceRecord, endpoint: str) -> bool:
+        text = f"{record.title} {record.content}".casefold()
+        return any(term in text for term in _ENDPOINT_TERMS.get(endpoint.casefold(), (endpoint.casefold(),)))
 
     def _rank_records(
         self,
@@ -420,8 +449,10 @@ class KnowledgeAgent:
                     provider="pubmed", operation=f"{tier}_literature_search", query=query,
                     callback=lambda: self._literature_agent._search_pubmed(query),
                 )
-                if pm_records or source_status.get("pubmed") != "AVAILABLE":
-                    source_status["pubmed"] = "AVAILABLE" if pm_records else source_status.get("pubmed", "UNAVAILABLE")
+                if pm_records:
+                    source_status["pubmed"] = "AVAILABLE"
+                else:
+                    source_status.setdefault("pubmed", "EMPTY_RESULTS")
                 for rec in pm_records:
                     body = rec.abstract or f"{rec.title} ({rec.journal}, {rec.year})."
                     stance, model, directness = self._classify_stance_and_model(body, "pubmed")
@@ -442,8 +473,13 @@ class KnowledgeAgent:
                                       "query": query, "abstract_available": bool(rec.abstract.strip())},
                         )
                     )
+            except requests.Timeout as exc:
+                if source_status.get("pubmed") != "AVAILABLE":
+                    source_status["pubmed"] = "TIMEOUT"
+                adapter_errors["pubmed"] = type(exc).__name__
             except Exception as exc:
-                source_status.setdefault("pubmed", "ERROR")
+                if source_status.get("pubmed") != "AVAILABLE":
+                    source_status["pubmed"] = "ERROR"
                 adapter_errors["pubmed"] = type(exc).__name__
 
         if use_europepmc:
@@ -453,8 +489,10 @@ class KnowledgeAgent:
                     provider="europepmc", operation=f"{tier}_literature_search", query=query,
                     callback=lambda: self._literature_agent._search_europe_pmc(query),
                 )
-                if epmc_records or source_status.get("europepmc") != "AVAILABLE":
-                    source_status["europepmc"] = "AVAILABLE" if epmc_records else source_status.get("europepmc", "UNAVAILABLE")
+                if epmc_records:
+                    source_status["europepmc"] = "AVAILABLE"
+                else:
+                    source_status.setdefault("europepmc", "EMPTY_RESULTS")
                 for rec in epmc_records:
                     body = rec.abstract or f"{rec.title} ({rec.journal}, {rec.year})."
                     stance, model, directness = self._classify_stance_and_model(body, "europepmc")
@@ -476,8 +514,13 @@ class KnowledgeAgent:
                                       "abstract_available": bool(rec.abstract.strip())},
                         )
                     )
+            except requests.Timeout as exc:
+                if source_status.get("europepmc") != "AVAILABLE":
+                    source_status["europepmc"] = "TIMEOUT"
+                adapter_errors["europepmc"] = type(exc).__name__
             except Exception as exc:
-                source_status.setdefault("europepmc", "ERROR")
+                if source_status.get("europepmc") != "AVAILABLE":
+                    source_status["europepmc"] = "ERROR"
                 adapter_errors["europepmc"] = type(exc).__name__
         return out
 
@@ -509,6 +552,20 @@ class KnowledgeAgent:
                 queries.append(f'"{c1}" AND "{excipients[0]}"')
             elif endpoints:
                 queries.append(f'"{c1}" AND "{endpoints[0]}"')
+        elif proposed_mod:
+            if "fluor" in proposed_mod.casefold():
+                mod_terms = '("fluorination" OR "fluorinated" OR "fluoro" OR "fluorine")'
+            else:
+                mod_terms = f'("{proposed_mod}" OR "{proposed_mod}ated" OR "{proposed_mod}ation")'
+            endpoint_terms = list(dict.fromkeys(
+                term for endpoint in endpoints
+                for term in _ENDPOINT_TERMS.get(endpoint.casefold(), (endpoint,))
+            ))
+            if endpoint_terms:
+                endpoint_query = " OR ".join(f'"{term}"' for term in endpoint_terms[:8])
+                queries.append(f"{mod_terms} AND ({endpoint_query})")
+            else:
+                queries.append(mod_terms)
 
         if not queries:
             q_words = [w for w in re.findall(r"[A-Za-z][A-Za-z0-9\-]{2,}", (question or "").lower()) if w not in _TOKEN_STOP][:4]
@@ -539,7 +596,7 @@ class KnowledgeAgent:
         ]
         ep_covered = [
             ep for ep in endpoints
-            if any(ep.lower() in f"{r.title} {r.content}".lower() for r in relevant_recs)
+            if any(self._record_covers_endpoint(r, ep) for r in relevant_recs)
         ]
         direct_found = any(r.relevance_category == "EXACT_DIRECT_EVIDENCE" for r in records)
         exp_present = any(bool(r.experimental_model) for r in relevant_recs)
@@ -615,6 +672,19 @@ class KnowledgeAgent:
         primary_compound_data: dict[str, Any] = {"found": False, "compound_name": resolved_primary}
         primary_dailymed_data: dict[str, Any] = {"label_status": "SKIPPED", "drug_name": resolved_primary}
 
+        issued_literature_queries: set[str] = set()
+
+        def fetch_literature_once(query: str, compound_label: str, *, tier: str) -> list[SourceRecord]:
+            normalized_query = " ".join((query or "").casefold().split())
+            if not normalized_query or normalized_query in issued_literature_queries:
+                return []
+            issued_literature_queries.add(normalized_query)
+            return self._fetch_literature(
+                query, compound_label, tier=tier, source_status=source_status,
+                adapter_errors=adapter_errors, use_pubmed=use_pm,
+                use_europepmc=use_epmc, provider_timings=provider_timings,
+            )
+
         # TIER 2 (Identity) & Regulatory: Resolve every compound via PubChem + DailyMed
         for idx, comp in enumerate(compounds or ([resolved_primary] if resolved_primary else [])):
             comp_data = {"found": False, "compound_name": comp}
@@ -630,7 +700,7 @@ class KnowledgeAgent:
                         source_status["pubchem"] = "AVAILABLE"
                         raw_records.extend(pubchem_to_source_records(comp_data))
                     else:
-                        source_status.setdefault("pubchem", "UNAVAILABLE")
+                        source_status["pubchem"] = str(comp_data.get("status") or "NOT_FOUND").upper()
                 except Exception as exc:
                     source_status["pubchem"] = "ERROR"
                     adapter_errors["pubchem"] = f"{type(exc).__name__}: {exc}"
@@ -641,7 +711,7 @@ class KnowledgeAgent:
                         provider_timings, provider="dailymed", operation="drug_label_lookup",
                         query=comp, callback=lambda: get_drug_label(comp),
                     )
-                    dm_status = dm_data.get("label_status", "UNAVAILABLE")
+                    dm_status = dm_data.get("label_status", "NOT_FOUND")
                     if dm_status == "AVAILABLE" or "dailymed" not in source_status:
                         source_status["dailymed"] = dm_status
                     if dm_status == "AVAILABLE":
@@ -664,29 +734,21 @@ class KnowledgeAgent:
         if use_pm or use_epmc:
             if workflow == WORKFLOW_A:
                 if intent_type == "TOXICITY_LOOKUP" and resolved_primary:
-                    raw_records.extend(self._fetch_literature(
+                    raw_records.extend(fetch_literature_once(
                         f'"{resolved_primary}" AND (toxicity OR adverse OR safety)',
-                        resolved_primary, tier="factual_reference", source_status=source_status,
-                        adapter_errors=adapter_errors, use_pubmed=use_pm, use_europepmc=use_epmc,
-                        provider_timings=provider_timings,
+                        resolved_primary, tier="factual_reference",
                     ))
             else:
                 direct_queries = self._build_direct_queries(question, compounds, endpoints, excipients, proposed_mod)
                 for dq in direct_queries:
-                    raw_records.extend(self._fetch_literature(
+                    raw_records.extend(fetch_literature_once(
                         dq, resolved_primary or ", ".join(compounds), tier="direct_hypothesis",
-                        source_status=source_status, adapter_errors=adapter_errors,
-                        use_pubmed=use_pm, use_europepmc=use_epmc,
-                        provider_timings=provider_timings,
                     ))
 
                 if len(compounds) >= 2 or len([r for r in raw_records if r.provider in {"pubmed", "europepmc"}]) < 2:
                     for comp in compounds[:3]:
-                        raw_records.extend(self._fetch_literature(
+                        raw_records.extend(fetch_literature_once(
                             f'"{comp}"', comp, tier="individual_compound",
-                            source_status=source_status, adapter_errors=adapter_errors,
-                            use_pubmed=use_pm, use_europepmc=use_epmc,
-                            provider_timings=provider_timings,
                         ))
 
 
@@ -729,15 +791,10 @@ class KnowledgeAgent:
             if kg_queries:
                 kg_triggered = True
                 for kq in kg_queries:
-                    kg_recs = self._fetch_literature(
+                    kg_recs = fetch_literature_once(
                         kq,
                         resolved_primary or ", ".join(compounds),
                         tier="kg_guided",
-                        source_status=source_status,
-                        adapter_errors=adapter_errors,
-                        use_pubmed=use_pm,
-                        use_europepmc=use_epmc,
-                        provider_timings=provider_timings,
                     )
                     raw_records.extend(kg_recs)
                     kg.ingest_source_records(kg_recs, compounds)
@@ -746,23 +803,28 @@ class KnowledgeAgent:
         # any needed KG fallback. Its records enrich the package but never make
         # the earlier direct-evidence coverage assessment appear adequate.
         if workflow != WORKFLOW_A and (use_pm or use_epmc):
-            related_terms = list(dict.fromkeys([*targets_pathways[:2], *endpoints[:2]]))
+            related_terms = list(dict.fromkeys([*targets_pathways[:2], *endpoints[:4]]))
             if not related_terms:
                 related_terms = [term for term in self._tokenize(question) if term not in {c.lower() for c in compounds}][:2]
             for term in related_terms:
+                if not compounds and proposed_mod:
+                    if "fluor" in proposed_mod.casefold():
+                        modification_query = '("fluorination" OR "fluorinated" OR "fluoro" OR "fluorine")'
+                    else:
+                        modification_query = f'("{proposed_mod}" OR "{proposed_mod}ated" OR "{proposed_mod}ation")'
+                    raw_records.extend(fetch_literature_once(
+                        f'{modification_query} AND "{term}"', "", tier="related_work",
+                    ))
                 for comp in compounds[:2]:
-                    raw_records.extend(self._fetch_literature(
+                    raw_records.extend(fetch_literature_once(
                         f'"{comp}" AND "{term}"', comp, tier="related_work",
-                        source_status=source_status, adapter_errors=adapter_errors,
-                        use_pubmed=use_pm, use_europepmc=use_epmc,
-                        provider_timings=provider_timings,
                     ))
 
         deduped = self._deduplicate(raw_records)
         all_ranked = self._rank_records(deduped, question, compounds, endpoints, proposed_mod, workflow)
         # Filter out IRRELEVANT_EVIDENCE from downstream context
         filtered_ranked = [r for r in all_ranked if r.relevance_category != "IRRELEVANT_EVIDENCE"]
-        ranked = (filtered_ranked or all_ranked)[:limit]
+        ranked = filtered_ranked[:limit]
         # Preserve the coverage gate result computed before KG and similar-work
         # retrieval so secondary records cannot retroactively imply direct adequacy.
         final_cov = replace(pre_cov, graph_fallback_triggered=kg_triggered)
@@ -810,6 +872,7 @@ class KnowledgeAgent:
                     if label and label.lower() not in study_identity_cache:
                         study_identity_cache[label.lower()] = (label, {})
         extra_identity_lookups = 0
+        attempted_identity_lookups: set[str] = set()
         for record in ranked:
             study_text = f"{record.title} {record.content}"
             for compound_key in list(study_identity_cache):
@@ -819,7 +882,9 @@ class KnowledgeAgent:
                            for match in re.finditer(rf"(?<![A-Za-z0-9]){re.escape(alias)}(?![A-Za-z0-9])", study_text, re.I)]
                 if not matches:
                     continue
-                if not bundle.get("found") and extra_identity_lookups < 8:
+                if (not bundle.get("found") and compound_key not in attempted_identity_lookups
+                        and extra_identity_lookups < 8):
+                    attempted_identity_lookups.add(compound_key)
                     try:
                         bundle = self._profile_call(
                             provider_timings, provider="pubchem", operation="study_identity_lookup",

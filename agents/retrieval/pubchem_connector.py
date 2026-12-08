@@ -29,36 +29,30 @@ PROPERTY_FIELDS = (
 
 
 def _get_json(url: str) -> dict[str, Any] | None:
-    try:
-        resp = requests.get(
-            url,
-            headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
-            timeout=DEFAULT_TIMEOUT,
-        )
-        if resp.status_code == 404:
-            return None
-        resp.raise_for_status()
-        data = resp.json()
-        return data if isinstance(data, dict) else None
-    except Exception as exc:
-        logger.warning("PubChem JSON request failed for %s: %s", url, exc)
+    resp = requests.get(
+        url,
+        headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
+        timeout=DEFAULT_TIMEOUT,
+    )
+    if resp.status_code == 404:
         return None
+    resp.raise_for_status()
+    data = resp.json()
+    if not isinstance(data, dict):
+        raise ValueError("PubChem returned a JSON value with an unexpected shape")
+    return data
 
 
 def _get_bytes(url: str) -> bytes | None:
-    try:
-        resp = requests.get(
-            url,
-            headers={"User-Agent": USER_AGENT},
-            timeout=DEFAULT_TIMEOUT,
-        )
-        if resp.status_code == 404:
-            return None
-        resp.raise_for_status()
-        return resp.content or None
-    except Exception as exc:
-        logger.warning("PubChem binary request failed for %s: %s", url, exc)
+    resp = requests.get(
+        url,
+        headers={"User-Agent": USER_AGENT},
+        timeout=DEFAULT_TIMEOUT,
+    )
+    if resp.status_code == 404:
         return None
+    resp.raise_for_status()
+    return resp.content or None
 
 
 def _extract_pug_view_strings(node: Any, collected: list[str], limit: int = 6) -> None:
@@ -83,14 +77,21 @@ def _extract_pug_view_strings(node: Any, collected: list[str], limit: int = 6) -
 @lru_cache(maxsize=int(os.getenv("PUBCHEM_CACHE_SIZE", "128")))
 def _lookup_compound_cached(normalized_name: str) -> dict[str, Any]:
     if not normalized_name:
-        return {"found": False, "compound_name": "", "error": "Empty compound name"}
+        return {"found": False, "status": "SKIPPED", "compound_name": "", "error": "Empty compound name"}
 
     encoded = quote(normalized_name)
     cid_payload = _get_json(f"{PUG_REST_BASE}/compound/name/{encoded}/cids/JSON")
-    cids = (cid_payload or {}).get("IdentifierList", {}).get("CID", [])
+    if cid_payload is None:
+        cids = []
+    else:
+        identifiers = cid_payload.get("IdentifierList")
+        if not isinstance(identifiers, dict) or not isinstance(identifiers.get("CID"), list):
+            raise ValueError("PubChem returned an invalid compound-identity response")
+        cids = identifiers["CID"]
     if not cids:
         return {
             "found": False,
+            "status": "NOT_FOUND",
             "compound_name": normalized_name,
             "cid": None,
             "error": f"Compound '{normalized_name}' not found in PubChem",
@@ -98,7 +99,12 @@ def _lookup_compound_cached(normalized_name: str) -> dict[str, Any]:
 
     cid = int(cids[0])
     props_payload = _get_json(f"{PUG_REST_BASE}/compound/cid/{cid}/property/{PROPERTY_FIELDS}/JSON")
-    props_list = (props_payload or {}).get("PropertyTable", {}).get("Properties", [])
+    if not isinstance(props_payload, dict):
+        raise ValueError("PubChem returned an invalid compound-properties response")
+    property_table = props_payload.get("PropertyTable")
+    if not isinstance(property_table, dict) or not isinstance(property_table.get("Properties"), list):
+        raise ValueError("PubChem returned an invalid compound-properties response")
+    props_list = property_table["Properties"]
     props = props_list[0] if props_list else {}
 
     smiles = (
@@ -114,31 +120,48 @@ def _lookup_compound_cached(normalized_name: str) -> dict[str, Any]:
         mw = None
 
     # Fetch 2D PNG depiction
-    png_bytes = _get_bytes(f"{PUG_REST_BASE}/compound/cid/{cid}/PNG")
+    try:
+        png_bytes = _get_bytes(f"{PUG_REST_BASE}/compound/cid/{cid}/PNG")
+    except requests.RequestException as exc:
+        logger.warning("PubChem structure depiction request failed: %s", type(exc).__name__)
+        png_bytes = None
     png_b64 = base64.b64encode(png_bytes).decode("ascii") if png_bytes else None
 
     # Fetch top synonyms for Agent 3 query expansion
-    syn_payload = _get_json(f"{PUG_REST_BASE}/compound/cid/{cid}/synonyms/JSON")
+    try:
+        syn_payload = _get_json(f"{PUG_REST_BASE}/compound/cid/{cid}/synonyms/JSON")
+    except (requests.RequestException, ValueError) as exc:
+        logger.warning("PubChem synonyms request failed: %s", type(exc).__name__)
+        syn_payload = None
     syn_info = (syn_payload or {}).get("InformationList", {}).get("Information", [])
     synonyms = list(syn_info[0].get("Synonym", []))[:10] if syn_info else []
 
     # Fetch PUG-View pharmacology & safety summaries
-    pharm_payload = _get_json(
-        f"{PUG_VIEW_BASE}/data/compound/{cid}/JSON?heading=Pharmacology+and+Biochemistry"
-    )
+    try:
+        pharm_payload = _get_json(
+            f"{PUG_VIEW_BASE}/data/compound/{cid}/JSON?heading=Pharmacology+and+Biochemistry"
+        )
+    except (requests.RequestException, ValueError) as exc:
+        logger.warning("PubChem pharmacology annotation request failed: %s", type(exc).__name__)
+        pharm_payload = None
     pharm_notes: list[str] = []
     if pharm_payload:
         _extract_pug_view_strings(pharm_payload, pharm_notes, limit=5)
 
-    safety_payload = _get_json(
-        f"{PUG_VIEW_BASE}/data/compound/{cid}/JSON?heading=Safety+and+Hazards"
-    )
+    try:
+        safety_payload = _get_json(
+            f"{PUG_VIEW_BASE}/data/compound/{cid}/JSON?heading=Safety+and+Hazards"
+        )
+    except (requests.RequestException, ValueError) as exc:
+        logger.warning("PubChem safety annotation request failed: %s", type(exc).__name__)
+        safety_payload = None
     safety_notes: list[str] = []
     if safety_payload:
         _extract_pug_view_strings(safety_payload, safety_notes, limit=4)
 
     return {
         "found": True,
+        "status": "AVAILABLE",
         "compound_name": normalized_name,
         "cid": cid,
         "pubchem_url": f"https://pubchem.ncbi.nlm.nih.gov/compound/{cid}",
@@ -161,7 +184,18 @@ def _lookup_compound_cached(normalized_name: str) -> dict[str, Any]:
 
 def lookup_compound(compound_name: str) -> dict[str, Any]:
     """Look up compound properties, structure PNG, synonyms, and annotations in PubChem."""
-    return dict(_lookup_compound_cached((compound_name or "").strip().lower()))
+    normalized = (compound_name or "").strip().lower()
+    try:
+        return dict(_lookup_compound_cached(normalized))
+    except requests.Timeout as exc:
+        logger.warning("PubChem request timed out: %s", type(exc).__name__)
+        return {"found": False, "status": "TIMEOUT", "compound_name": normalized, "error": "PubChem request timed out"}
+    except requests.RequestException as exc:
+        logger.warning("PubChem request failed: %s", type(exc).__name__)
+        return {"found": False, "status": "ERROR", "compound_name": normalized, "error": "PubChem request failed"}
+    except (ValueError, TypeError) as exc:
+        logger.warning("PubChem response was invalid: %s", type(exc).__name__)
+        return {"found": False, "status": "ERROR", "compound_name": normalized, "error": "PubChem returned an invalid response"}
 
 
 def pubchem_to_source_records(compound_data: dict[str, Any]) -> list[SourceRecord]:

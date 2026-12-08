@@ -12,7 +12,7 @@ from typing import Any
 
 from agents.agent0_router import WORKFLOW_A, route_query
 from agents.contracts import Agent3Input, Agent4Input
-from agents.chemistry_pharmacology_agent import ChemistryPharmacologyAgent
+from agents.chemistry_pharmacology_agent import ChemistryPharmacologyAgent, InterpretationResult
 from agents.judge_agent import JudgeAgent, RS_METHOD_VERSION
 from agents.knowledge_agent import KnowledgeAgent
 from agents.literature_verification_agent import LiteratureVerificationAgent
@@ -267,6 +267,11 @@ class ResearchOrchestrator:
                         data["evidence_id"] = evidence_id
                         data.setdefault("source_id", evidence_id)
                         data.setdefault("run_id", request_id)
+                        # Legacy retrieval plugins do not carry Agent 1's
+                        # validated relevance labels. Keep their records
+                        # unclassified so Agent 2 cannot treat them as direct
+                        # or indirect evidence by default.
+                        data.setdefault("relevance_category", "UNCLASSIFIED")
                         record = SourceRecord(
                             record_id=evidence_id,
                             provider=str(data.get("provider") or "legacy_retriever"),
@@ -280,7 +285,7 @@ class ResearchOrchestrator:
                             relevance_score=float(data.get("relevance_score") or 0),
                             evidence_tier=str(data.get("evidence_tier") or "direct_hypothesis"),
                             evidence_directness=str(data.get("evidence_directness") or "unknown"),
-                            relevance_category=str(data.get("relevance_category") or "INDIRECT_MECHANISTIC_EVIDENCE"),
+                            relevance_category=str(data.get("relevance_category") or "UNCLASSIFIED"),
                             stance=str(data.get("stance") or "neutral"),
                             experimental_model=str(data.get("experimental_model") or ""),
                         )
@@ -362,9 +367,10 @@ class ResearchOrchestrator:
         # Workflow B — Full Research Investigation
         assessment_status = str(assessment.get("status", "")).upper()
         interpretation = None
-        agent2_allowed = bool(evidence) and assessment_status not in {
-            "INSUFFICIENT_EVIDENCE", "RETRIEVAL_INSUFFICIENT_EVIDENCE", "RETRIEVAL_FAILED",
-        }
+        # Agent 2 returns a local evidence-gap report without calling Ollama
+        # when the validated evidence set is empty. This preserves the stage's
+        # report contract while keeping unclassified/irrelevant records out.
+        agent2_allowed = assessment_status not in {"RETRIEVAL_FAILED"}
         if agent2_allowed:
             stage_started = time.perf_counter()
             notify("agent2", "running", {
@@ -381,6 +387,42 @@ class ResearchOrchestrator:
                     evidence_package=evidence_package_obj,
                     run_id=request_id,
                 )
+                retrieval_sufficient = bool(evidence) and assessment_status not in {
+                    "INSUFFICIENT", "INSUFFICIENT_EVIDENCE", "RETRIEVAL_INSUFFICIENT_EVIDENCE",
+                }
+                if not retrieval_sufficient:
+                    # Keep Agent 2's evidence-gap output contract, but do not
+                    # allow a downstream/model adapter to invent claims when
+                    # Agent 1 supplied no validated evidence for this run.
+                    gap_text = (
+                        "No validated relevant study evidence was available for this run. "
+                        "The system searched independently, but cannot report findings or assess the hypothesis."
+                    )
+                    gap_summary = {
+                        "original_hypothesis": question,
+                        "entities_involved": list(router_res.compounds or ([router_res.compound_name] if router_res.compound_name else [])),
+                        "summary_text": gap_text,
+                        "evidence_status": "INSUFFICIENT_EVIDENCE",
+                        "studies_discovered": [],
+                        "available_records_count": 0,
+                        "evidence_basis": [],
+                        "limitations_and_unresolved": [
+                            "Agent 1 did not provide relevant evidence that passed retrieval sufficiency checks."
+                        ],
+                    }
+                    interpretation = InterpretationResult(
+                        status="INSUFFICIENT_EVIDENCE",
+                        model=str(getattr(interpretation, "model", getattr(self.interpreter, "model", "ChemLLM"))),
+                        answer=gap_text,
+                        claims=[],
+                        warnings=list(getattr(interpretation, "warnings", []) or []) + [
+                            "Evidence-gap report: Agent 1 did not provide validated relevant evidence; claims were suppressed."
+                        ],
+                        raw_response=getattr(interpretation, "raw_response", None),
+                        raw_content=getattr(interpretation, "raw_content", None),
+                        structured_summary=gap_summary,
+                        run_id=request_id,
+                    )
                 timings["agent2"] = round((time.perf_counter() - stage_started) * 1000)
                 a2_status = "completed" if getattr(interpretation, "status", "") == "COMPLETED" else "needs_attention"
                 execution_path.append({"stage": "agent2", "status": a2_status})

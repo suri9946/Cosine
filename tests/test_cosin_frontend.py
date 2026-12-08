@@ -1,6 +1,7 @@
 """Unit tests for COSIN frontend integration, progress telemetry, and report formatting."""
 
 import unittest
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 from agents.orchestrator import ResearchOrchestrator, ResearchRun
 from ui.theme import render_status_pill
@@ -10,8 +11,22 @@ from ui.history import load_research_history
 from ui.sources import render_sources_page
 from ui.structure_view import validate_smiles
 
+AUDIT_DIR = Path(__file__).resolve().parents[1] / "data" / "processed" / "frontend_test"
+
 
 class CosinFrontendTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        AUDIT_DIR.mkdir(parents=True, exist_ok=True)
+
+    def setUp(self):
+        for path in AUDIT_DIR.glob("*.json"):
+            path.unlink()
+
+    def tearDown(self):
+        for path in AUDIT_DIR.glob("*.json"):
+            path.unlink()
+
     def test_progress_callback_emits_ordered_stages(self):
         """Verify on_progress callback receives notifications for stages."""
         retriever = MagicMock()
@@ -45,6 +60,7 @@ class CosinFrontendTests(unittest.TestCase):
             interpreter=interpreter,
             verifier=verifier,
             judge=judge,
+            audit_dir=AUDIT_DIR,
         )
 
         stages_visited = []
@@ -80,6 +96,7 @@ class CosinFrontendTests(unittest.TestCase):
             interpreter=interpreter,
             verifier=verifier,
             judge=judge,
+            audit_dir=AUDIT_DIR,
         )
 
         stages_visited = []
@@ -90,13 +107,15 @@ class CosinFrontendTests(unittest.TestCase):
         run = orchestrator.run("What is the mechanism of baclofen?", on_progress=track_progress)
 
         self.assertEqual(run.status, "ABSTAIN")
-        interpreter.interpret.assert_not_called()
+        interpreter.interpret.assert_called_once()
+        self.assertEqual(run.interpretation.status, "INSUFFICIENT_EVIDENCE")
+        self.assertEqual(run.interpretation.claims, [])
         verifier.verify.assert_called_once()
         judge.evaluate.assert_not_called()
 
-        # Agent 3 runs independently; Agent 2 and Agent 4 cannot proceed.
+        # Agent 2 returns a local evidence-gap report; Agents 3 and 4 still
+        # follow their existing independent-search and fail-closed paths.
         skipped_stages = [s[0] for s in stages_visited if s[1] == "skipped"]
-        self.assertIn("agent2", skipped_stages)
         self.assertIn("agent4", skipped_stages)
         self.assertNotIn("agent3", skipped_stages)
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -17,6 +18,19 @@ from agents.orchestrator import ResearchOrchestrator
 
 class ScientificValidationRegressionTests(unittest.TestCase):
     HYP = "Adding a fluorine group to aspirin improves anti-inflammatory activity."
+    AUDIT_DIR = Path(__file__).resolve().parents[1] / "data" / "processed" / "scientific_validation_test"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.AUDIT_DIR.mkdir(parents=True, exist_ok=True)
+
+    def setUp(self):
+        for path in self.AUDIT_DIR.glob("*.json"):
+            path.unlink()
+
+    def tearDown(self):
+        for path in self.AUDIT_DIR.glob("*.json"):
+            path.unlink()
 
     @staticmethod
     def _judge_payload(outcome, relation, evidence_ids=("e1",)):
@@ -149,7 +163,7 @@ class ScientificValidationRegressionTests(unittest.TestCase):
         self.assertEqual(res2.status, "INSUFFICIENT_EVIDENCE")
         self.assertEqual(res2.claims, [])
 
-    def test_05_agent3_searches_each_claim_even_when_it_is_off_topic(self):
+    def test_05_agent3_marks_off_topic_claim_irrelevant_without_claim_searches(self):
         session = MagicMock()
         session.headers = {}
         agent3 = LiteratureVerificationAgent(session=session, min_interval=0)
@@ -161,10 +175,12 @@ class ScientificValidationRegressionTests(unittest.TestCase):
             original_hypothesis=self.HYP,
             max_attempts=1,
         )
-        self.assertEqual(res.claims[0].status, "NO_RECORDS")
+        self.assertEqual(res.claims[0].status, "IRRELEVANT")
         self.assertEqual(res.claim_searches[0].path_type if hasattr(res.claim_searches[0], "path_type") else "CLAIM", "CLAIM")
-        self.assertEqual(agent3._search_pubmed.call_count, 4)
-        self.assertEqual(agent3._search_europe_pmc.call_count, 4)
+        self.assertEqual(res.claims[0].attempt_count, 0)
+        self.assertEqual(res.claims[0].evidence_ids, [])
+        self.assertEqual(agent3._search_pubmed.call_count, 2)  # original hypothesis + global counter-evidence
+        self.assertEqual(agent3._search_europe_pmc.call_count, 2)
 
     def test_06_agent4_forbids_not_evaluable_with_approved(self):
         client = MagicMock()
@@ -240,7 +256,7 @@ class ScientificValidationRegressionTests(unittest.TestCase):
         self.assertEqual(res.structure_resolution_status, "unresolved_underspecified")
 
     def test_10_consecutive_runs_have_zero_cross_run_contamination(self):
-        orch = ResearchOrchestrator()
+        orch = ResearchOrchestrator(audit_dir=self.AUDIT_DIR)
         fake_pc_1 = {"found": True, "compound_name": "aspirin", "cid": 2244, "molecular_formula": "C9H8O4", "molecular_weight": 180.16, "canonical_smiles": "CC(=O)OC1=CC=CC=C1C(=O)O", "inchikey": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N"}
         fake_pc_2 = {"found": True, "compound_name": "metformin", "cid": 4091, "molecular_formula": "C4H11N5", "molecular_weight": 129.16, "canonical_smiles": "CN(C)C(=N)NC(=N)N", "inchikey": "XZWYZCKEXWPOFF-UHFFFAOYSA-N"}
         fake_dm = {"label_status": "UNAVAILABLE", "drug_name": "test"}

@@ -47,6 +47,25 @@ class Agent2Tests(unittest.TestCase):
         self.assertTrue(any("duplicate" in warning for warning in result.warnings))
         self.assertEqual(result.claims[0]["evidence_ids"], ["ev-1"])
 
+    def test_duplicate_claim_text_merges_distinct_source_attribution(self):
+        evidence = EVIDENCE + [{
+            **EVIDENCE[0], "evidence_id": "ev-2", "source_id": "src-2",
+            "text": "A second supplied passage states the same limited finding about paracetamol.",
+        }]
+        claims = [output(["E1"])["claims"][0], output(["E2"])["claims"][0]]
+        for claim in claims:
+            claim["text"] = "The paracetamol passage reports a limited finding."
+        client = Mock()
+        client.chat.return_value = SimpleNamespace(
+            model=CHEMLLM_MODEL,
+            content=json.dumps(output() | {"answer": claims[0]["text"], "claims": claims}), raw={},
+        )
+        result = ChemistryPharmacologyAgent(client).interpret(
+            "What do the passages say about paracetamol?", evidence,
+        )
+        self.assertEqual(len(result.claims), 1)
+        self.assertEqual(result.claims[0]["evidence_ids"], ["ev-1", "ev-2"])
+
     def test_empty_evidence_skips_model(self):
         client = Mock()
         result = ChemistryPharmacologyAgent(client).interpret("question", [])

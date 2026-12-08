@@ -96,6 +96,12 @@ NON_COMPOUND_WORDS = {
     "demonstrate", "between", "available", "known", "adverse", "effects",
     "effect", "information", "particular", "two", "work", "combined", "produces",
     "pharmacological", "experimental", "results", "whether", "clinical",
+    "molecule", "molecules", "fluorine", "fluorination", "fluorinated",
+    "metabolic", "stability", "binding", "affinity", "pharmacokinetic",
+    "pharmacokinetics", "properties", "property", "introduce", "introducing",
+    "incorporate", "incorporating", "substitute", "substituting", "replace",
+    "replacing", "improve", "improving", "benefit", "benefits", "effect",
+    "effects", "clinical", "outcome", "outcomes", "research", "scientific",
 }
 
 COMMON_KNOWN_DRUGS = {
@@ -122,6 +128,7 @@ KNOWN_SYNONYMS: dict[str, list[str]] = {
 
 EFFECT_KEYWORDS = (
     "anti-inflammatory activity", "anti-inflammatory", "analgesic", "antipyretic",
+    "metabolic stability", "binding affinity", "pharmacokinetic properties", "pharmacokinetics",
     "dissolution", "bioavailability", "stability", "solubility", "hepatotoxicity",
     "nephrotoxicity", "cardiotoxicity", "platelet aggregation", "antiplatelet",
     "glucose absorption", "pain relief", "toxicity", "efficacy",
@@ -169,7 +176,7 @@ class RouterResult:
 
 
 def extract_all_compounds(query: str) -> list[str]:
-    """Extract all compounds/drugs mentioned in a query, preserving order and never dropping secondary ones."""
+    """Extract explicit compound entities without guessing from arbitrary query words."""
     text = (query or "").strip()
     if not text:
         return []
@@ -182,7 +189,8 @@ def extract_all_compounds(query: str) -> list[str]:
         if m:
             found_positions.append((m.start(), drug))
 
-    # Also check "... X and Y ..." or "... of <compound>" for unlisted compounds
+    # Explicit two-entity constructions can contain compounds outside the small
+    # built-in drug vocabulary. Ordinary prose is not itself an entity cue.
     for pat in (
         r"\b(?:compare|between|with)\s+([A-Za-z][A-Za-z0-9\-]{2,35})\s+and\s+([A-Za-z][A-Za-z0-9\-]{2,35})\b",
         r"\b([A-Za-z][A-Za-z0-9\-]{2,35})\s+combined\s+with\s+([A-Za-z][A-Za-z0-9\-]{2,35})\b",
@@ -195,7 +203,7 @@ def extract_all_compounds(query: str) -> list[str]:
 
     if not found_positions:
         of_match = re.search(
-            r"\b(?:of|for|in|about|to)\s+([A-Za-z][A-Za-z0-9\-]{2,35})(?:\s*\?|\s|$|[,.])",
+            r"\b(?:of|for|about)\s+(?:the\s+)?([A-Za-z][A-Za-z0-9\-]{2,35})(?:\s*\?|\s|$|[,.])",
             text,
             flags=re.IGNORECASE,
         )
@@ -210,13 +218,6 @@ def extract_all_compounds(query: str) -> list[str]:
             cand = what_is.group(1).strip().lower()
             if cand not in NON_COMPOUND_WORDS:
                 found_positions.append((what_is.start(1), cand))
-
-    if not found_positions:
-        for m in re.finditer(r"[A-Za-z][A-Za-z0-9\-]{2,35}", text):
-            low = m.group(0).lower()
-            if low not in NON_COMPOUND_WORDS:
-                found_positions.append((m.start(), low))
-                break
 
     found_positions.sort(key=lambda item: item[0])
     ordered: list[str] = []
@@ -234,7 +235,9 @@ def extract_compound_name(query: str) -> str:
 
 def _extract_modification_pair(text: str, compounds: list[str]) -> tuple[str | None, str | None, str | None]:
     m = re.search(
-        r"\badding\s+(?:a\s+)?([A-Za-z0-9\-\s]{2,30}?)\s+(?:group\s+)?to\s+(?:a\s+)?([A-Za-z0-9\-]{2,35})\b",
+        r"\b(?:adding|introducing|incorporating|substituting|replacing)\s+(?:a\s+|an\s+|the\s+)?"
+        r"([A-Za-z][A-Za-z0-9-]*(?:\s+[A-Za-z][A-Za-z0-9-]*){0,2}?)\s+"
+        r"(?:group\s+)?(?:to|into|onto)\s+(?:(?:a|an|the)\s+)?([A-Za-z][A-Za-z0-9-]{2,35})\b",
         text,
         flags=re.IGNORECASE,
     )
@@ -290,19 +293,24 @@ def route_query(query: str, confidence_threshold: float | None = None) -> Router
     raw = (query or "").strip()
     lowered = raw.lower()
     compounds = extract_all_compounds(raw)
-    primary = compounds[0] if compounds else ""
-    synonyms = {c: list(KNOWN_SYNONYMS.get(c, [])) for c in compounds if c in KNOWN_SYNONYMS}
-
     has_comparison = any(cue in lowered for cue in COMPARISON_CUES)
     parent_comp, proposed_mod, mod_position = _extract_modification_pair(raw, compounds)
+    if parent_comp and parent_comp not in compounds:
+        compounds.append(parent_comp)
+    primary = compounds[0] if compounds else ""
+    synonyms = {c: list(KNOWN_SYNONYMS.get(c, [])) for c in compounds if c in KNOWN_SYNONYMS}
     comparator = parent_comp if (parent_comp and proposed_mod) else (compounds[0] if has_comparison and len(compounds) >= 2 else None)
     struct_status = (
         "unresolved_underspecified"
-        if (proposed_mod and (not mod_position or mod_position == "unspecified"))
+        if (proposed_mod and (not parent_comp or not mod_position or mod_position == "unspecified"))
         else "resolved"
     )
     excipients = _extract_excipients(raw)
-    proposed_effects = [eff for eff in EFFECT_KEYWORDS if eff in lowered]
+    matched_effects = [eff for eff in EFFECT_KEYWORDS if eff in lowered]
+    proposed_effects = [
+        effect for effect in matched_effects
+        if not any(effect != other and effect in other for other in matched_effects)
+    ]
     targets_pathways = [tp for tp in TARGET_PATHWAY_KEYWORDS if tp in lowered]
     exp_context = [ec for ec in EXPERIMENTAL_CONTEXT_KEYWORDS if ec in lowered]
 
@@ -370,14 +378,18 @@ def route_query(query: str, confidence_threshold: float | None = None) -> Router
         )
 
     # 3. Chemical modification hypothesis -> Workflow B
-    if proposed_mod and parent_comp:
+    if proposed_mod:
         return RouterResult(
             intent_type=INTENT_CHEMICAL_MODIFICATION,
             workflow=WORKFLOW_B,
-            confidence=0.92,
-            is_ambiguous=False,
-            ambiguity_reason=None,
-            routing_rationale="Chemical modification hypothesis detected; routed to Workflow B investigation.",
+            confidence=0.92 if parent_comp else 0.72,
+            is_ambiguous=not bool(parent_comp),
+            ambiguity_reason=None if parent_comp else "Chemical modification detected, but no specific parent compound was named.",
+            routing_rationale=(
+                "Chemical modification hypothesis detected; routed to Workflow B investigation."
+                if parent_comp else
+                "Chemical modification hypothesis detected without a named parent; routed to Workflow B without resolving a structure."
+            ),
             **common_meta,
         )
 

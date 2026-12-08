@@ -168,6 +168,38 @@ class JudgeTests(unittest.TestCase):
         prompt = json.loads(client.chat.call_args.args[1][1]["content"])
         self.assertIn("ev-cited", prompt["allowed_evidence_ids"])
 
+    def test_multiple_claims_are_adjudicated_in_bounded_independent_calls(self):
+        client = Mock()
+        first = response()
+        second = response()
+        second["claims"][0]["claim_id"] = "a2-2"
+        client.chat.side_effect = [
+            SimpleNamespace(model=JUDGE_MODEL, content=json.dumps(first), raw={"claim": "a2-1"}),
+            SimpleNamespace(model=JUDGE_MODEL, content=json.dumps(second), raw={"claim": "a2-2"}),
+        ]
+        claims = [
+            {"claim_id": "a2-1", "text": "A supported statement.", "claim_type": "finding", "evidence_ids": ["ev-1"]},
+            {"claim_id": "a2-2", "text": "A second supported statement.", "claim_type": "finding", "evidence_ids": ["ev-1"]},
+        ]
+        verification_claims = [SimpleNamespace(
+            claim_id=claim_id, status="RECORDS_FOUND",
+            records=[{"evidence_id": "a3-1", "run_id": "run-1", "retrieval_agent": "agent3", "abstract": "Independent result."}],
+            provider_errors={},
+        ) for claim_id in ("a2-1", "a2-2")]
+        verification_result = SimpleNamespace(
+            status="COMPLETED", run_id="run-1", claims=verification_claims,
+            claim_searches=verification_claims, counter_evidence_searches=[],
+            original_hypothesis_search=SimpleNamespace(records=[], evidence_ids=[]),
+        )
+        interpretation = SimpleNamespace(status="COMPLETED", claims=claims)
+
+        result = JudgeAgent(client).evaluate("question", EVIDENCE, interpretation, verification_result)
+
+        self.assertEqual(client.chat.call_count, 2)
+        self.assertEqual([claim.claim_id for claim in result.claims], ["a2-1", "a2-2"])
+        self.assertEqual(result.status, "APPROVED")
+        self.assertEqual(result.raw_response["adjudication_mode"], "CLAIM_LEVEL_BOUNDED")
+
     def test_incomplete_component_must_be_explicit_partial(self):
         client = Mock()
         payload = response()

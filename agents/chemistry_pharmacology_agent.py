@@ -82,7 +82,8 @@ class ChemistryPharmacologyAgent:
             "the", "and", "for", "with", "that", "this", "from", "what", "does",
             "how", "are", "was", "were", "into", "about", "using", "drug", "drugs",
             "compound", "compounds", "adding", "group", "improves", "improved",
-            "activity", "effect", "effects", "study", "studies", "evidence",
+            "introduce", "introducing", "molecule", "molecules", "can", "improve",
+            "properties", "property", "activity", "effect", "effects", "study", "studies", "evidence",
         }
         return {t for t in re.findall(r"[a-z0-9]{3,}", (text or "").lower()) if t not in stop}
 
@@ -193,14 +194,34 @@ class ChemistryPharmacologyAgent:
     def _is_claim_aligned(self, claim_text: str, question: str, compound_name: str, cited_texts: Sequence[str]) -> bool:
         """Verify both hypothesis-to-claim relevance and claim-to-source grounding."""
         q_toks = self._relevant_tokens(f"{question} {compound_name}")
-        if "fluor" in question.lower():
-            q_toks.update({"fluorine", "fluorinated", "fluoro", "triflusal", "trifluoromethyl", "salicylate", "cox"})
         c_toks = self._relevant_tokens(claim_text)
+        source_text = " ".join(cited_texts).casefold()
+        if re.search(r"\bfluor\w*\b|\btrifluoromethyl\w*\b|\bcf3\b", question, re.I):
+            fluor_pattern = r"\bfluor\w*\b|\btrifluoromethyl\w*\b|\bcf3\b"
+            endpoint_patterns = []
+            q_low = question.casefold()
+            if "stability" in q_low or "metabolic" in q_low:
+                endpoint_patterns.append(r"\b(?:metabolic\s+)?stability\b|\bmetabolism\b")
+            if "affinity" in q_low or "binding" in q_low:
+                endpoint_patterns.append(r"\bbinding\b|\baffinity\b")
+            if "pharmacokinetic" in q_low or re.search(r"\bpk\b", q_low):
+                endpoint_patterns.append(r"\bpharmacokinetic\w*\b|\bpk\b")
+            if not endpoint_patterns:
+                endpoint_patterns.append(r"\b(?:activity|efficacy|effect)\b")
+            if (not re.search(fluor_pattern, claim_text, re.I)
+                    or not re.search(fluor_pattern, source_text, re.I)
+                    or not any(re.search(pattern, claim_text, re.I) for pattern in endpoint_patterns)
+                    or not any(re.search(pattern, source_text, re.I) for pattern in endpoint_patterns)):
+                return False
+            if compound_name:
+                entity_pattern = rf"(?<![A-Za-z0-9]){re.escape(compound_name)}(?![A-Za-z0-9])"
+                if not re.search(entity_pattern, claim_text, re.I) or not re.search(entity_pattern, source_text, re.I):
+                    return False
         # Hypothesis-to-claim check: enforce when a compound is identified or question has >=3 domain tokens
         if (compound_name.strip() or len(q_toks) >= 3) and q_toks and not (q_toks & c_toks):
             return False
         # Claim-to-source check: claim must share meaningful tokens with its cited sources
-        src_toks = self._relevant_tokens(" ".join(cited_texts))
+        src_toks = self._relevant_tokens(source_text)
         if src_toks and len(c_toks & src_toks) < 2:
             return False
         return True
@@ -237,7 +258,9 @@ class ChemistryPharmacologyAgent:
         # Filter out IRRELEVANT_EVIDENCE and COMPOUND_MENTION_ONLY when relevance_category is tagged
         eligible = [
             item for item in substantive
-            if item.get("relevance_category") not in {"IRRELEVANT_EVIDENCE", "COMPOUND_MENTION_ONLY"}
+            if item.get("relevance_category") not in {
+                "IRRELEVANT_EVIDENCE", "COMPOUND_MENTION_ONLY", "UNCLASSIFIED",
+            }
         ]
         question_relevant_candidates = list(eligible)
         if combination_requested:
@@ -426,7 +449,7 @@ class ChemistryPharmacologyAgent:
             raise Agent2OutputInvalid("ChemLLM JSON is missing claims.", raw_response=response_raw,
                                       raw_content=response.content)
         normalized: list[dict[str, Any]] = []
-        seen_claims: set[tuple[str, tuple[str, ...]]] = set()
+        claims_by_text: dict[str, dict[str, Any]] = {}
         duplicate_count = 0
         for claim in claims:
             if not isinstance(claim, dict):
@@ -451,11 +474,6 @@ class ChemistryPharmacologyAgent:
                 raise Agent2OutputInvalid("A factual claim must cite supplied evidence.",
                                           raw_response=response_raw, raw_content=response.content)
             mapped = [ref_to_id[ref] for ref in claim["evidence_refs"]]
-            signature = (" ".join(claim["text"].casefold().split()), tuple(sorted(mapped)))
-            if signature in seen_claims:
-                duplicate_count += 1
-                continue
-            seen_claims.add(signature)
             by_eid = {str(it["evidence_id"]): it for it in selected}
             cited_items = [by_eid[eid] for eid in mapped if eid in by_eid]
             cited_titles = [str(item.get("source_title") or item.get("source") or "") for item in cited_items]
@@ -470,10 +488,23 @@ class ChemistryPharmacologyAgent:
             exp_models = sorted({str(by_eid.get(eid, {}).get("experimental_model", "")) for eid in mapped if by_eid.get(eid, {}).get("experimental_model")})
             directness = (
                 "direct"
-                if any(by_eid.get(eid, {}).get("evidence_tier") == "direct_hypothesis" for eid in mapped)
+                if any(by_eid.get(eid, {}).get("relevance_category") == "EXACT_DIRECT_EVIDENCE" for eid in mapped)
                 else "indirect"
             )
-            normalized.append({
+            claim_key = " ".join(re.findall(r"[a-z0-9]+", claim["text"].casefold()))
+            prior = claims_by_text.get(claim_key)
+            if prior is not None:
+                duplicate_count += 1
+                prior["evidence_ids"] = list(dict.fromkeys([*prior["evidence_ids"], *mapped]))
+                prior["supporting_evidence_ids"] = list(dict.fromkeys([*prior["supporting_evidence_ids"], *supp_ids]))
+                prior["contradicting_evidence_ids"] = list(dict.fromkeys([*prior["contradicting_evidence_ids"], *contr_ids]))
+                prior["evidence_directness"] = (
+                    "direct" if directness == "direct" or prior["evidence_directness"] == "direct" else "indirect"
+                )
+                models = [v for v in (prior.get("experimental_context"), ", ".join(exp_models)) if v and v != "Not specified"]
+                prior["experimental_context"] = ", ".join(dict.fromkeys(part for value in models for part in value.split(", "))) or "Not specified"
+                continue
+            normalized_claim = {
                 "claim_id": f"a2-{len(normalized)+1}",
                 "explanation": "",
                 **{key: value for key, value in claim.items() if key not in {"evidence_refs", "evidence_ref"}},
@@ -482,7 +513,9 @@ class ChemistryPharmacologyAgent:
                 "contradicting_evidence_ids": contr_ids,
                 "experimental_context": ", ".join(exp_models) if exp_models else "Not specified",
                 "evidence_directness": directness,
-            })
+            }
+            claims_by_text[claim_key] = normalized_claim
+            normalized.append(normalized_claim)
         if not normalized:
             summary_text = (
                 "The retrieved passages do not support a sufficiently relevant, evidence-grounded answer to this question. "

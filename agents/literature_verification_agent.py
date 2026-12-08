@@ -27,7 +27,8 @@ _STOP = {"about", "after", "against", "among", "because", "been", "being", "does
          "these", "this", "those", "through", "under", "using", "what", "when", "which", "while", "with",
          "the", "and", "for", "how", "is", "are", "of", "a", "an", "to", "in", "on", "at", "by",
          "it", "its", "local", "record", "records", "corpus", "listed", "describe", "described",
-         "report", "reports", "review", "available", "related"}
+         "report", "reports", "review", "available", "related", "introducing", "introduce",
+         "molecule", "molecules", "can", "could", "improve", "improves", "properties", "property"}
 
 
 @dataclass(frozen=True)
@@ -70,6 +71,7 @@ class ClaimVerification:
     original_hypothesis: str = ""
     relevant_records: list[dict[str, Any]] = ()  # type: ignore[assignment]
     run_id: str = ""
+    evidence_ids: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -86,6 +88,7 @@ class SearchPathResult:
     claim_id: str | None = None
     run_id: str = ""
     evidence_ids: list[str] = field(default_factory=list)
+    rejected_records: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -136,6 +139,27 @@ class LiteratureVerificationAgent:
                 aliases.append(a)
             if len(aliases) >= 3:
                 break
+
+        text_low = (text or "").casefold()
+        if "fluor" in text_low:
+            endpoint_terms: list[str] = []
+            for marker, terms_for_marker in (
+                ("stability", ('"metabolic stability"', '"stability"')),
+                ("metabolic", ('"metabolic stability"', '"metabolism"')),
+                ("binding", ('"binding affinity"', '"binding"')),
+                ("affinity", ('"binding affinity"', '"affinity"')),
+                ("pharmacokinetic", ('"pharmacokinetics"', '"pharmacokinetic properties"')),
+            ):
+                if marker in text_low:
+                    endpoint_terms.extend(terms_for_marker)
+            endpoint_terms = list(dict.fromkeys(endpoint_terms))
+            mod_terms = '("fluorination" OR "fluorinated" OR "fluoro" OR "fluorine")'
+            if aliases:
+                scope = "(" + " OR ".join(f'"{alias}"' for alias in aliases) + ")"
+                mod_terms = f"{scope} AND {mod_terms}"
+            if endpoint_terms:
+                mod_terms += " AND (" + " OR ".join(endpoint_terms[:8]) + ")"
+            return mod_terms
 
         words = re.findall(r"[A-Za-z][A-Za-z0-9-]{2,}", text.lower())
         terms: list[str] = []
@@ -259,7 +283,7 @@ class LiteratureVerificationAgent:
         elif records:
             status = "RECORDS_FOUND"
         elif errors and len(errors) == len(searches):
-            status = "UNAVAILABLE"
+            status = "TIMEOUT" if all("timeout" in error.casefold() for error in errors.values()) else "UNAVAILABLE"
         elif errors:
             status = "PARTIAL"
         else:
@@ -290,17 +314,55 @@ class LiteratureVerificationAgent:
     def _is_claim_relevant(claim_text: str, original_hypothesis: str, compound_name: str) -> bool:
         if not original_hypothesis or not original_hypothesis.strip():
             return True
-        hyp_tokens = {
-            w for w in re.findall(r"[a-z0-9]{3,}", f"{original_hypothesis} {compound_name}".lower())
-            if w not in _STOP
-        }
-        if "fluor" in original_hypothesis.lower():
-            hyp_tokens.update({"fluorine", "fluorinated", "fluoro", "triflusal", "salicylate", "cox"})
-        claim_tokens = {
-            w for w in re.findall(r"[a-z0-9]{3,}", claim_text.lower())
-            if w not in _STOP
-        }
-        return bool(hyp_tokens & claim_tokens)
+        question = original_hypothesis.casefold()
+        claim = claim_text.casefold()
+        if "fluor" in question:
+            if not re.search(r"\bfluor\w*\b|\btrifluoromethyl\w*\b|\bcf3\b", claim):
+                return False
+            endpoint_patterns = []
+            if "stability" in question or "metabolic" in question:
+                endpoint_patterns.append(r"\b(?:metabolic\s+)?stability\b|\bmetabolism\b")
+            if "binding" in question or "affinity" in question:
+                endpoint_patterns.append(r"\bbinding\b|\baffinity\b")
+            if "pharmacokinetic" in question or re.search(r"\bpk\b", question):
+                endpoint_patterns.append(r"\bpharmacokinetic\w*\b|\bpk\b")
+            if endpoint_patterns and not any(re.search(pattern, claim) for pattern in endpoint_patterns):
+                return False
+            if compound_name and not re.search(rf"(?<![a-z0-9]){re.escape(compound_name.casefold())}(?![a-z0-9])", claim):
+                return False
+            return True
+        hyp_tokens = {w for w in re.findall(r"[a-z0-9]{3,}", f"{original_hypothesis} {compound_name}".lower()) if w not in _STOP}
+        claim_tokens = {w for w in re.findall(r"[a-z0-9]{3,}", claim) if w not in _STOP}
+        overlap = hyp_tokens & claim_tokens
+        required = 2 if len(hyp_tokens) >= 4 else 1
+        if compound_name and compound_name.casefold() not in claim:
+            return False
+        return len(overlap) >= required
+
+    @classmethod
+    def _filter_search_path(cls, path: SearchPathResult, hypothesis: str, compound_name: str) -> SearchPathResult:
+        """Keep only candidate papers that meet the hypothesis-specific topic anchors."""
+        kept: list[dict[str, Any]] = []
+        rejected = list(path.rejected_records)
+        for raw in path.records:
+            record = dict(raw)
+            text = f"{record.get('title', '')} {record.get('abstract', '')}"
+            if cls._is_claim_relevant(text, hypothesis, compound_name):
+                record["relevance_category"] = (
+                    "CLOSELY_RELATED_EXPERIMENTAL_EVIDENCE" if "fluor" in hypothesis.casefold()
+                    else "DIRECTLY_RELEVANT"
+                )
+                kept.append(record)
+            else:
+                record["relevance_category"] = "IRRELEVANT_EVIDENCE"
+                rejected.append(record)
+        if kept:
+            status = "PARTIAL" if path.status == "PARTIAL" else "RECORDS_FOUND"
+        elif path.records:
+            status = "IRRELEVANT"
+        else:
+            status = path.status
+        return replace(path, status=status, records=kept, evidence_ids=[str(r.get("evidence_id", "")) for r in kept if r.get("evidence_id")], rejected_records=rejected)
 
     def _get_json(self, url: str, params: Mapping[str, Any]) -> dict[str, Any]:
         with self._lock:
@@ -327,12 +389,18 @@ class LiteratureVerificationAgent:
         params = self._ncbi_params()
         params.update({"db": "pubmed", "term": query, "retmax": self.max_results, "sort": "relevance"})
         search = self._get_json(f"{NCBI_EUTILS}/esearch.fcgi", params)
-        ids = search.get("esearchresult", {}).get("idlist", [])
+        search_result = search.get("esearchresult")
+        if not isinstance(search_result, dict) or not isinstance(search_result.get("idlist"), list):
+            raise ValueError("NCBI ESearch returned an unexpected response shape")
+        ids = search_result["idlist"]
         if not ids:
             return []
         summary_params = self._ncbi_params()
         summary_params.update({"db": "pubmed", "id": ",".join(str(i) for i in ids)})
-        summary = self._get_json(f"{NCBI_EUTILS}/esummary.fcgi", summary_params).get("result", {})
+        summary_payload = self._get_json(f"{NCBI_EUTILS}/esummary.fcgi", summary_params)
+        summary = summary_payload.get("result")
+        if not isinstance(summary, dict):
+            raise ValueError("NCBI ESummary returned an unexpected response shape")
         # ESummary supplies bibliographic metadata only. Fetch abstracts in one
         # batch so Agent 2 receives study findings instead of title-only records.
         abstracts: dict[str, str] = {}
@@ -381,8 +449,11 @@ class LiteratureVerificationAgent:
     def _search_europe_pmc(self, query: str) -> list[LiteratureRecord]:
         params = {"query": query, "format": "json", "resultType": "core", "pageSize": self.max_results}
         payload = self._get_json(f"{EUROPE_PMC}/search", params)
+        result_list = payload.get("resultList")
+        if not isinstance(result_list, dict) or not isinstance(result_list.get("result"), list):
+            raise ValueError("Europe PMC returned an unexpected response shape")
         records: list[LiteratureRecord] = []
-        for item in payload.get("resultList", {}).get("result", []):
+        for item in result_list["result"]:
             if not isinstance(item, dict):
                 continue
             authors_text = str(item.get("authorString", ""))
@@ -443,6 +514,7 @@ class LiteratureVerificationAgent:
         hypothesis_path = self._run_search_path(
             path_type="ORIGINAL_HYPOTHESIS", query=hypothesis_query, run_id=run_id,
         )
+        hypothesis_path = self._filter_search_path(hypothesis_path, original_hypothesis, compound_name)
 
         claim_results: list[ClaimVerification] = []
         counter_paths: list[SearchPathResult] = []
@@ -453,6 +525,25 @@ class LiteratureVerificationAgent:
                 claim_results.append(ClaimVerification(
                     claim_id, "INVALID_CLAIM", "", [], {"input": "claim text missing"},
                     0, [], [], [], [], original_hypothesis, [], run_id,
+                ))
+                continue
+
+            if not self._is_claim_relevant(claim_text, original_hypothesis, compound_name):
+                claim_results.append(ClaimVerification(
+                    claim_id=claim_id,
+                    status="IRRELEVANT",
+                    query="",
+                    records=[],
+                    provider_errors={},
+                    attempt_count=0,
+                    query_history=[],
+                    supporting_records=[],
+                    contradicting_records=[],
+                    neutral_records=[],
+                    original_hypothesis=original_hypothesis,
+                    relevant_records=[],
+                    run_id=run_id,
+                    evidence_ids=[],
                 ))
                 continue
 
@@ -472,6 +563,7 @@ class LiteratureVerificationAgent:
                 claim_id=claim_id,
                 stop_after_first_hit=True,
             )
+            claim_path = self._filter_search_path(claim_path, original_hypothesis, compound_name)
             records = claim_path.records
             relevant_records = records
             supporting = [record for record in records if self._classify_record_stance(record) == "supporting"]
@@ -491,28 +583,29 @@ class LiteratureVerificationAgent:
                 original_hypothesis=original_hypothesis,
                 relevant_records=relevant_records,
                 run_id=run_id,
+                evidence_ids=[str(record.get("evidence_id", "")) for record in records if record.get("evidence_id")],
             ))
 
             counter_query = self._counter_query(
                 claim_text, compound_name, compound_aliases,
             )
-            counter_paths.append(self._run_search_path(
+            counter_paths.append(self._filter_search_path(self._run_search_path(
                 path_type="COUNTER_EVIDENCE",
                 query=counter_query,
                 run_id=run_id,
                 claim_id=claim_id,
-            ))
+            ), original_hypothesis, compound_name))
 
         # Always run a counter-evidence search against the researcher's exact
         # hypothesis, including when Agent 2 supplied no claims.
         hypothesis_counter_query = self._counter_query(
             original_hypothesis, compound_name, compound_aliases,
         )
-        counter_paths.insert(0, self._run_search_path(
+        counter_paths.insert(0, self._filter_search_path(self._run_search_path(
             path_type="COUNTER_EVIDENCE",
             query=hypothesis_counter_query,
             run_id=run_id,
-        ))
+        ), original_hypothesis, compound_name))
 
         paths = [hypothesis_path, *claim_results, *counter_paths]
         any_provider_error = any(bool(path.provider_errors) for path in paths)

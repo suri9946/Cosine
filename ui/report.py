@@ -128,11 +128,18 @@ def render_scientific_report(result: Any) -> None:
     total_time_str = f"{total_ms / 1000:.2f}s" if total_ms else "N/A"
     mw_text = f"{compound_mw:.2f} g/mol" if isinstance(compound_mw, (int, float)) else (str(compound_mw) if compound_mw else "N/A")
 
-    unavailable_sources = [k for k, v in source_status.items() if v in {"UNAVAILABLE", "ERROR"}]
+    unavailable_sources = [k for k, v in source_status.items() if str(v).upper() in {"UNAVAILABLE", "ERROR", "TIMEOUT"}]
     if unavailable_sources:
         st.info(
-            "Source availability notice: "
+            "Provider issue: "
             + ", ".join(f"{src.upper()} ({source_status[src]})" for src in unavailable_sources)
+            + "."
+        )
+    empty_sources = [k for k, v in source_status.items() if str(v).upper() in {"NOT_FOUND", "EMPTY_RESULTS"}]
+    if empty_sources:
+        st.caption(
+            "No matching records for this query: "
+            + ", ".join(f"{src.upper()} ({source_status[src]})" for src in empty_sources)
             + "."
         )
     provider_timings = _val(result, "provider_timings", []) or []
@@ -410,10 +417,15 @@ def render_scientific_report(result: Any) -> None:
     claim_path_status = _val(verification, "claim_path_status", "")
     if ext_claims:
         for ec in ext_claims:
+            claim_evidence_ids = _val(ec, "evidence_ids", []) or [
+                _val(record, "evidence_id", "") for record in (_val(ec, "records", []) or [])
+                if _val(record, "evidence_id", "")
+            ]
             st.markdown(
                 f"- **Claim {_val(ec, 'claim_id')}:** `{_val(ec, 'status')}` "
                 f"(Attempts: {_val(ec, 'attempt_count', 1)}, Records: {len(_val(ec, 'records', []) or [])}, "
-                f"Supporting: {len(_val(ec, 'supporting_records', []) or [])}, Contradicting: {len(_val(ec, 'contradicting_records', []) or [])})"
+                f"Supporting: {len(_val(ec, 'supporting_records', []) or [])}, Contradicting: {len(_val(ec, 'contradicting_records', []) or [])}; "
+                f"Evidence IDs: `{', '.join(claim_evidence_ids) or 'none'}`)"
             )
     elif claim_path_status == "SKIPPED_AGENT2_FAILURE":
         independent_paths = ([hypothesis_path] if hypothesis_path else []) + list(counter_paths)

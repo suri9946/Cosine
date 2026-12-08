@@ -88,6 +88,31 @@ class Agent0RouterTests(unittest.TestCase):
         self.assertEqual(mod.parent_compound, "aspirin")
         self.assertEqual(mod.proposed_modification, "fluorine")
 
+    def test_general_fluorination_hypothesis_does_not_create_a_fake_compound(self):
+        res = route_query(
+            "Introducing fluorine into a molecule can improve metabolic stability, binding affinity or pharmacokinetic properties."
+        )
+        self.assertEqual(res.workflow, WORKFLOW_B)
+        self.assertEqual(res.intent_type, INTENT_CHEMICAL_MODIFICATION)
+        self.assertEqual(res.compound_name, "")
+        self.assertEqual(res.compounds, [])
+        self.assertEqual(res.proposed_modification, "fluorine")
+        self.assertEqual(res.modification_position, "unspecified")
+        self.assertEqual(res.structure_resolution_status, "unresolved_underspecified")
+        self.assertEqual(
+            res.proposed_effects,
+            ["metabolic stability", "binding affinity", "pharmacokinetic properties"],
+        )
+
+    def test_named_compound_modification_does_not_invent_a_position(self):
+        res = route_query("Introducing fluorine into aspirin may improve metabolic stability.")
+        self.assertEqual(res.workflow, WORKFLOW_B)
+        self.assertEqual(res.compound_name, "aspirin")
+        self.assertEqual(res.parent_compound, "aspirin")
+        self.assertEqual(res.proposed_modification, "fluorine")
+        self.assertEqual(res.modification_position, "unspecified")
+        self.assertEqual(res.structure_resolution_status, "unresolved_underspecified")
+
     def test_toxicity_lookup_routes_to_workflow_a(self):
         res = route_query("What is the toxicity information available for aspirin?")
         self.assertEqual(res.workflow, WORKFLOW_A)
