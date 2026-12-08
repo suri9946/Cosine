@@ -5,6 +5,8 @@ from unittest.mock import MagicMock, patch
 
 from agents.knowledge_agent import KnowledgeAgent
 from agents.literature_verification_agent import LiteratureRecord
+from agents.retrieval.source_record import SourceRecord
+from agents.retrieval.source_record import SourceRecord
 
 
 class KnowledgeAgentV2Tests(unittest.TestCase):
@@ -81,6 +83,12 @@ class KnowledgeAgentV2Tests(unittest.TestCase):
         self.assertTrue(all(record.run_id == "run-test" for record in res.source_records))
         self.assertTrue(all(edge.get("run_id") == "run-test" for edge in res.graph_data.get("edges", [])))
         self.assertTrue(all(link.run_id == "run-test" for link in res.evidence_package.study_compounds))
+        self.assertTrue(res.provider_timings)
+        self.assertTrue(all(item["execution_mode"] == "SEQUENTIAL" for item in res.provider_timings))
+        self.assertIn("pubmed", {item["provider"] for item in res.provider_timings})
+        self.assertTrue(res.provider_timings)
+        self.assertTrue(all(item["execution_mode"] == "SEQUENTIAL" for item in res.provider_timings))
+        self.assertIn("pubmed", {item["provider"] for item in res.provider_timings})
 
     def test_kg_fallback_triggered_when_direct_evidence_absent(self):
         mock_lit = MagicMock()
@@ -97,6 +105,56 @@ class KnowledgeAgentV2Tests(unittest.TestCase):
         self.assertTrue(res.evidence_package.coverage.graph_fallback_triggered)
         self.assertGreaterEqual(len(res.evidence_package.graph_paths), 1)
         self.assertGreaterEqual(len(res.evidence_package.toxicity_contexts), 1)
+
+    def test_fluorinated_derivative_paper_is_related_not_direct_fluoro_aspirin_evidence(self):
+        body = (
+            "Trifluoromethylated beta-lactam derivatives were tested in human leukemic U937 macrophages. "
+            "The study measured prostaglandin E2 and thromboxane A2 production. Aspirin was a comparator."
+        )
+        _, model, _ = KnowledgeAgent._classify_stance_and_model(body, "pubmed")
+        self.assertEqual(model, "human U937 cell line")
+        self.assertNotEqual(model, "rat")
+        paper = SourceRecord(
+            record_id="pmid:30734682", provider="pubmed", source_url="https://pubmed.ncbi.nlm.nih.gov/30734682/",
+            title="The Effects of Trifluoromethylated Derivatives on Prostaglandin E2 and Thromboxane A2 Production",
+            content=body, compound_name="aspirin", experimental_model=model,
+            metadata={"abstract_available": True},
+        )
+        category = KnowledgeAgent._classify_relevance_category(
+            paper, ["aspirin"], ["anti-inflammatory activity"], "fluorine",
+        )
+        self.assertEqual(category, "CLOSELY_RELATED_EXPERIMENTAL_EVIDENCE")
+
+    def test_model_terms_use_word_boundaries(self):
+        _, model, _ = KnowledgeAgent._classify_stance_and_model(
+            "The substrates were demonstrated to inhibit the target.", "pubmed",
+        )
+        self.assertEqual(model, "")
+
+    def test_fluorinated_derivative_paper_is_related_not_direct_fluoro_aspirin_evidence(self):
+        body = (
+            "Trifluoromethylated beta-lactam derivatives were tested in human leukemic U937 macrophages. "
+            "The study measured prostaglandin E2 and thromboxane A2 production. Aspirin was a comparator."
+        )
+        _, model, _ = KnowledgeAgent._classify_stance_and_model(body, "pubmed")
+        self.assertEqual(model, "human U937 cell line")
+        self.assertNotEqual(model, "rat")
+        paper = SourceRecord(
+            record_id="pmid:30734682", provider="pubmed", source_url="https://pubmed.ncbi.nlm.nih.gov/30734682/",
+            title="The Effects of Trifluoromethylated Derivatives on Prostaglandin E2 and Thromboxane A2 Production",
+            content=body, compound_name="aspirin", experimental_model=model,
+            metadata={"abstract_available": True},
+        )
+        category = KnowledgeAgent._classify_relevance_category(
+            paper, ["aspirin"], ["anti-inflammatory activity"], "fluorine",
+        )
+        self.assertEqual(category, "CLOSELY_RELATED_EXPERIMENTAL_EVIDENCE")
+
+    def test_model_terms_use_word_boundaries(self):
+        _, model, _ = KnowledgeAgent._classify_stance_and_model(
+            "The substrates were demonstrated to inhibit the target.", "pubmed",
+        )
+        self.assertEqual(model, "")
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ def _value(item: Any, key: str, default: Any = None) -> Any:
 
 def display_result(result: Any) -> None:
     errors = getattr(result, "stage_errors", {}) or {}
+    error_details = getattr(result, "stage_error_details", {}) or {}
 
     def stage_label(stage: str, value: Any, default: str) -> str:
         error = errors.get(stage)
@@ -68,6 +69,8 @@ def display_result(result: Any) -> None:
         print(f"  Location: page {_value(item, 'page', 'unknown')} {_value(item, 'section', '')}")
     for stage, error in errors.items():
         print(f"Stage issue: {stage} ({error})")
+        if error_details.get(stage):
+            print(f"  Failure details: {error_details[stage]}")
     for reason in (_value(result.judgment, "reasons", []) or []):
         print(f"Review note: {reason}")
     print(f"Audit record: {result.audit_path or 'not written'}")

@@ -27,7 +27,7 @@ STAGE_METADATA = {
     },
     "agent4": {
         "title": "Stage 4: Scientific Quality Review",
-        "description": "Independent judgment, claim-level EVS/ARS scoring & fail-closed rule audit",
+        "description": "Evidence-backed claim outcomes, RS/DS scoring & mandatory scientific audit",
     },
 }
 
@@ -42,7 +42,9 @@ def render_progress_tracker(stage_states: dict[str, dict[str, Any]]) -> None:
         status = str(state.get("status", "WAITING")).upper()
         timing_ms = state.get("timing_ms")
         details = state.get("details", {}) or {}
-        error = state.get("error")
+        error = state.get("error") or details.get("error")
+        if not error and status == "FAILED":
+            error = details.get("message")
 
         css_class = status.lower()
         timing_str = f" • {timing_ms} ms" if timing_ms else ""
@@ -73,8 +75,13 @@ def render_progress_tracker(stage_states: dict[str, dict[str, Any]]) -> None:
 
 
 def _render_stage_subdetails(stage_id: str, status: str, details: dict[str, Any], error: str | None) -> None:
+    error = error or details.get("error")
+    if not error and status == "FAILED":
+        error = details.get("message")
     if error:
         st.error(f"Stage Exception: {error}")
+        if details.get("message"):
+            st.caption(f"Details: {details['message']}")
         return
 
     if status == "SKIPPED":
@@ -112,6 +119,23 @@ def _render_stage_subdetails(stage_id: str, status: str, details: dict[str, Any]
             """,
             unsafe_allow_html=True,
         )
+        provider_timings = details.get("provider_timings", []) or []
+        if provider_timings:
+            st.caption("Sequential provider-adapter timings (includes each adapter call and its response parsing):")
+            st.dataframe([
+                {
+                    "#": item.get("sequence"),
+                    "Provider": item.get("provider"),
+                    "Operation": item.get("operation"),
+                    "Time (ms)": item.get("elapsed_ms"),
+                    "Outcome": item.get("outcome"),
+                    "Calls": item.get("adapter_call_count"),
+                    "Retries": item.get("retry_count"),
+                    "Records": item.get("record_count"),
+                    "Query": item.get("query"),
+                }
+                for item in provider_timings
+            ], width="stretch", hide_index=True)
 
     elif stage_id == "agent2":
         claims = details.get("claims", [])
@@ -127,8 +151,27 @@ def _render_stage_subdetails(stage_id: str, status: str, details: dict[str, Any]
 
     elif stage_id == "agent3":
         verification = details.get("verification", {})
-        v_claims = verification.get("claims", []) if isinstance(verification, dict) else getattr(verification, "claims", [])
-        record_count = sum(len(c.get("records", []) if isinstance(c, dict) else getattr(c, "records", [])) for c in v_claims)
+        paths = []
+        if isinstance(verification, dict):
+            hypothesis = verification.get("original_hypothesis_search")
+            if hypothesis:
+                paths.append(hypothesis)
+            paths.extend(verification.get("counter_evidence_searches", []) or [])
+            paths.extend(verification.get("claim_searches", []) or [])
+        else:
+            hypothesis = getattr(verification, "original_hypothesis_search", None)
+            if hypothesis:
+                paths.append(hypothesis)
+            paths.extend(getattr(verification, "counter_evidence_searches", []) or [])
+            paths.extend(getattr(verification, "claim_searches", []) or [])
+        record_count = sum(
+            len(path.get("records", []) if isinstance(path, dict) else getattr(path, "records", []))
+            for path in paths
+        )
+        claim_path_status = (
+            verification.get("claim_path_status", "") if isinstance(verification, dict)
+            else getattr(verification, "claim_path_status", "")
+        )
         st.markdown(
             f"""
             <div style="font-size: 0.8125rem; color: #2D3748; margin-left: 0.75rem; margin-bottom: 0.75rem;">
@@ -137,6 +180,31 @@ def _render_stage_subdetails(stage_id: str, status: str, details: dict[str, Any]
             """,
             unsafe_allow_html=True,
         )
+        if claim_path_status == "SKIPPED_AGENT2_FAILURE":
+            hypothesis = (
+                verification.get("original_hypothesis_search") if isinstance(verification, dict)
+                else getattr(verification, "original_hypothesis_search", None)
+            )
+            counter_paths = (
+                (verification.get("counter_evidence_searches", []) or []) if isinstance(verification, dict)
+                else (getattr(verification, "counter_evidence_searches", []) or [])
+            )
+            independent_paths = ([hypothesis] if hypothesis else []) + list(counter_paths)
+            independent_complete = bool(independent_paths) and all(
+                str(path.get("status", "UNAVAILABLE") if isinstance(path, dict) else getattr(path, "status", "UNAVAILABLE")).upper()
+                in {"RECORDS_FOUND", "NO_RECORDS"}
+                for path in independent_paths
+            )
+            if independent_complete:
+                st.caption(
+                    "Original hypothesis and counter-evidence searches completed. Per-claim verification was skipped "
+                    "because Agent 2 did not produce a valid summary or claims."
+                )
+            else:
+                st.warning(
+                    "Per-claim verification was skipped because Agent 2 did not produce a valid summary or claims; "
+                    "one or more independent searches were partial or unavailable."
+                )
 
     elif stage_id == "agent4":
         judgment = details.get("judgment")

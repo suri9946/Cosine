@@ -6,10 +6,12 @@ from unittest.mock import Mock
 
 from agents.orchestrator import ResearchOrchestrator
 from agents.chemistry_pharmacology_agent import Agent2OutputInvalid
+from agents.judge_agent import JudgeAgent
+from agents.ollama_client import JUDGE_MODEL
 
 AUDIT_DIR = Path(__file__).resolve().parents[1] / "data" / "processed" / "orchestrator_test"
 
-EVIDENCE = [{"evidence_id": "ev-1", "evidence_type": "DIRECT_EVIDENCE_CANDIDATE", "text": "passage"}]
+EVIDENCE = [{"evidence_id": "ev-1", "provider": "PubMed", "evidence_type": "DIRECT_EVIDENCE_CANDIDATE", "text": "Aspirin experimental study reports a measured cyclooxygenase endpoint."}]
 ASSESSMENT = {"status": "RETRIEVAL_RELEVANT_REVIEW_REQUIRED", "direct_candidates": 1}
 CLAIM = {"claim_id": "a2-1", "text": "Claim.", "claim_type": "finding", "evidence_ids": ["ev-1"]}
 
@@ -61,6 +63,84 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(agent4_input.evidence_package.run_id, result.request_id)
         self.assertEqual(agent4_input.agent3_findings.run_id, result.request_id)
 
+    def test_mocked_full_flow_audits_search_paths_scoring_and_scientific_checks(self):
+        retriever = Mock()
+        retriever.search.return_value = [{"evidence_id": "ev-1", "provider": "PubMed", "text": "Aspirin experimental study reports a measured cyclooxygenase endpoint."}]
+        retriever.assess_evidence.return_value = ASSESSMENT
+        interpreter = Mock()
+        interpreter.interpret.return_value = SimpleNamespace(
+            status="COMPLETED", structured_summary={}, claims=[{
+                "claim_id": "a2-1", "text": "Aspirin inhibits cyclooxygenase.",
+                "claim_type": "finding", "evidence_ids": ["ev-1"],
+            }], raw_response={"model": "ChemLLM"},
+        )
+        verifier = Mock()
+
+        def verify(agent3_input, **kwargs):
+            rid = agent3_input.run_id
+            candidate = {
+                "evidence_id": f"{rid}:agent3:source", "run_id": rid,
+                "provider": "Europe PMC", "retrieval_agent": "agent3", "retrieval_path": "CLAIM",
+                "title": "Aspirin mechanism study", "abstract": "Experimental cyclooxygenase result.",
+                "claim_ids": ["a2-1"],
+            }
+            claim_result = SimpleNamespace(
+                claim_id="a2-1", path_type="CLAIM", run_id=rid, status="RECORDS_FOUND",
+                records=[candidate], evidence_ids=[candidate["evidence_id"]], provider_errors={},
+                query="aspirin cyclooxygenase", query_history=["aspirin cyclooxygenase"], attempt_count=1,
+            )
+            original = SimpleNamespace(
+                path_type="ORIGINAL_HYPOTHESIS", run_id=rid, status="RECORDS_FOUND",
+                records=[candidate], evidence_ids=[candidate["evidence_id"]], query="aspirin mechanism",
+                query_history=["aspirin mechanism"], provider_errors={}, attempt_count=1,
+            )
+            counter = SimpleNamespace(
+                path_type="COUNTER_EVIDENCE", run_id=rid, status="RECORDS_FOUND",
+                records=[candidate], evidence_ids=[candidate["evidence_id"]], query="aspirin no effect",
+                query_history=["aspirin no effect"], provider_errors={}, attempt_count=1,
+            )
+            return SimpleNamespace(
+                status="COMPLETED", run_id=rid, claims=[claim_result], claim_searches=[claim_result],
+                original_hypothesis_search=original, counter_evidence_searches=[counter], warnings=[],
+            )
+
+        verifier.verify.side_effect = verify
+        payload = {
+            "claims": [{
+                "claim_id": "a2-1", "scientific_outcome": "SUPPORTED",
+                "rationale": "The cited study supports this mechanism.", "evidence_ids": ["ev-1"],
+                "evidence_relations": [{"evidence_id": "ev-1", "relation": "RELEVANT_SUPPORTING", "rationale": "Direct mechanism passage."}],
+            }],
+            "rs_components": [{
+                "component_id": component, "value": 4, "evidence_ids": ["ev-1"],
+                "rationale": "Direct source details are present.", "assessment_status": "ASSESSED",
+            } for component in (
+                "objective_endpoint", "compound_identity", "modification_combination", "target_pathway",
+                "model_species_conditions", "measured_outcome", "claim_finding_correspondence",
+            )],
+            "scientific_audit": [{
+                "audit_item": item, "expected": "Study detail required by query", "observed": "Reported source detail",
+                "evidence_ids": ["ev-1"], "rationale": "Compared with the original source.", "status": "PASS",
+            } for item in (
+                "compound_identity", "modification_or_combination", "experimental_endpoint",
+                "experimental_model_species", "study_type", "measured_outcomes", "conclusion_scope",
+            )],
+            "answer": "Aspirin inhibits cyclooxygenase.",
+        }
+        judge = JudgeAgent(Mock())
+        judge.client.chat.return_value = SimpleNamespace(model=JUDGE_MODEL, content=json.dumps(payload), raw={"done": True})
+        orchestrator = ResearchOrchestrator(retriever, interpreter, verifier, judge, audit_dir=AUDIT_DIR)
+        run = orchestrator.run("How does aspirin work?")
+        self.assertEqual(run.status, "APPROVED")
+        self.assertEqual(run.scientific_verdict, "SUPPORTED")
+        self.assertEqual(len(run.rs_components), 7)
+        self.assertEqual(len(run.scientific_audit), 7)
+        audited = json.loads(Path(run.audit_path).read_text(encoding="utf-8"))
+        self.assertEqual(audited["verification"]["original_hypothesis_search"]["path_type"], "ORIGINAL_HYPOTHESIS")
+        self.assertEqual(len(audited["verification"]["claim_searches"]), 1)
+        self.assertEqual(len(audited["verification"]["counter_evidence_searches"]), 1)
+        self.assertEqual(audited["score_breakdown"]["method"], "agent4_alignment_v1")
+
     def test_workflow_a_never_invokes_agents_2_3_4(self):
         orchestrator, retriever, interpreter, verifier, judge = self.setup_pipeline(AUDIT_DIR)
         result = orchestrator.run("What is aspirin?")
@@ -70,14 +150,17 @@ class OrchestratorTests(unittest.TestCase):
         verifier.verify.assert_not_called()
         judge.evaluate.assert_not_called()
 
-    def test_insufficient_local_retrieval_stops_before_models(self):
+    def test_insufficient_local_retrieval_still_runs_independent_search_paths(self):
         orchestrator, retriever, interpreter, verifier, judge = self.setup_pipeline(AUDIT_DIR)
         retriever.assess_evidence.return_value = {"status": "INSUFFICIENT_EVIDENCE"}
         result = orchestrator.run("absent topic")
         self.assertEqual(result.status, "ABSTAIN")
         interpreter.interpret.assert_not_called()
-        verifier.verify.assert_not_called()
+        verifier.verify.assert_called_once()
         judge.evaluate.assert_not_called()
+        agent3_input = verifier.verify.call_args.args[0]
+        self.assertEqual(agent3_input.agent2_claims, [])
+        self.assertIsNone(agent3_input.agent2_summary)
 
     def test_agent3_failure_cannot_return_approval(self):
         orchestrator, _, _, verifier, judge = self.setup_pipeline(AUDIT_DIR)
@@ -95,10 +178,17 @@ class OrchestratorTests(unittest.TestCase):
         result = orchestrator.run("question")
         self.assertEqual(result.status, "PARTIAL")
         self.assertEqual(result.stage_errors["agent2"], "Agent2OutputInvalid")
+        self.assertEqual(result.stage_error_details["agent2"], "invalid output")
         payload = json.loads(Path(result.audit_path).read_text(encoding="utf-8"))
         self.assertEqual(payload["interpretation"]["raw_response"]["done_reason"], "length")
-        verifier.verify.assert_not_called()
+        verifier.verify.assert_called_once()
+        self.assertEqual(verifier.verify.call_args.args[0].agent2_failure, "Agent2OutputInvalid")
+        self.assertEqual(list(verifier.verify.call_args.args[0].agent2_claims), [])
+        self.assertIsNone(verifier.verify.call_args.args[0].agent2_summary)
         judge.evaluate.assert_not_called()
+        self.assertEqual(result.scientific_verdict, "NOT_EVALUABLE")
+        self.assertEqual(result.score_breakdown["method"], "agent4_alignment_v1")
+        self.assertEqual(result.relevance_score_status, "NOT_EVALUABLE")
 
     def test_judge_error_abstains(self):
         orchestrator, _, _, _, judge = self.setup_pipeline(AUDIT_DIR)

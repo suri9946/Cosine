@@ -40,12 +40,14 @@ class AppOutputTests(unittest.TestCase):
             status="ABSTAIN", retrieval_assessment={"status": "RETRIEVAL_RELEVANT_REVIEW_REQUIRED"},
             interpretation=None, verification=None, judgment=ValueError("invalid"),
             answer="", evidence=[], stage_errors={"agent4": "JudgeOutputInvalid"},
+            stage_error_details={"agent4": "The structured Judge response was invalid."},
             audit_path=None, stage_timings_ms={},
         )
         output = StringIO()
         with redirect_stdout(output):
             display_result(result)
         self.assertIn("Agent 4 judgment: FAILED (JudgeOutputInvalid)", output.getvalue())
+        self.assertIn("Failure details: The structured Judge response was invalid.", output.getvalue())
 
 
 if __name__ == "__main__":

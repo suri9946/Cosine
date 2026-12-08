@@ -25,10 +25,13 @@ def _val(item: Any, key: str, default: Any = None) -> Any:
 def _verdict_badge_html(verdict: str) -> str:
     colors = {
         "SUPPORTED": ("#1E6F50", "#E6F4EA"),
+        "PARTIALLY_SUPPORTED": ("#7B5B00", "#FFF4CC"),
+        "MIXED_EVIDENCE": ("#9C5700", "#FEF3C7"),
         "CONTRADICTED": ("#A61B1B", "#FDE8E8"),
-        "MIXED": ("#9C5700", "#FEF3C7"),
+        "NEUTRAL": ("#4A5568", "#EDF2F7"),
         "INSUFFICIENT_EVIDENCE": ("#4A5568", "#EDF2F7"),
         "NOT_EVALUABLE": ("#3B4A6B", "#EBF4FF"),
+        "VERIFICATION_UNAVAILABLE": ("#4A5568", "#EDF2F7"),
     }
     fg, bg = colors.get(verdict, ("#4A5568", "#EDF2F7"))
     return (
@@ -39,25 +42,24 @@ def _verdict_badge_html(verdict: str) -> str:
 
 def _render_toxicity_table(tox_list: list[dict[str, Any]]) -> None:
     if not tox_list:
-        st.caption("No structured dose/species/endpoint toxicity records were extracted from retrieved sources.")
+        st.caption("No regulatory or toxicity context was retrieved.")
         return
-    st.markdown(
-        "Preserved experimental and regulatory toxicity context (no universal toxicity score is invented):"
-    )
+    st.caption("Regulatory and hazard findings are shown as source context; they are not experimental comparisons.")
     rows = [
         {
+            "Context": t.get("context_type", "REGULATORY_HAZARD"),
             "Compound": t.get("compound_name", ""),
-            "Dose": t.get("dose", "Not specified"),
-            "Exposure": t.get("exposure", "Not specified"),
-            "Route": t.get("route", "Not specified"),
-            "Species": t.get("species", "Not specified"),
-            "Duration": t.get("duration", "Not specified"),
-            "Endpoint": t.get("endpoint", "Not specified"),
+            "Finding": t.get("finding", ""),
             "Source": t.get("source_id", ""),
         }
         for t in tox_list
     ]
     st.dataframe(rows, width="stretch", hide_index=True)
+
+
+def _render_experimental_comparisons() -> None:
+    """Report availability without turning hazard records into study comparisons."""
+    st.caption("No validated study-specific experimental comparison available.")
 
 
 def _render_query_compound_structures(evidence_package: Any) -> None:
@@ -133,6 +135,24 @@ def render_scientific_report(result: Any) -> None:
             + ", ".join(f"{src.upper()} ({source_status[src]})" for src in unavailable_sources)
             + "."
         )
+    provider_timings = _val(result, "provider_timings", []) or []
+    if provider_timings:
+        st.markdown("#### Agent 1 Provider Timings")
+        st.caption("Measured sequential adapter calls; elapsed time includes the adapter's network requests and response parsing.")
+        st.dataframe([
+            {
+                "#": item.get("sequence"),
+                "Provider": item.get("provider"),
+                "Operation": item.get("operation"),
+                "Time (ms)": item.get("elapsed_ms"),
+                "Outcome": item.get("outcome"),
+                "Calls": item.get("adapter_call_count"),
+                "Retries": item.get("retry_count"),
+                "Records": item.get("record_count"),
+                "Query": item.get("query"),
+            }
+            for item in provider_timings
+        ], width="stretch", hide_index=True)
 
     if isinstance(router_result, dict) and router_result.get("is_ambiguous"):
         st.warning(
@@ -366,13 +386,50 @@ def render_scientific_report(result: Any) -> None:
         st.markdown("*No Agent 2 claims formulated.*")
 
     st.markdown("#### 9. Agent 3 Independent Literature Verification")
+    hypothesis_path = _val(verification, "original_hypothesis_search")
+    claim_paths = _val(verification, "claim_searches", []) or []
+    counter_paths = _val(verification, "counter_evidence_searches", []) or []
+    for label, path_items in (
+        ("Original hypothesis search", [hypothesis_path] if hypothesis_path else []),
+        ("Per-claim independent searches", claim_paths),
+        ("Counter-evidence searches", counter_paths),
+    ):
+        st.markdown(f"**{label}**")
+        if not path_items:
+            st.caption("Not run or unavailable in this historical record.")
+        for path in path_items:
+            st.markdown(
+                f"- `{_val(path, 'path_type', label)}` · claim `{_val(path, 'claim_id', 'hypothesis')}` · "
+                f"status `{_val(path, 'status', 'UNKNOWN')}` · attempts `{_val(path, 'attempt_count', 0)}` · "
+                f"records `{len(_val(path, 'records', []) or [])}` · evidence IDs: "
+                f"`{', '.join(_val(path, 'evidence_ids', []) or []) or 'none'}`"
+            )
+            if _val(path, "query_history", []):
+                st.caption("Queries: " + " | ".join(_val(path, "query_history", [])))
     ext_claims = _val(verification, "claims", []) or []
+    claim_path_status = _val(verification, "claim_path_status", "")
     if ext_claims:
         for ec in ext_claims:
             st.markdown(
                 f"- **Claim {_val(ec, 'claim_id')}:** `{_val(ec, 'status')}` "
                 f"(Attempts: {_val(ec, 'attempt_count', 1)}, Records: {len(_val(ec, 'records', []) or [])}, "
                 f"Supporting: {len(_val(ec, 'supporting_records', []) or [])}, Contradicting: {len(_val(ec, 'contradicting_records', []) or [])})"
+            )
+    elif claim_path_status == "SKIPPED_AGENT2_FAILURE":
+        independent_paths = ([hypothesis_path] if hypothesis_path else []) + list(counter_paths)
+        independent_complete = bool(independent_paths) and all(
+            str(_val(path, "status", "UNAVAILABLE")).upper() in {"RECORDS_FOUND", "NO_RECORDS"}
+            for path in independent_paths
+        )
+        if independent_complete:
+            st.info(
+                "Original hypothesis and counter-evidence searches completed. Per-claim verification was skipped "
+                "because Agent 2 did not produce a valid summary or claims."
+            )
+        else:
+            st.warning(
+                "Per-claim verification was skipped because Agent 2 did not produce a valid summary or claims; "
+                "one or more independent searches were unavailable."
             )
     else:
         st.markdown("*Agent 3 verification records unavailable.*")
@@ -390,17 +447,48 @@ def render_scientific_report(result: Any) -> None:
         for r in contr_f[:4]:
             st.markdown(f"- {_val(r, 'title')}")
 
-    st.markdown("#### 12. Experimental Comparisons & Toxicity Context")
+    st.markdown("#### 12. Experimental Comparisons")
+    _render_experimental_comparisons()
+    st.markdown("#### Regulatory & Toxicity Context")
     _render_toxicity_table(tox_contexts)
 
     st.markdown("#### 13. Claim-Level Verdicts & 14. Relevance / Decision Scores")
+    scientific_verdict = _val(result, "scientific_verdict") or _val(judgment, "scientific_verdict", "NOT_EVALUABLE")
+    administrative_decision = _val(result, "administrative_decision") or _val(judgment, "administrative_decision", status)
+    st.markdown(f"- **Scientific verdict:** `{scientific_verdict}` | **Administrative decision:** `{administrative_decision}`")
     score1, score2 = st.columns(2)
     with score1:
-        st.metric("Relevance Score (RS)", f"{relevance_score} / 100" if relevance_score is not None else "NOT_EVALUABLE")
+        rs_state = _val(result, "relevance_score_status") or _val(_val(result, "score_breakdown", {}) or {}, "relevance_score", {}).get("status", "NOT_EVALUABLE")
+        st.metric("Relevance Score (RS)", f"{relevance_score} / 100" if relevance_score is not None else rs_state)
     with score2:
-        st.metric("Decision Score (DS)", f"{decision_score} / 100" if decision_score is not None else "NOT_EVALUABLE")
-    st.caption("RS summarizes hypothesis coverage in this run's retrieved records. DS summarizes Agent 3 claim verification. Neither is a probability of truth.")
-    st.caption(f"Score method: {_val(_val(result, 'score_breakdown', {}) or {}, 'method', 'unavailable')}")
+        ds_state = _val(result, "decision_score_status") or _val(_val(result, "score_breakdown", {}) or {}, "decision_score", {}).get("status", "NOT_EVALUABLE")
+        st.metric("Decision Score (DS)", f"{decision_score} / 100" if decision_score is not None else ds_state)
+    st.caption("RS is the deterministic weighted evidence-alignment rubric. DS scores resolved claim outcomes only: supported = 1, partially supported = 0.5, contradicted = 0. MIXED_EVIDENCE is excluded from the denominator and blocks approval. Neither score is a probability of truth.")
+    score_data = _val(result, "score_breakdown", {}) or {}
+    st.caption(f"Score method: {_val(score_data, 'method', 'unavailable')}")
+    rs_data = _val(score_data, "relevance_score", {}) or {}
+    rs_components = _val(result, "rs_components", []) or _val(judgment, "rs_components", []) or []
+    if rs_components:
+        st.markdown("**RS component assessments**")
+        st.dataframe([
+            {
+                "Component": _val(item, "component_id", ""),
+                "Weight": _val(item, "weight", ""),
+                "Value (0–4)": _val(item, "value"),
+                "Status": _val(item, "assessment_status", ""),
+                "Evidence IDs": ", ".join(_val(item, "evidence_ids", []) or []),
+                "Rationale": _val(item, "rationale", ""),
+            } for item in rs_components
+        ], width="stretch", hide_index=True)
+    elif _val(rs_data, "components", {}):
+        st.json(_val(rs_data, "components", {}))
+    if _val(rs_data, "assessed_weight_coverage_pct") is not None:
+        st.caption(f"RS assessed-weight coverage: {_val(rs_data, 'assessed_weight_coverage_pct')}% · status `{_val(rs_data, 'status', 'UNKNOWN')}`")
+    ds_data = _val(score_data, "decision_score", {}) or {}
+    if _val(ds_data, "counts"):
+        st.markdown("**DS outcome counts**")
+        st.dataframe([{"Outcome": key, "Claims": value} for key, value in _val(ds_data, "counts", {}).items()], width="stretch", hide_index=True)
+        st.caption("Mixed claim IDs: " + (", ".join(_val(ds_data, "mixed_evidence_claim_ids", []) or []) or "none"))
     if evs is not None or ars is not None:
         sc1, sc2 = st.columns(2)
         with sc1:
@@ -432,6 +520,28 @@ def render_scientific_report(result: Any) -> None:
             """,
             unsafe_allow_html=True,
         )
+        relations = _val(jc, "evidence_relations", []) or []
+        if relations:
+            st.caption("Source relations: " + "; ".join(
+                f"{_val(rel, 'evidence_id', '')}: {_val(rel, 'relation', '')} — {_val(rel, 'rationale', '')}"
+                for rel in relations
+            ))
+
+    st.markdown("#### Mandatory Scientific Evidence Audit")
+    audit_items = _val(result, "scientific_audit", []) or _val(judgment, "scientific_audit", []) or []
+    if audit_items:
+        st.dataframe([
+            {
+                "Check": _val(item, "audit_item", ""),
+                "Status": _val(item, "status", ""),
+                "Expected": _val(item, "expected", ""),
+                "Observed": _val(item, "observed", ""),
+                "Evidence IDs": ", ".join(_val(item, "evidence_ids", []) or []),
+                "Rationale": _val(item, "rationale", ""),
+            } for item in audit_items
+        ], width="stretch", hide_index=True)
+    else:
+        st.warning("The mandatory scientific evidence audit was not completed; approval is blocked.")
 
     st.markdown("#### 15. Final Scientific Assessment")
     st.markdown(f"**Final Status:** `{status}` — {answer or 'Abstained / Needs more evidence.'}")

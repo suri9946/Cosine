@@ -247,33 +247,44 @@ def extract_toxicity_contexts(
     compound_data: dict[str, Any] | None,
     dailymed_data: dict[str, Any] | None = None,
 ) -> list[ToxicityContext]:
-    """Extract structured toxicity contexts without inventing a universal toxicity score."""
+    """Preserve hazard/label findings without inferring experimental conditions from them."""
     contexts: list[ToxicityContext] = []
     if compound_data and compound_data.get("found"):
         cid = compound_data.get("cid")
         url = f"{compound_data.get('pubchem_url', '')}#section=Safety-and-Hazards"
+        seen_findings: set[tuple[str, str]] = set()
         for note in (compound_data.get("safety_notes") or [])[:4]:
-            fields = _parse_tox_fields(note)
+            finding = " ".join(str(note).split())[:400]
+            identity = (f"pubchem:{cid}".casefold(), finding.casefold())
+            if identity in seen_findings:
+                continue
+            seen_findings.add(identity)
             contexts.append(
                 ToxicityContext(
                     compound_name=compound_name,
-                    finding=str(note)[:400],
+                    finding=finding,
                     source_id=f"PubChem CID {cid}",
                     source_url=url,
-                    **fields,
+                    context_type="REGULATORY_HAZARD",
                 )
             )
     if dailymed_data and dailymed_data.get("label_status") == "AVAILABLE":
         warnings_txt = (dailymed_data.get("sections") or {}).get("WARNINGS")
         if warnings_txt:
-            fields = _parse_tox_fields(warnings_txt)
-            contexts.append(
-                ToxicityContext(
-                    compound_name=compound_name,
-                    finding=str(warnings_txt)[:400],
-                    source_id=f"DailyMed SPL {dailymed_data.get('setid')}",
-                    source_url=str(dailymed_data.get("source_url") or ""),
-                    **fields,
+            finding = " ".join(str(warnings_txt).split())[:400]
+            source_id = f"DailyMed SPL {dailymed_data.get('setid')}"
+            identity = (source_id.casefold(), finding.casefold())
+            if not any(
+                (item.source_id.casefold(), item.finding.casefold()) == identity
+                for item in contexts
+            ):
+                contexts.append(
+                    ToxicityContext(
+                        compound_name=compound_name,
+                        finding=finding,
+                        source_id=source_id,
+                        source_url=str(dailymed_data.get("source_url") or ""),
+                        context_type="REGULATORY_LABEL",
+                    )
                 )
-            )
     return contexts

@@ -14,7 +14,7 @@
 | **Knowledge Graph** (`agents/knowledge_graph.py`) | **PARTIALLY IMPLEMENTED (Legacy Stub)** | Currently 68 lines of plain-dict lexical matching hardcoded to `drug:paracetamol` and disconnected from Agent 1 and the UI (does not yet use NetworkX). Multi-drug source-backed NetworkX KG with provenance and traversal is **PLANNED**. |
 | **Agent 2 — Chemistry & Pharmacology** (`agents/chemistry_pharmacology_agent.py`) | **IMPLEMENTED** | `ChemLLM-7B-Chat-GGUF:Q4_K_M` via Ollama generates up to 5 evidence-bound claims citing `SourceRecord` IDs. 12-section structured summary and direct/indirect evidence fields are **PLANNED**. |
 | **Agent 3 — Literature Verification** (`agents/literature_verification_agent.py`) | **IMPLEMENTED** | Reuses NCBI PubMed E-utilities and Europe PMC REST with rate limiting and up to 5 adaptive query attempts. Explicit counter-evidence search, independent hypothesis search, and supporting/contradicting/neutral grouping are **PLANNED**. |
-| **Agent 4 — Scientific Judge** (`agents/judge_agent.py`) | **IMPLEMENTED** | `llama3.2:3b` via Ollama emits claim-level verdicts, claim-level & overall EVS/ARS (0–100), and anti-contradiction caps. Experimental-model compatibility checks and separating missing-retrieval from low-relevance ARS are **PLANNED**. |
+| **Agent 4 — Scientific Judge** (`agents/judge_agent.py`) | **IMPLEMENTED** | `llama3.2:3b` proposes source-linked claim outcomes, RS component assessments, and a seven-item study audit. Python validates provenance and calculates versioned RS and DS; incomplete verification, unresolved mixed evidence, or audit gaps block approval. Legacy EVS/ARS remain readable for older runs. |
 | **Frontend & Visualizations** (`cosin_app.py`, `ui/`) | **IMPLEMENTED (v2.0)** / **PLANNED (v3.0)** | Streamlit app with dynamic sidebar, Stage 0–4 tracker, 2D structure card (`ui/structure_view.py`), Workflow A/B reports, source provenance viewer, and audit history. Interactive KG viewer, 17-section Workflow B report, toxicity tables, and figure attribution are **PLANNED**. |
 | **Automated Unit Tests** (`tests/`) | **IMPLEMENTED** | 60 unit tests pass (`unittest discover`). Benchmark ablation suite and v3.0 KG/multi-compound tests are **PLANNED** / **NOT YET VERIFIED**. |
 
@@ -34,7 +34,7 @@ flowchart TD
     WFB --> A1B[Agent 1: Multi-Source Retrieval Orchestrator]
     A1B -->|Normalized, Deduplicated & Ranked SourceRecords| A2[Agent 2: ChemLLM-7B Claims]
     A2 -->|Evidence-Bound Claims| A3[Agent 3: PubMed & Europe PMC - Up to 5 Attempts]
-    A3 -->|Candidate Literature Records| A4[Agent 4: Llama 3.2 3B Judge - EVS & ARS]
+    A3 -->|Independent Search Paths & Records| A4[Agent 4: Scientific Judge - RS, DS & Study Audit]
     A4 -->|Verdicts & Audit JSON| UIB[Structured Report + Evidence + Telemetry]
 ```
 
@@ -47,7 +47,7 @@ flowchart TD
   3. Related scientific work prioritized by endpoint, target, and experimental model.
   4. NetworkX Knowledge-Graph-Guided discovery when evidence gaps remain (strict source provenance; no co-occurrence treated as causal interaction).
   5. Evidence-Gap Controller producing a complete `EvidencePackage`.
-- **Agents 2–4 & Frontend:** 12-part structured summary (Agent 2), independent claim + counter-evidence verification (Agent 3), model-compatibility & non-zero-default ARS adjudication (Agent 4), and 17-section Workflow B report + interactive NetworkX KG visualization.
+- **Agents 2–4 & Frontend:** 12-part structured summary (Agent 2), separate hypothesis, per-claim, and counter-evidence searches (Agent 3), evidence-backed component assessments and mandatory scientific study audit (Agent 4), and Workflow B report + interactive NetworkX KG visualization.
 
 ---
 
@@ -85,4 +85,4 @@ MAX_VERIFICATION_ATTEMPTS=5
 
 ## Scientific & Clinical Disclaimer
 
-COSIN is a scientific research and evidence-analysis aid. Retrieval outputs, knowledge graph paths, claim-level verdicts, and EVS/ARS scores do **not** establish clinical accuracy, regulatory approval, or medical safety.
+COSIN is a scientific research and evidence-analysis aid. Agent 3 keeps original-hypothesis, per-Agent-2-claim, and counter-evidence searches separate in the run audit. RS (`agent4_alignment_v1`) is a weighted evidence-alignment rubric, not a probability of truth. DS is calculated as `100 × (SUPPORTED + 0.5 × PARTIALLY_SUPPORTED) / (SUPPORTED + PARTIALLY_SUPPORTED + CONTRADICTED)`. `MIXED_EVIDENCE` is reported separately, excluded from that denominator, and blocks approval. A mandatory source audit checks compound identity, modification or combination, endpoint, model/species, study type, measured outcomes, and conclusion scope against the original study. Neither scores nor retrieved evidence establish clinical accuracy, regulatory approval, or medical safety.

@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from agents.retrieval.pubchem_connector import (
     _lookup_compound_cached,
+    extract_toxicity_contexts,
     lookup_compound,
     pubchem_to_source_records,
 )
@@ -56,6 +57,24 @@ class PubChemConnectorTests(unittest.TestCase):
             self.assertFalse(data["found"])
             self.assertIsNone(data["cid"])
             self.assertEqual(pubchem_to_source_records(data), [])
+
+    def test_hazard_notes_are_deduplicated_and_do_not_create_study_conditions(self):
+        data = {
+            "found": True,
+            "cid": 2244,
+            "pubchem_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+            "safety_notes": [
+                "H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral]",
+                "H315 (20.6%): Causes skin irritation [Warning Skin corrosion/irritation]",
+                "H302 (95.6%): Harmful if swallowed [Warning Acute toxicity, oral]",
+            ],
+        }
+        contexts = extract_toxicity_contexts("aspirin", data)
+        self.assertEqual(len(contexts), 2)
+        self.assertTrue(all(item.context_type == "REGULATORY_HAZARD" for item in contexts))
+        self.assertTrue(all(item.dose == "Not specified" for item in contexts))
+        self.assertTrue(all(item.species == "Not specified" for item in contexts))
+        self.assertTrue(all(item.endpoint == "Not specified" for item in contexts))
 
 
 if __name__ == "__main__":

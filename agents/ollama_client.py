@@ -96,6 +96,7 @@ class OllamaClient:
         *,
         temperature: float = 0.0,
         max_tokens: int = 512,
+        num_ctx: int | None = None,
         format: str | dict[str, Any] | None = None,
         verify_model: bool = True,
     ) -> OllamaChatResponse:
@@ -125,7 +126,7 @@ class OllamaClient:
             "keep_alive": self.keep_alive,
             "options": {
                 "temperature": temperature,
-                "num_ctx": self.num_ctx,
+                "num_ctx": int(num_ctx or self.num_ctx),
                 "num_predict": max_tokens,
             },
         }

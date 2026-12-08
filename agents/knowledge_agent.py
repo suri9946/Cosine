@@ -12,9 +12,10 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
-from typing import Any, Sequence
+from typing import Any, Callable, Sequence
 
 from agents.agent0_router import (
     FORMULATION_CUES,
@@ -57,7 +58,18 @@ _TOKEN_STOP = {
 
 _CONTRADICTION_TERMS = ("no significant difference", "failed to", "did not improve", "no effect", "ineffective", "contradict", "lack of efficacy")
 _SUPPORT_TERMS = ("improved", "enhanced", "inhibited", "reduced", "significant", "effective", "synergistic", "demonstrated")
-_EXP_MODEL_TERMS = ("in vitro", "in vivo", "clinical trial", "randomized", "mice", "mouse", "rat", "rats", "human", "patients", "cell line")
+_EXP_MODEL_PATTERNS = (
+    ("human U937 cell line", r"\b(?:human\s+)?u937\b"),
+    ("in vitro", r"\bin\s+vitro\b"),
+    ("in vivo", r"\bin\s+vivo\b"),
+    ("clinical trial", r"\bclinical\s+trial\b"),
+    ("mice", r"\bmice\b"),
+    ("mouse", r"\bmouse\b"),
+    ("rats", r"\brats\b"),
+    ("rat", r"\brat\b"),
+    ("human", r"\bhumans?\b|\bpatients\b"),
+    ("cell line", r"\bcell\s+line\b"),
+)
 
 
 @dataclass(frozen=True)
@@ -74,6 +86,7 @@ class RetrievalResult:
     dailymed_data: dict[str, Any]
     source_status: dict[str, str] = field(default_factory=dict)
     adapter_errors: dict[str, str] = field(default_factory=dict)
+    provider_timings: list[dict[str, Any]] = field(default_factory=list)
     evidence_package: EvidencePackage | None = None
     graph_data: dict[str, Any] = field(default_factory=dict)
 
@@ -98,6 +111,50 @@ class KnowledgeAgent:
         return None
 
     @staticmethod
+    def _profile_call(
+        provider_timings: list[dict[str, Any]],
+        *,
+        provider: str,
+        operation: str,
+        query: str,
+        callback: Callable[[], Any],
+    ) -> Any:
+        """Measure one sequential provider-adapter call without changing its result."""
+        started = time.perf_counter()
+        outcome = "COMPLETED"
+        record_count: int | None = None
+        try:
+            result = callback()
+            if isinstance(result, (list, tuple)):
+                record_count = len(result)
+                outcome = "RECORDS_FOUND" if record_count else "NO_RECORDS"
+            elif isinstance(result, dict):
+                if "label_status" in result:
+                    outcome = str(result.get("label_status") or "UNKNOWN")
+                elif "found" in result:
+                    outcome = "AVAILABLE" if result.get("found") else "NOT_FOUND"
+                    record_count = 1 if result.get("found") else 0
+                elif str(result.get("status", "")).upper() in {"AVAILABLE", "UNAVAILABLE", "ERROR"}:
+                    outcome = str(result.get("status")).upper()
+            return result
+        except Exception:
+            outcome = "ERROR"
+            raise
+        finally:
+            provider_timings.append({
+                "sequence": len(provider_timings) + 1,
+                "provider": provider,
+                "operation": operation,
+                "query": str(query)[:300],
+                "elapsed_ms": round((time.perf_counter() - started) * 1000),
+                "outcome": outcome,
+                "record_count": record_count,
+                "adapter_call_count": 1,
+                "retry_count": 0,
+                "execution_mode": "SEQUENTIAL",
+            })
+
+    @staticmethod
     def _tokenize(text: str) -> set[str]:
         tokens = re.findall(r"[a-z0-9]{3,}", (text or "").lower())
         return {t for t in tokens if t not in _TOKEN_STOP}
@@ -111,7 +168,7 @@ class KnowledgeAgent:
         elif any(t in low for t in _SUPPORT_TERMS):
             stance = "supporting"
 
-        model = next((m for m in _EXP_MODEL_TERMS if m in low), "")
+        model = next((label for label, pattern in _EXP_MODEL_PATTERNS if re.search(pattern, low, re.I)), "")
         directness = (
             "regulatory" if provider in {"dailymed", "fda_inactive"}
             else "direct_experimental" if model
@@ -213,8 +270,14 @@ class KnowledgeAgent:
         text = f"{rec.title} {rec.content}".lower()
         comp_lows = [c.lower().strip() for c in compounds if c]
         ep_lows = [e.lower().strip() for e in endpoints if e]
-        has_comp = any(c in text for c in comp_lows) or (rec.compound_name.lower() in comp_lows)
-        has_ep = any(e in text for e in ep_lows) if ep_lows else True
+        has_comp = any(
+            re.search(rf"(?<![A-Za-z0-9]){re.escape(c)}(?![A-Za-z0-9])", text, re.I)
+            for c in comp_lows
+        )
+        has_ep = any(
+            re.search(rf"(?<![A-Za-z0-9]){re.escape(e)}(?![A-Za-z0-9])", text, re.I)
+            for e in ep_lows
+        ) if ep_lows else True
 
         # Detect unrelated plant-extract / comparator-control papers
         unrelated_control = any(
@@ -222,19 +285,32 @@ class KnowledgeAgent:
         )
 
         if proposed_mod:
-            mod_stem = proposed_mod.lower()[:5]  # e.g., "fluor" for fluorine/fluorinated
-            has_mod = (
-                mod_stem in text
-                or "triflusal" in text
-                or "trifluoromethyl" in text
-                or "fluoro" in text
+            has_mod = bool(re.search(r"\b(?:fluor\w*|trifluoromethyl\w*|cf3)\b", text, re.I))
+            has_modified_target_identity = False
+            for compound in comp_lows:
+                target = re.escape(compound)
+                explicit_patterns = (
+                    rf"\b(?:fluoro|fluorinated|fluorine[- ]substituted|trifluoromethylated)[- ]+{target}\b",
+                    rf"\b{target}[- ](?:fluoro|fluorinated)\b",
+                    rf"\b{target}\b[^.;:!?]{{0,60}}\b(?:derivative|analog|analogue|substitut\w*|modif\w*)\b"
+                    rf"[^.;:!?]{{0,50}}\b(?:fluor\w*|trifluoromethyl\w*|cf3)\b",
+                )
+                if any(re.search(pattern, text, re.I) for pattern in explicit_patterns):
+                    has_modified_target_identity = True
+                    break
+            literature_record = rec.provider.lower() in {"pubmed", "europepmc"}
+            has_experimental_model = bool(rec.experimental_model)
+            measured_inflammatory_endpoint = has_ep or any(
+                marker in text for marker in (
+                    "prostaglandin", "thromboxane", "cyclooxygenase", "cox-1", "cox-2",
+                    "inflammatory activity", "anti-inflammatory", "inflammation",
+                )
             )
-            if has_comp and has_mod and has_ep and not unrelated_control:
+            if (has_modified_target_identity and has_ep and literature_record
+                    and has_experimental_model and not unrelated_control):
                 return "EXACT_DIRECT_EVIDENCE"
-            if ("triflusal" in text or (has_mod and "salicyl" in text)) and not unrelated_control:
+            if has_mod and measured_inflammatory_endpoint and literature_record and has_experimental_model:
                 return "CLOSELY_RELATED_EXPERIMENTAL_EVIDENCE"
-            if has_mod and not has_comp and "salicyl" not in text:
-                return "IRRELEVANT_EVIDENCE"
             if rec.provider in {"pubchem", "dailymed"} or any(tp in text for tp in ("cox-1", "cox-2", "prostaglandin", "nf-kb", "cyclooxygenase")):
                 return "INDIRECT_MECHANISTIC_EVIDENCE"
             if unrelated_control or has_comp:
@@ -334,11 +410,16 @@ class KnowledgeAgent:
         adapter_errors: dict[str, str],
         use_pubmed: bool = True,
         use_europepmc: bool = True,
+        provider_timings: list[dict[str, Any]] | None = None,
     ) -> list[SourceRecord]:
         out: list[SourceRecord] = []
         if use_pubmed:
             try:
-                pm_records = self._literature_agent._search_pubmed(query)
+                pm_records = self._profile_call(
+                    provider_timings if provider_timings is not None else [],
+                    provider="pubmed", operation=f"{tier}_literature_search", query=query,
+                    callback=lambda: self._literature_agent._search_pubmed(query),
+                )
                 if pm_records or source_status.get("pubmed") != "AVAILABLE":
                     source_status["pubmed"] = "AVAILABLE" if pm_records else source_status.get("pubmed", "UNAVAILABLE")
                 for rec in pm_records:
@@ -367,7 +448,11 @@ class KnowledgeAgent:
 
         if use_europepmc:
             try:
-                epmc_records = self._literature_agent._search_europe_pmc(query)
+                epmc_records = self._profile_call(
+                    provider_timings if provider_timings is not None else [],
+                    provider="europepmc", operation=f"{tier}_literature_search", query=query,
+                    callback=lambda: self._literature_agent._search_europe_pmc(query),
+                )
                 if epmc_records or source_status.get("europepmc") != "AVAILABLE":
                     source_status["europepmc"] = "AVAILABLE" if epmc_records else source_status.get("europepmc", "UNAVAILABLE")
                 for rec in epmc_records:
@@ -524,6 +609,7 @@ class KnowledgeAgent:
         raw_records: list[SourceRecord] = []
         source_status: dict[str, str] = {}
         adapter_errors: dict[str, str] = {}
+        provider_timings: list[dict[str, Any]] = []
         compounds_map: dict[str, dict[str, Any]] = {}
         toxicity_contexts: list[ToxicityContext] = []
         primary_compound_data: dict[str, Any] = {"found": False, "compound_name": resolved_primary}
@@ -536,7 +622,10 @@ class KnowledgeAgent:
 
             if "pubchem" in selected:
                 try:
-                    comp_data = lookup_compound(comp)
+                    comp_data = self._profile_call(
+                        provider_timings, provider="pubchem", operation="compound_identity_lookup",
+                        query=comp, callback=lambda: lookup_compound(comp),
+                    )
                     if comp_data.get("found"):
                         source_status["pubchem"] = "AVAILABLE"
                         raw_records.extend(pubchem_to_source_records(comp_data))
@@ -548,7 +637,10 @@ class KnowledgeAgent:
 
             if "dailymed" in selected:
                 try:
-                    dm_data = get_drug_label(comp)
+                    dm_data = self._profile_call(
+                        provider_timings, provider="dailymed", operation="drug_label_lookup",
+                        query=comp, callback=lambda: get_drug_label(comp),
+                    )
                     dm_status = dm_data.get("label_status", "UNAVAILABLE")
                     if dm_status == "AVAILABLE" or "dailymed" not in source_status:
                         source_status["dailymed"] = dm_status
@@ -576,6 +668,7 @@ class KnowledgeAgent:
                         f'"{resolved_primary}" AND (toxicity OR adverse OR safety)',
                         resolved_primary, tier="factual_reference", source_status=source_status,
                         adapter_errors=adapter_errors, use_pubmed=use_pm, use_europepmc=use_epmc,
+                        provider_timings=provider_timings,
                     ))
             else:
                 direct_queries = self._build_direct_queries(question, compounds, endpoints, excipients, proposed_mod)
@@ -584,6 +677,7 @@ class KnowledgeAgent:
                         dq, resolved_primary or ", ".join(compounds), tier="direct_hypothesis",
                         source_status=source_status, adapter_errors=adapter_errors,
                         use_pubmed=use_pm, use_europepmc=use_epmc,
+                        provider_timings=provider_timings,
                     ))
 
                 if len(compounds) >= 2 or len([r for r in raw_records if r.provider in {"pubmed", "europepmc"}]) < 2:
@@ -592,6 +686,7 @@ class KnowledgeAgent:
                             f'"{comp}"', comp, tier="individual_compound",
                             source_status=source_status, adapter_errors=adapter_errors,
                             use_pubmed=use_pm, use_europepmc=use_epmc,
+                            provider_timings=provider_timings,
                         ))
 
 
@@ -601,7 +696,10 @@ class KnowledgeAgent:
                 terms = [w for w in self._tokenize(question) if w not in {c.lower() for c in compounds}]
                 terms.extend(excipients)
                 terms.extend(c.lower() for c in compounds)
-                iid_res = search_inactive_ingredients(terms)
+                iid_res = self._profile_call(
+                    provider_timings, provider="fda_inactive", operation="inactive_ingredient_search",
+                    query=" ".join(terms), callback=lambda: search_inactive_ingredients(terms),
+                )
                 source_status["fda_inactive"] = iid_res.get("status", "UNAVAILABLE")
                 if iid_res.get("status") == "AVAILABLE":
                     raw_records.extend(fda_iid_to_source_records(iid_res, resolved_primary))
@@ -639,6 +737,7 @@ class KnowledgeAgent:
                         adapter_errors=adapter_errors,
                         use_pubmed=use_pm,
                         use_europepmc=use_epmc,
+                        provider_timings=provider_timings,
                     )
                     raw_records.extend(kg_recs)
                     kg.ingest_source_records(kg_recs, compounds)
@@ -656,6 +755,7 @@ class KnowledgeAgent:
                         f'"{comp}" AND "{term}"', comp, tier="related_work",
                         source_status=source_status, adapter_errors=adapter_errors,
                         use_pubmed=use_pm, use_europepmc=use_epmc,
+                        provider_timings=provider_timings,
                     ))
 
         deduped = self._deduplicate(raw_records)
@@ -721,7 +821,10 @@ class KnowledgeAgent:
                     continue
                 if not bundle.get("found") and extra_identity_lookups < 8:
                     try:
-                        bundle = lookup_compound(compound)
+                        bundle = self._profile_call(
+                            provider_timings, provider="pubchem", operation="study_identity_lookup",
+                            query=compound, callback=lambda: lookup_compound(compound),
+                        )
                         study_identity_cache[compound.lower()] = (compound, bundle)
                     except Exception:
                         bundle = {}
@@ -788,6 +891,7 @@ class KnowledgeAgent:
             dailymed_data=primary_dailymed_data,
             source_status=source_status,
             adapter_errors=adapter_errors,
+            provider_timings=provider_timings,
             evidence_package=pkg,
             graph_data=kg.to_dict(),
         )

@@ -54,6 +54,16 @@ class OllamaClientTests(unittest.TestCase):
         self.assertEqual(chat_call.kwargs["json"]["options"]["num_ctx"], 2048)
         self.assertEqual(chat_call.kwargs["json"]["options"]["num_predict"], 8)
 
+    def test_chat_accepts_a_scoped_context_override(self):
+        session = Mock()
+        session.request.side_effect = [
+            Response({"models": [{"name": CHEMLLM_MODEL}]}),
+            Response({"model": CHEMLLM_MODEL, "message": {"content": "{}"}, "done": True}),
+        ]
+        client = OllamaClient(session=session, num_ctx=4096)
+        client.chat(CHEMLLM_MODEL, [{"role": "user", "content": "structured"}], num_ctx=6144)
+        self.assertEqual(session.request.call_args_list[-1].kwargs["json"]["options"]["num_ctx"], 6144)
+
     def test_unregistered_model_fails_before_chat(self):
         session = Mock()
         session.request.return_value = Response({"models": [{"name": JUDGE_MODEL}]})

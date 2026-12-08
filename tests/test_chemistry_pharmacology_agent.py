@@ -32,6 +32,11 @@ class Agent2Tests(unittest.TestCase):
         self.assertEqual(result.raw_response, raw)
         sent = json.loads(client.chat.call_args.args[1][1]["content"])
         self.assertEqual(sent["evidence"][0]["ref"], "E1")
+        self.assertEqual(client.chat.call_args.kwargs["num_ctx"], 6144)
+        schema = client.chat.call_args.kwargs["format"]
+        claim_schema = schema["properties"]["claims"]["items"]["properties"]
+        self.assertEqual(claim_schema["evidence_ref"]["enum"], ["E1"])
+        self.assertNotIn("evidence_refs", claim_schema)
 
     def test_exact_duplicate_claims_are_collapsed(self):
         payload = output() | {"claims": [output()["claims"][0], output()["claims"][0]]}
@@ -57,11 +62,47 @@ class Agent2Tests(unittest.TestCase):
     def test_truncated_output_fails_closed_and_keeps_raw_response(self):
         client = Mock()
         raw = {"done": True, "done_reason": "length"}
-        client.chat.return_value = SimpleNamespace(model=CHEMLLM_MODEL, content="{", raw=raw)
+        client.chat.side_effect = [
+            SimpleNamespace(model=CHEMLLM_MODEL, content="{", raw=raw),
+            SimpleNamespace(model=CHEMLLM_MODEL, content="{", raw=raw),
+        ]
         with self.assertRaises(Agent2OutputInvalid) as caught:
             ChemistryPharmacologyAgent(client).interpret("question", EVIDENCE)
-        self.assertEqual(caught.exception.raw_response, raw)
+        self.assertEqual(caught.exception.raw_response["done_reason"], "length")
+        self.assertEqual(len(caught.exception.raw_response["agent2_generation_diagnostics"]["attempts"]), 2)
         self.assertEqual(caught.exception.raw_content, "{")
+        self.assertEqual(client.chat.call_count, 2)
+
+    def test_truncated_output_recovers_once_with_bounded_request_and_same_evidence(self):
+        client = Mock()
+        incomplete = SimpleNamespace(
+            model=CHEMLLM_MODEL, content="{", raw={"done": True, "done_reason": "length", "eval_count": 1400},
+        )
+        complete_raw = {"done": True, "done_reason": "stop", "eval_count": 180}
+        complete = SimpleNamespace(model=CHEMLLM_MODEL, content=json.dumps(output()), raw=complete_raw)
+        client.chat.side_effect = [incomplete, complete]
+
+        result = ChemistryPharmacologyAgent(client).interpret("What does this passage say?", EVIDENCE)
+
+        self.assertEqual(result.claims[0]["evidence_ids"], ["ev-1"])
+        self.assertEqual(client.chat.call_count, 2)
+        first_call, retry_call = client.chat.call_args_list
+        self.assertEqual(first_call.kwargs["max_tokens"], 1400)
+        self.assertEqual(retry_call.kwargs["max_tokens"], 1800)
+        self.assertEqual(first_call.kwargs["num_ctx"], retry_call.kwargs["num_ctx"])
+        self.assertEqual(
+            json.loads(first_call.args[1][1]["content"])["evidence"],
+            json.loads(retry_call.args[1][1]["content"])["evidence"],
+        )
+        self.assertIn("agent2_generation_diagnostics", result.raw_response)
+        self.assertEqual(len(result.raw_response["agent2_generation_diagnostics"]["attempts"]), 2)
+
+    def test_duplicate_evidence_refs_fail_closed(self):
+        payload = output(["E1", "E1"])
+        client = Mock()
+        client.chat.return_value = SimpleNamespace(model=CHEMLLM_MODEL, content=json.dumps(payload), raw={"done": True})
+        with self.assertRaises(Agent2OutputInvalid):
+            ChemistryPharmacologyAgent(client).interpret("question", EVIDENCE)
 
     def test_unknown_citation_and_uncited_factual_claim_fail_closed(self):
         for ids in (["E99"], []):

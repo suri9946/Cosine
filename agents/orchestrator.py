@@ -13,10 +13,10 @@ from typing import Any
 from agents.agent0_router import WORKFLOW_A, route_query
 from agents.contracts import Agent3Input, Agent4Input
 from agents.chemistry_pharmacology_agent import ChemistryPharmacologyAgent
-from agents.judge_agent import JudgeAgent
+from agents.judge_agent import JudgeAgent, RS_METHOD_VERSION
 from agents.knowledge_agent import KnowledgeAgent
 from agents.literature_verification_agent import LiteratureVerificationAgent
-from agents.retrieval.source_record import EvidenceCoverage, EvidencePackage, SourceRecord
+from agents.retrieval.source_record import EvidenceCoverage, EvidencePackage, SourceRecord, canonical_evidence_dict
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -50,6 +50,7 @@ class ResearchRun:
     judgment: Any
     stage_errors: dict[str, str]
     audit_path: str | None
+    stage_error_details: dict[str, str] = field(default_factory=dict)
     stage_timings_ms: dict[str, int] = field(default_factory=dict)
     workflow: str = "B"
     compound_name: str = ""
@@ -62,6 +63,7 @@ class ResearchRun:
     structure_png_b64: str | None = None
     source_records: list[dict[str, Any]] = field(default_factory=list)
     source_status: dict[str, str] = field(default_factory=dict)
+    provider_timings: list[dict[str, Any]] = field(default_factory=list)
     evidence_validation_score: int | None = None
     answer_relevance_score: int | None = None
     claim_verdicts: list[dict[str, Any]] = field(default_factory=list)
@@ -74,6 +76,14 @@ class ResearchRun:
     relevance_score: Any = None
     decision_score: Any = None
     score_breakdown: dict[str, Any] | None = None
+    scientific_verdict: str | None = None
+    administrative_decision: str | None = None
+    relevance_score_status: str | None = None
+    decision_score_status: str | None = None
+    rs_components: list[dict[str, Any]] = field(default_factory=list)
+    scientific_audit: list[dict[str, Any]] = field(default_factory=list)
+    verification_coverage: dict[str, Any] = field(default_factory=dict)
+    evidence_gaps: list[str] = field(default_factory=list)
 
 
 def _format_workflow_a_answer(compound_name: str, compound_data: dict[str, Any], dailymed_data: dict[str, Any]) -> str:
@@ -166,6 +176,7 @@ class ResearchOrchestrator:
         })
 
         errors: dict[str, str] = {}
+        error_details: dict[str, str] = {}
         workflow_mode = "factual" if router_res.workflow == WORKFLOW_A else "hypothesis"
         execution_path: list[dict[str, Any]] = [
             {"stage": "agent0", "status": "completed", "workflow": router_res.workflow},
@@ -178,6 +189,7 @@ class ResearchOrchestrator:
         dailymed_data: dict[str, Any] = {}
         source_records_plain: list[dict[str, Any]] = []
         source_status: dict[str, str] = {}
+        provider_timings: list[dict[str, Any]] = []
         evidence_package_obj: Any = None
         evidence_package_plain: dict[str, Any] | None = None
         graph_data_plain: dict[str, Any] | None = None
@@ -201,6 +213,7 @@ class ResearchOrchestrator:
                 compound_data = dict(retrieval_res.compound_data or {})
                 dailymed_data = dict(retrieval_res.dailymed_data or {})
                 source_status = dict(retrieval_res.source_status or {})
+                provider_timings = list(getattr(retrieval_res, "provider_timings", []) or [])
                 source_records_plain = [_plain(r) for r in retrieval_res.source_records]
                 evidence_package_obj = retrieval_res.evidence_package
                 evidence_package_plain = _plain(evidence_package_obj) if evidence_package_obj is not None else None
@@ -286,10 +299,12 @@ class ResearchOrchestrator:
                     evidence_package_plain = _plain(evidence_package_obj)
         except Exception as exc:
             timings["agent1"] = round((time.perf_counter() - stage_started) * 1000)
+            error_details["agent1"] = str(exc)[:500]
             notify("agent1", "failed", {"error": type(exc).__name__})
             return finish(ResearchRun(
                 request_id, question, "ABSTAIN", "", {"status": "RETRIEVAL_FAILED"}, [],
                 exc, None, None, {"agent1": type(exc).__name__}, None,
+                stage_error_details=error_details,
                 workflow=router_res.workflow,
                 compound_name=router_res.compound_name,
                 router_result=router_dict,
@@ -304,6 +319,7 @@ class ResearchOrchestrator:
             "assessment": assessment,
             "candidates_count": len(evidence),
             "source_status": source_status,
+            "provider_timings": provider_timings,
             "timing_ms": timings["agent1"],
         })
 
@@ -319,6 +335,8 @@ class ResearchOrchestrator:
             "structure_png_b64": compound_data.get("structure_png_b64"),
             "source_records": source_records_plain,
             "source_status": source_status,
+            "provider_timings": provider_timings,
+            "stage_error_details": error_details,
             "router_result": router_dict,
             "intent_type": router_res.intent_type,
             "evidence_package": evidence_package_plain,
@@ -342,61 +360,53 @@ class ResearchOrchestrator:
             ))
 
         # Workflow B — Full Research Investigation
-        if not evidence:
-            for stage in ("agent2", "agent3", "agent4"):
-                notify(stage, "skipped", {"message": "No current-run evidence was available; the pipeline abstained."})
-                execution_path.append({"stage": stage, "status": "skipped", "reason": "no_current_run_evidence"})
-            return finish(ResearchRun(
-                request_id, question, "ABSTAIN", "", assessment, evidence, None, None, None,
-                {}, None, **common_kwargs,
-            ))
         assessment_status = str(assessment.get("status", "")).upper()
-        if assessment_status in {"INSUFFICIENT_EVIDENCE", "RETRIEVAL_INSUFFICIENT_EVIDENCE", "RETRIEVAL_FAILED"}:
-            for stage in ("agent2", "agent3", "agent4"):
-                notify(stage, "skipped", {"message": "Agent 1 explicitly assessed current-run evidence as insufficient."})
-                execution_path.append({"stage": stage, "status": "skipped", "reason": "insufficient_current_run_evidence"})
-            return finish(ResearchRun(
-                request_id, question, "ABSTAIN", "", assessment, evidence, None, None, None,
-                {}, None, **common_kwargs,
-            ))
-
-        stage_started = time.perf_counter()
-        notify("agent2", "running", {
-            "stage_name": "Chemistry & Pharmacology Analysis",
-            "model": getattr(self.interpreter, "model", "ChemLLM-7B"),
-        })
-        try:
-            interpretation = self.interpreter.interpret(
-                question,
-                evidence,
-                compound_name=common_kwargs["compound_name"],
-                compound_names=common_kwargs["compounds"],
-                compound_smiles=common_kwargs["compound_smiles"],
-                evidence_package=evidence_package_obj,
-                run_id=request_id,
-            )
-        except Exception as exc:
-            timings["agent2"] = round((time.perf_counter() - stage_started) * 1000)
-            notify("agent2", "failed", {"error": type(exc).__name__})
-            return finish(ResearchRun(
-                request_id, question, "PARTIAL", "", assessment, evidence, exc, None, None,
-                {"agent2": type(exc).__name__}, None, **common_kwargs,
-            ))
-        timings["agent2"] = round((time.perf_counter() - stage_started) * 1000)
-        a2_status = "completed" if getattr(interpretation, "status", "") == "COMPLETED" else "needs_attention"
-        execution_path.append({"stage": "agent2", "status": a2_status})
-        notify("agent2", a2_status, {
-            "interpretation": interpretation,
-            "claims": getattr(interpretation, "claims", []),
-            "timing_ms": timings["agent2"],
-        })
-        if getattr(interpretation, "status", "") != "COMPLETED":
-            notify("agent3", "waiting", {"message": "Skipped due to incomplete interpretation"})
-            notify("agent4", "waiting", {"message": "Skipped due to incomplete interpretation"})
-            return finish(ResearchRun(
-                request_id, question, "ABSTAIN", "", assessment, evidence,
-                interpretation, None, None, {}, None, **common_kwargs,
-            ))
+        interpretation = None
+        agent2_allowed = bool(evidence) and assessment_status not in {
+            "INSUFFICIENT_EVIDENCE", "RETRIEVAL_INSUFFICIENT_EVIDENCE", "RETRIEVAL_FAILED",
+        }
+        if agent2_allowed:
+            stage_started = time.perf_counter()
+            notify("agent2", "running", {
+                "stage_name": "Chemistry & Pharmacology Analysis",
+                "model": getattr(self.interpreter, "model", "ChemLLM-7B"),
+            })
+            try:
+                interpretation = self.interpreter.interpret(
+                    question,
+                    evidence,
+                    compound_name=common_kwargs["compound_name"],
+                    compound_names=common_kwargs["compounds"],
+                    compound_smiles=common_kwargs["compound_smiles"],
+                    evidence_package=evidence_package_obj,
+                    run_id=request_id,
+                )
+                timings["agent2"] = round((time.perf_counter() - stage_started) * 1000)
+                a2_status = "completed" if getattr(interpretation, "status", "") == "COMPLETED" else "needs_attention"
+                execution_path.append({"stage": "agent2", "status": a2_status})
+                notify("agent2", a2_status, {
+                    "interpretation": interpretation,
+                    "claims": getattr(interpretation, "claims", []),
+                    "timing_ms": timings["agent2"],
+                })
+            except Exception as exc:
+                timings["agent2"] = round((time.perf_counter() - stage_started) * 1000)
+                errors["agent2"] = type(exc).__name__
+                error_details["agent2"] = str(exc)[:500]
+                interpretation = exc
+                execution_path.append({"stage": "agent2", "status": "failed", "error": type(exc).__name__})
+                notify("agent2", "failed", {"error": type(exc).__name__, "message": str(exc)[:500]})
+        else:
+            reason = "No current-run evidence was available." if not evidence else "Agent 1 assessed current-run evidence as insufficient."
+            execution_path.append({"stage": "agent2", "status": "skipped", "reason": reason})
+            notify("agent2", "skipped", {"message": reason})
+        interpretation_completed = getattr(interpretation, "status", "") == "COMPLETED"
+        agent2_claims = list(getattr(interpretation, "claims", []) or []) if interpretation_completed else []
+        agent2_summary = (
+            getattr(interpretation, "structured_summary", {})
+            if interpretation_completed and isinstance(getattr(interpretation, "structured_summary", {}), dict)
+            else None
+        )
 
         stage_started = time.perf_counter()
         notify("agent3", "running", {
@@ -411,9 +421,9 @@ class ResearchOrchestrator:
                 run_id=request_id,
                 original_hypothesis=question,
                 evidence_package=evidence_package_obj,
-                agent2_summary=(getattr(interpretation, "structured_summary", {})
-                                if isinstance(getattr(interpretation, "structured_summary", {}), dict) else {}),
-                agent2_claims=interpretation.claims,
+                agent2_summary=agent2_summary,
+                agent2_claims=agent2_claims,
+                agent2_failure=errors.get("agent2"),
             )
             verification = self.verifier.verify(
                 agent3_input,
@@ -430,7 +440,25 @@ class ResearchOrchestrator:
                 setattr(verification, "run_id", request_id)
         except Exception as exc:
             errors["agent3"] = type(exc).__name__
-            verification = {"status": "UNAVAILABLE", "claims": [], "warnings": ["Verifier raised an error."]}
+            error_details["agent3"] = str(exc)[:500]
+            failed_claims = [
+                {"claim_id": str(_plain(claim).get("claim_id", "")), "path_type": "CLAIM", "status": "UNAVAILABLE", "run_id": request_id, "records": [], "evidence_ids": [], "provider_errors": {"verifier": type(exc).__name__}}
+                for claim in agent2_claims
+            ]
+            verification = {
+                "status": "UNAVAILABLE", "run_id": request_id, "claims": failed_claims,
+                "claim_searches": failed_claims,
+                "claim_path_status": "UNAVAILABLE" if failed_claims else (
+                    "SKIPPED_AGENT2_FAILURE" if errors.get("agent2") else "NOT_RUN_NO_AGENT2_CLAIMS"
+                ),
+                "agent2_failure": errors.get("agent2"),
+                "original_hypothesis_search": {"path_type": "ORIGINAL_HYPOTHESIS", "status": "UNAVAILABLE", "run_id": request_id, "records": [], "evidence_ids": []},
+                "counter_evidence_searches": [
+                    {"path_type": "COUNTER_EVIDENCE", "claim_id": claim_id, "status": "UNAVAILABLE", "run_id": request_id, "records": [], "evidence_ids": []}
+                    for claim_id in [None, *[item["claim_id"] for item in failed_claims]]
+                ],
+                "warnings": ["Verifier raised an error."],
+            }
         timings["agent3"] = round((time.perf_counter() - stage_started) * 1000)
         v_status = verification.get("status", "") if isinstance(verification, dict) else getattr(verification, "status", "")
         a3_status = "completed" if v_status == "COMPLETED" else ("failed" if v_status == "UNAVAILABLE" else "needs_attention")
@@ -441,12 +469,77 @@ class ResearchOrchestrator:
             "timing_ms": timings["agent3"],
         })
 
+        if not interpretation_completed or not agent2_claims:
+            reason = "Agent 2 did not produce a complete, non-empty claim set; Agent 4 was skipped after independent Agent 3 searches."
+            execution_path.append({"stage": "agent4", "status": "skipped", "reason": reason})
+            notify("agent4", "skipped", {"message": reason})
+            final_state = "PARTIAL" if errors.get("agent2") else "ABSTAIN"
+            method_version = getattr(self.judge, "method_version", RS_METHOD_VERSION)
+            if not isinstance(method_version, str) or not method_version:
+                method_version = RS_METHOD_VERSION
+            unavailable_score_breakdown = {
+                "method": method_version,
+                "relevance_score": {"value": None, "status": "NOT_EVALUABLE", "components": []},
+                "decision_score": {"value": None, "status": "NOT_EVALUABLE", "counts": {}, "denominator": 0},
+            }
+            return finish(ResearchRun(
+                request_id, question, final_state, "", assessment, evidence,
+                interpretation, verification, None, errors, None,
+                score_breakdown=unavailable_score_breakdown,
+                scientific_verdict="NOT_EVALUABLE",
+                administrative_decision=final_state,
+                relevance_score_status="NOT_EVALUABLE",
+                decision_score_status="NOT_EVALUABLE",
+                evidence_gaps=[reason],
+                **common_kwargs,
+            ))
+
         stage_started = time.perf_counter()
         notify("agent4", "running", {
             "stage_name": "Scientific Quality Review",
             "model": getattr(self.judge, "model", "llama3.2:3b"),
         })
         try:
+            evidence_registry: dict[str, dict[str, Any]] = {}
+            for record in source_records_plain:
+                data = dict(record)
+                evidence_id = str(data.get("record_id") or data.get("evidence_id") or "")
+                if evidence_id:
+                    data["evidence_id"] = evidence_id
+                    data.update(canonical_evidence_dict(data, retrieval_agent="agent1", run_id=request_id))
+                    evidence_registry[evidence_id] = data
+            search_paths: list[Any] = []
+            for path_name in ("original_hypothesis_search", "claim_searches", "counter_evidence_searches"):
+                value = verification.get(path_name) if isinstance(verification, dict) else getattr(verification, path_name, None)
+                if isinstance(value, (list, tuple)):
+                    search_paths.extend(value)
+                elif value is not None:
+                    search_paths.append(value)
+            search_paths.extend(verification.get("claims", []) if isinstance(verification, dict) else getattr(verification, "claims", []))
+            for path in search_paths:
+                path_data = _plain(path)
+                for record in path_data.get("records", []) if isinstance(path_data, dict) else []:
+                    if not isinstance(record, dict):
+                        continue
+                    evidence_id = str(record.get("evidence_id") or record.get("record_id") or "")
+                    if evidence_id:
+                        record["evidence_id"] = evidence_id
+                        record.update(canonical_evidence_dict(
+                            record, retrieval_agent=str(record.get("retrieval_agent") or "agent3"),
+                            run_id=request_id,
+                        ))
+                        existing = evidence_registry.get(evidence_id)
+                        if existing is None:
+                            evidence_registry[evidence_id] = record
+                        else:
+                            for field_name in ("claim_ids", "provenance", "provider_provenance"):
+                                merged = list(existing.get(field_name, []) or []) + list(record.get(field_name, []) or [])
+                                existing[field_name] = sorted(set(str(item) for item in merged))
+                            path = str(record.get("retrieval_path") or "")
+                            paths = list(existing.get("retrieval_paths", []) or [])
+                            if path:
+                                paths.append(path)
+                            existing["retrieval_paths"] = sorted(set(paths))
             agent4_input = Agent4Input(
                 run_id=request_id,
                 original_hypothesis=question,
@@ -458,6 +551,7 @@ class ResearchOrchestrator:
                 },
                 agent2_claims=interpretation.claims,
                 agent3_findings=verification,
+                evidence_registry=list(evidence_registry.values()),
             )
             judgment = self.judge.evaluate(
                 agent4_input, interpretation=interpretation,
@@ -466,8 +560,10 @@ class ResearchOrchestrator:
             )
         except Exception as exc:
             errors["agent4"] = type(exc).__name__
+            error_details["agent4"] = str(exc)[:500]
             timings["agent4"] = round((time.perf_counter() - stage_started) * 1000)
-            notify("agent4", "failed", {"error": type(exc).__name__})
+            execution_path.append({"stage": "agent4", "status": "failed", "error": type(exc).__name__})
+            notify("agent4", "failed", {"error": type(exc).__name__, "message": str(exc)[:500]})
             return finish(ResearchRun(
                 request_id, question, "ABSTAIN", "", assessment, evidence,
                 interpretation, verification, exc, errors, None, **common_kwargs,
@@ -484,11 +580,13 @@ class ResearchOrchestrator:
                 "claim_id": c.claim_id,
                 "decision": c.decision,
                 "claim_verdict": getattr(c, "claim_verdict", "INSUFFICIENT_EVIDENCE"),
+                "scientific_outcome": getattr(c, "scientific_outcome", getattr(c, "claim_verdict", "INSUFFICIENT_EVIDENCE")),
                 "evidence_validation_score": getattr(c, "evidence_validation_score", 0),
                 "answer_relevance_score": getattr(c, "answer_relevance_score", 0),
                 "rationale": c.rationale,
                 "evidence_ids": list(c.evidence_ids),
                 "warnings": list(c.warnings),
+                "evidence_relations": _plain(getattr(c, "evidence_relations", []) or []),
             }
             for c in getattr(judgment, "claims", [])
         ]
@@ -507,6 +605,14 @@ class ResearchOrchestrator:
             relevance_score=getattr(judgment, "relevance_score", None),
             decision_score=getattr(judgment, "decision_score", None),
             score_breakdown=getattr(judgment, "score_breakdown", None),
+            scientific_verdict=getattr(judgment, "scientific_verdict", None),
+            administrative_decision=final_status,
+            relevance_score_status=getattr(judgment, "relevance_score_status", None),
+            decision_score_status=getattr(judgment, "decision_score_status", None),
+            rs_components=[_plain(item) for item in (getattr(judgment, "rs_components", []) or [])],
+            scientific_audit=[_plain(item) for item in (getattr(judgment, "scientific_audit", []) or [])],
+            verification_coverage=_plain(getattr(judgment, "verification_coverage", {}) or {}),
+            evidence_gaps=list(getattr(judgment, "evidence_gaps", []) or []),
             **common_kwargs,
         )
         return finish(result)

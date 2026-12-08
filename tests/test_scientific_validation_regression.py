@@ -18,6 +18,37 @@ from agents.orchestrator import ResearchOrchestrator
 class ScientificValidationRegressionTests(unittest.TestCase):
     HYP = "Adding a fluorine group to aspirin improves anti-inflammatory activity."
 
+    @staticmethod
+    def _judge_payload(outcome, relation, evidence_ids=("e1",)):
+        return {
+            "claims": [{
+                "claim_id": "a2-1", "scientific_outcome": outcome,
+                "rationale": "Compared with the cited source findings.",
+                "evidence_ids": list(evidence_ids),
+                "evidence_relations": [{
+                    "evidence_id": evidence_id, "relation": relation,
+                    "rationale": "The cited source reports this result.",
+                } for evidence_id in evidence_ids],
+            }],
+            "rs_components": [{
+                "component_id": component, "value": 4, "evidence_ids": ["e1"],
+                "rationale": "Relevant source assessment.", "assessment_status": "ASSESSED",
+            } for component in (
+                "objective_endpoint", "compound_identity", "modification_combination", "target_pathway",
+                "model_species_conditions", "measured_outcome", "claim_finding_correspondence",
+            )],
+            "scientific_audit": [{
+                "audit_item": item, "expected": "Requested scientific detail", "observed": "Source detail",
+                "evidence_ids": [] if item == "modification_or_combination" else ["e1"],
+                "rationale": "Outside scope." if item == "modification_or_combination" else "Checked against cited source.",
+                "status": "NOT_APPLICABLE" if item == "modification_or_combination" else "PASS",
+            } for item in (
+                "compound_identity", "modification_or_combination", "experimental_endpoint",
+                "experimental_model_species", "study_type", "measured_outcomes", "conclusion_scope",
+            )],
+            "answer": "Reviewed claim.",
+        }
+
     def test_01_irrelevant_search_results_never_satisfy_direct_coverage(self):
         mock_lit = MagicMock()
         mock_lit._search_pubmed.return_value = [
@@ -118,17 +149,22 @@ class ScientificValidationRegressionTests(unittest.TestCase):
         self.assertEqual(res2.status, "INSUFFICIENT_EVIDENCE")
         self.assertEqual(res2.claims, [])
 
-    def test_05_agent3_rejects_unrelated_claim_without_querying_pubmed(self):
+    def test_05_agent3_searches_each_claim_even_when_it_is_off_topic(self):
         session = MagicMock()
         session.headers = {}
         agent3 = LiteratureVerificationAgent(session=session, min_interval=0)
+        agent3._search_pubmed = MagicMock(return_value=[])
+        agent3._search_europe_pmc = MagicMock(return_value=[])
         res = agent3.verify(
             [{"claim_id": "a2-1", "text": "Verbascum sinaiticum methanolic root extract inhibits iNOS."}],
             compound_name="aspirin",
             original_hypothesis=self.HYP,
+            max_attempts=1,
         )
-        self.assertEqual(res.claims[0].status, "UNRELATED_TO_HYPOTHESIS")
-        session.get.assert_not_called()
+        self.assertEqual(res.claims[0].status, "NO_RECORDS")
+        self.assertEqual(res.claim_searches[0].path_type if hasattr(res.claim_searches[0], "path_type") else "CLAIM", "CLAIM")
+        self.assertEqual(agent3._search_pubmed.call_count, 4)
+        self.assertEqual(agent3._search_europe_pmc.call_count, 4)
 
     def test_06_agent4_forbids_not_evaluable_with_approved(self):
         client = MagicMock()
@@ -136,24 +172,15 @@ class ScientificValidationRegressionTests(unittest.TestCase):
             model="llama3.2:3b",
             raw={"done": True},
             content=json.dumps({
-                "claims": [{
-                    "claim_id": "a2-1",
-                    "decision": "APPROVED",
-                    "claim_verdict": "NOT_EVALUABLE",
-                    "evidence_validation_score": 85,
-                    "answer_relevance_score": 10,
-                    "rationale": "Contradictory status test.",
-                    "evidence_ids": ["e1"],
-                }],
-                "answer": "Approved",
+                **self._judge_payload("NOT_EVALUABLE", "UNRELATED"),
             }),
         )
         judge = JudgeAgent(client=client)
         interp = SimpleNamespace(status="COMPLETED", claims=[{"claim_id": "a2-1", "text": "Fluorinated aspirin inhibits COX-2.", "claim_type": "finding", "evidence_ids": ["e1"]}])
         verif = SimpleNamespace(status="COMPLETED", claims=[SimpleNamespace(claim_id="a2-1", status="RECORDS_FOUND", records=[{"title": "Study"}], provider_errors={})])
-        res = judge.evaluate(self.HYP, [{"evidence_id": "e1", "text": "Fluorinated aspirin study."}], interp, verif, compound_name="aspirin", requested_endpoints=["anti-inflammatory activity"])
+        res = judge.evaluate(self.HYP, [{"evidence_id": "e1", "provider": "PubMed", "text": "Experimental study tested a fluorinated aspirin compound."}], interp, verif, compound_name="aspirin", requested_endpoints=["anti-inflammatory activity"])
         self.assertNotEqual(res.claims[0].decision, "APPROVED")
-        self.assertEqual(res.status, "NEEDS_REVISION")
+        self.assertEqual(res.status, "NEEDS_MORE_EVIDENCE")
 
     def test_07_genuine_direct_evidence_hypothesis_succeeds(self):
         mock_lit = MagicMock()
@@ -189,28 +216,20 @@ class ScientificValidationRegressionTests(unittest.TestCase):
 
     def test_08_contradictory_evidence_caps_evs_and_blocks_approval(self):
         client = MagicMock()
+        payload = self._judge_payload("CONTRADICTED", "RELEVANT_CONTRADICTORY")
+        modification_item = next(item for item in payload["scientific_audit"] if item["audit_item"] == "modification_or_combination")
+        modification_item.update(status="PASS", evidence_ids=["e1"], rationale="The source identifies the fluorinated compound tested.")
         client.chat.return_value = SimpleNamespace(
             model="llama3.2:3b",
             raw={"done": True},
-            content=json.dumps({
-                "claims": [{
-                    "claim_id": "a2-1",
-                    "decision": "APPROVED",
-                    "claim_verdict": "CONTRADICTED",
-                    "evidence_validation_score": 90,
-                    "answer_relevance_score": 85,
-                    "rationale": "Trial showed no anti-inflammatory improvement.",
-                    "evidence_ids": ["e1"],
-                }],
-                "answer": "Contradicted",
-            }),
+            content=json.dumps(payload),
         )
         judge = JudgeAgent(client=client)
         interp = SimpleNamespace(status="COMPLETED", claims=[{"claim_id": "a2-1", "text": "Fluorinated aspirin improves anti-inflammatory activity.", "claim_type": "finding", "evidence_ids": ["e1"]}])
-        verif = SimpleNamespace(status="COMPLETED", claims=[SimpleNamespace(claim_id="a2-1", status="RECORDS_FOUND", records=[{"title": "Negative trial"}], provider_errors={})])
-        res = judge.evaluate(self.HYP, [{"evidence_id": "e1", "text": "Negative trial."}], interp, verif, compound_name="aspirin")
+        verif = SimpleNamespace(status="COMPLETED", claims=[SimpleNamespace(claim_id="a2-1", status="RECORDS_FOUND", records=[{"evidence_id": "e3", "title": "Negative trial"}], provider_errors={})])
+        res = judge.evaluate(self.HYP, [{"evidence_id": "e1", "provider": "PubMed", "text": "Original clinical study tested fluorinated aspirin and found no anti-inflammatory improvement."}], interp, verif, compound_name="aspirin")
         self.assertEqual(res.status, "NEEDS_REVISION")
-        self.assertLessEqual(res.claims[0].evidence_validation_score, 40)
+        self.assertEqual(res.claims[0].scientific_outcome, "CONTRADICTED")
 
     def test_09_unspecified_modification_position_marks_structure_unresolved(self):
         res = route_query(self.HYP)

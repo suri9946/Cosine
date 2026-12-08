@@ -145,6 +145,7 @@ def render_agent_details_inspection(result: Any) -> None:
     """Render granular inspection views for each of the four agents."""
     timings = _val(result, "stage_timings_ms", {}) or {}
     errors = _val(result, "stage_errors", {}) or {}
+    error_details = _val(result, "stage_error_details", {}) or {}
 
     st.markdown("### Granular Scientific Agent Telemetry")
     st.caption("Deep inspection of intermediate outputs, timings, model payloads, and stage errors.")
@@ -162,6 +163,8 @@ def render_agent_details_inspection(result: Any) -> None:
         st.json(assessment)
         if "agent1" in errors:
             st.error(f"Agent 1 Failure: {errors['agent1']}")
+            if error_details.get("agent1"):
+                st.caption(f"Failure details: {error_details['agent1']}")
 
     with a2:
         interpretation = _val(result, "interpretation")
@@ -179,6 +182,8 @@ def render_agent_details_inspection(result: Any) -> None:
                 st.warning("\n".join(warnings))
         if "agent2" in errors:
             st.error(f"Agent 2 Failure: {errors['agent2']}")
+            if error_details.get("agent2"):
+                st.caption(f"Failure details: {error_details['agent2']}")
 
     with a3:
         verification = _val(result, "verification")
@@ -194,6 +199,8 @@ def render_agent_details_inspection(result: Any) -> None:
                 st.info("\n".join(v_warns))
         if "agent3" in errors:
             st.error(f"Agent 3 Failure: {errors['agent3']}")
+            if error_details.get("agent3"):
+                st.caption(f"Failure details: {error_details['agent3']}")
 
     with a4:
         judgment = _val(result, "judgment")
@@ -210,4 +217,6 @@ def render_agent_details_inspection(result: Any) -> None:
                 st.caption("Review notes:\n" + "\n".join(f"- {r}" for r in reasons))
         if "agent4" in errors:
             st.error(f"Agent 4 Failure: {errors['agent4']}")
+            if error_details.get("agent4"):
+                st.caption(f"Failure details: {error_details['agent4']}")
 
