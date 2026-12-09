@@ -913,6 +913,8 @@ class KnowledgeAgent:
                     role=role,
                     resolution_status="resolved" if bundle.get("found") else "unresolved",
                     pubchem_cid=bundle.get("cid"),
+                    molecular_formula=bundle.get("molecular_formula"),
+                    molecular_weight=bundle.get("molecular_weight"),
                     inchikey=bundle.get("inchikey"),
                     smiles=bundle.get("canonical_smiles"),
                     structure_source_url=bundle.get("pubchem_url"),

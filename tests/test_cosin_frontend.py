@@ -6,10 +6,13 @@ from unittest.mock import MagicMock, patch
 from agents.orchestrator import ResearchOrchestrator, ResearchRun
 from ui.theme import render_status_pill
 from ui.tracker import _render_stage_subdetails
-from ui.report import _render_experimental_comparisons, _render_toxicity_table
+from ui.report import (
+    _classify_hypothesis_relevance, _render_experimental_comparisons,
+    _render_hypothesis_relevance, _render_related_study_structures, _render_toxicity_table,
+)
 from ui.history import load_research_history
 from ui.sources import render_sources_page
-from ui.structure_view import validate_smiles
+from ui.structure_view import render_compound_card, validate_smiles
 
 AUDIT_DIR = Path(__file__).resolve().parents[1] / "data" / "processed" / "frontend_test"
 
@@ -145,8 +148,8 @@ class CosinFrontendTests(unittest.TestCase):
         with patch("ui.tracker.st.markdown"), patch("ui.tracker.st.caption") as show_caption:
             _render_stage_subdetails("agent3", "NEEDS_ATTENTION", {"verification": verification}, None)
         self.assertIn(
-            "Original hypothesis and counter-evidence searches completed. Per-claim verification was skipped "
-            "because Agent 2 did not produce a valid summary or claims.",
+            "Hypothesis-level retrieval completed. Per-claim verification was skipped because Agent 2 "
+            "returned no valid evidence-grounded claims.",
             [call.args[0] for call in show_caption.call_args_list],
         )
 
@@ -184,6 +187,84 @@ class CosinFrontendTests(unittest.TestCase):
         invalid, _ = validate_smiles("not-a-valid-smiles-%%%")
         self.assertFalse(invalid)
         self.assertTrue(callable(render_sources_page))
+
+    def test_related_study_card_receives_verified_formula_and_weight(self):
+        evidence_package = {
+            "related_studies": [{"record_id": "study-1"}],
+            "study_compounds": [{
+                "evidence_id": "study-1", "compound_name": "aspirin", "role": "mentioned",
+                "resolution_status": "resolved", "pubchem_cid": 2244,
+                "molecular_formula": "C9H8O4", "molecular_weight": 180.16,
+                "inchikey": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
+                "smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+            }],
+        }
+        with patch("ui.report.st.markdown"), patch("ui.report.render_compound_card") as render:
+            _render_related_study_structures(evidence_package)
+        render.assert_called_once()
+        related_data = render.call_args.kwargs["compound_data"]
+        self.assertEqual(related_data["molecular_formula"], "C9H8O4")
+        self.assertEqual(related_data["molecular_weight"], 180.16)
+        self.assertEqual(related_data["cid"], 2244)
+
+    def test_structure_card_uses_plain_safe_text_without_rendering_raw_html(self):
+        columns = (MagicMock(), MagicMock())
+        text_calls = []
+        with patch("ui.structure_view.st.columns", return_value=columns), \
+             patch("ui.structure_view.st.container") as container, \
+             patch("ui.structure_view.st.text", side_effect=lambda value: text_calls.append(str(value))), \
+             patch("ui.structure_view.st.info"), patch("ui.structure_view.st.caption"), \
+             patch("ui.structure_view.st.markdown") as markdown, \
+             patch("ui.structure_view.validate_smiles", return_value=(False, None)):
+            container.return_value.__enter__.return_value = MagicMock()
+            render_compound_card(
+                {"compound_name": "<b>Aspirin</b>"},
+                compound_data={
+                    "cid": 2244, "molecular_formula": "<strong>C9H8O4</strong>",
+                    "molecular_weight": 180.16, "inchikey": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
+                },
+            )
+        markdown.assert_not_called()
+        self.assertTrue(any(item == "Molecular Formula: C9H8O4" for item in text_calls))
+        self.assertTrue(any(item == "Molecular Weight: 180.16 g/mol" for item in text_calls))
+        self.assertTrue(any(item == "Aspirin" for item in text_calls))
+        self.assertFalse(any("<" in item or ">" in item for item in text_calls))
+
+    def test_hypothesis_relevance_uses_abstract_content_and_keeps_direct_coverage_separate(self):
+        records = [
+            {
+                "record_id": "fluor", "title": "Trifluoromethylated derivatives",
+                "content": "OBJECTIVE: The aim of this study was to examine synthesized organo-fluorine compounds on prostaglandin production.",
+                "evidence_tier": "kg_guided", "relevance_category": "CLOSELY_RELATED_EXPERIMENTAL_EVIDENCE",
+                "experimental_model": "U937 cells",
+            },
+            {
+                "record_id": "aspirin", "title": "Mechanism of nonsteroidal anti-inflammatory drugs",
+                "content": "Aspirin was developed as a form of salicylate and inhibits cyclooxygenase.",
+                "evidence_tier": "related_work", "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+            },
+            {
+                "record_id": "cox", "title": "Photoswitchable COX-2 inhibitors",
+                "content": "In vitro experiments tested new COX-2 inhibitors.",
+                "evidence_tier": "kg_guided", "relevance_category": "INDIRECT_MECHANISTIC_EVIDENCE",
+            },
+            {"record_id": "other", "title": "A molecular docking workflow", "content": "No relevant target is discussed."},
+        ]
+        self.assertEqual(
+            [_classify_hypothesis_relevance(record) for record in records],
+            ["Related fluorination research", "Aspirin background", "Other COX research", "Irrelevant"],
+        )
+        rows = []
+        with patch("ui.report.st.markdown"), \
+             patch("ui.report.st.dataframe", side_effect=lambda data, **kwargs: rows.extend(data)), \
+             patch("ui.report.st.caption") as show_caption:
+            _render_hypothesis_relevance(records, direct_evidence_found=False)
+        self.assertEqual(len(rows), 4)
+        self.assertFalse(any(row["Relevance to hypothesis"] == "Direct experimental evidence" for row in rows))
+        show_caption.assert_called_once_with(
+            "Direct hypothesis evidence coverage is tracked independently: not found. "
+            "Related literature does not increase this metric."
+        )
 
 
 if __name__ == "__main__":

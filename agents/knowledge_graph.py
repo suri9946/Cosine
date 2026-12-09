@@ -23,63 +23,63 @@ NODE_TYPES = {
     "pathway", "disease", "metabolite", "endpoint", "publication",
 }
 
-# Verified reference biological relationships with authoritative public URLs.
+# Verified reference biological relationships with source-specific evidence URLs.
 # Used only as a source-attributed seed for KG-guided query discovery.
 _VERIFIED_BIO_SEED: list[dict[str, str]] = [
     {
         "subject": "aspirin", "subject_type": "compound",
-        "relation": "inhibits", "object": "cox-1", "object_type": "enzyme",
-        "source_id": "PubChem CID 2244", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
-        "evidence_passage": "Aspirin irreversibly acetylates cyclooxygenase-1 (COX-1), inhibiting prostaglandin and thromboxane synthesis.",
-        "experimental_model": "In vitro & clinical pharmacology", "species": "Human",
+        "relation": "acetylates", "object": "cox-1", "object_type": "enzyme",
+        "source_id": "PMID:24942808", "source_url": "https://pubmed.ncbi.nlm.nih.gov/24942808/",
+        "evidence_passage": "A phase I study in healthy subjects directly measured increased platelet COX-1 acetylation after enteric-coated aspirin.",
+        "experimental_model": "Phase I study in healthy subjects", "species": "Human",
         "evidence_type": "direct_experimental", "verification_status": "verified",
     },
     {
         "subject": "aspirin", "subject_type": "compound",
-        "relation": "inhibits", "object": "cox-2", "object_type": "enzyme",
-        "source_id": "PubChem CID 2244", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
-        "evidence_passage": "Aspirin acetylates cyclooxygenase-2 (COX-2), modulating inflammatory mediator production.",
-        "experimental_model": "In vitro & clinical pharmacology", "species": "Human",
+        "relation": "acetylates", "object": "cox-2", "object_type": "enzyme",
+        "source_id": "PMID:8175750", "source_url": "https://pubmed.ncbi.nlm.nih.gov/8175750/",
+        "evidence_passage": "A study of human COX-2 found acetylation after incubation with aspirin; the treated enzyme retained oxygenase activity with altered product formation.",
+        "experimental_model": "Human prostaglandin endoperoxide synthase-2 assay", "species": "Human",
         "evidence_type": "direct_experimental", "verification_status": "verified",
     },
     {
         "subject": "cox-2", "subject_type": "enzyme",
         "relation": "mediates", "object": "prostaglandin synthesis", "object_type": "pathway",
-        "source_id": "PubChem CID 2244", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
-        "evidence_passage": "Cyclooxygenase-2 catalyzes prostaglandin synthesis involved in inflammatory signaling.",
-        "experimental_model": "Biochemical pharmacology", "species": "Human",
+        "source_id": "PMID:9325293", "source_url": "https://pubmed.ncbi.nlm.nih.gov/9325293/",
+        "evidence_passage": "Macrophage experiments describe COX-1 and COX-2 as initiating prostaglandin E2 synthesis and examine their distinct roles in cytokine production.",
+        "experimental_model": "Peritoneal macrophage experiments", "species": "Mouse",
         "evidence_type": "direct_experimental", "verification_status": "verified",
     },
     {
         "subject": "prostaglandin synthesis", "subject_type": "pathway",
-        "relation": "regulates", "object": "anti-inflammatory activity", "object_type": "endpoint",
-        "source_id": "PubChem CID 2244", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
-        "evidence_passage": "Inhibition of prostaglandin synthesis underlies NSAID anti-inflammatory activity.",
-        "experimental_model": "Pharmacology", "species": "Human",
+        "relation": "contributes_to", "object": "anti-inflammatory activity", "object_type": "endpoint",
+        "source_id": "PMID:6416064", "source_url": "https://pubmed.ncbi.nlm.nih.gov/6416064/",
+        "evidence_passage": "A review describes aspirin and other NSAIDs acting in part through cyclooxygenase inhibition and reduced prostaglandin synthesis, which can reduce inflammatory effects.",
+        "experimental_model": "Mechanistic literature review", "species": "Not applicable",
         "evidence_type": "indirect_mechanistic", "verification_status": "verified",
     },
     {
         "subject": "triflusal", "subject_type": "compound",
-        "relation": "fluorinated_analog_of", "object": "aspirin", "object_type": "compound",
-        "source_id": "PubChem CID 9458", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/9458",
-        "evidence_passage": "Triflusal (2-acetyloxy-4-(trifluoromethyl)benzoic acid) is a trifluoromethyl-substituted salicylate analog of aspirin.",
-        "experimental_model": "Chemical & pharmacological classification", "species": "Human",
-        "evidence_type": "curated_structural", "verification_status": "verified",
-    },
-    {
-        "subject": "triflusal", "subject_type": "compound",
         "relation": "inhibits", "object": "cox-1", "object_type": "enzyme",
-        "source_id": "PubChem CID 9458", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/9458",
-        "evidence_passage": "Triflusal inhibits platelet cyclooxygenase-1 and modulates NF-kappaB signaling.",
-        "experimental_model": "Preclinical & clinical pharmacology", "species": "Human",
+        "source_id": "PMID:3128800", "source_url": "https://pubmed.ncbi.nlm.nih.gov/3128800/",
+        "evidence_passage": "In vitro and ex vivo rat studies found that triflusal inhibits platelet cyclooxygenase and thromboxane production, with lower potency than aspirin.",
+        "experimental_model": "In vitro and ex vivo platelet/enzyme assays", "species": "Rat",
         "evidence_type": "direct_experimental", "verification_status": "verified",
     },
     {
         "subject": "triflusal", "subject_type": "compound",
+        "relation": "structurally_similar_to", "object": "aspirin", "object_type": "compound",
+        "source_id": "PMID:226020", "source_url": "https://pubmed.ncbi.nlm.nih.gov/226020/",
+        "evidence_passage": "A comparative study describes triflusal as structurally similar to acetylsalicylic acid and reports a different pharmacological profile.",
+        "experimental_model": "Comparative pharmacology study", "species": "Multiple experimental systems",
+        "evidence_type": "curated_structural", "verification_status": "verified",
+    },
+    {
+        "subject": "triflusal", "subject_type": "compound",
         "relation": "modulates", "object": "nf-kb", "object_type": "pathway",
-        "source_id": "PubChem CID 9458", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/9458",
-        "evidence_passage": "Triflusal inhibits NF-kappaB activation, reducing pro-inflammatory cytokine expression.",
-        "experimental_model": "Cellular & animal models", "species": "Human / Rodent",
+        "source_id": "PMID:10217529", "source_url": "https://pubmed.ncbi.nlm.nih.gov/10217529/",
+        "evidence_passage": "Cell experiments in human endothelial cells and rat macrophages found that triflusal inhibited NF-kappaB activation and downstream inflammatory readouts.",
+        "experimental_model": "Human endothelial cells and rat macrophages", "species": "Human / Rat",
         "evidence_type": "indirect_mechanistic", "verification_status": "verified",
     },
     {
@@ -249,12 +249,14 @@ class KnowledgeGraphEngine:
         paths: list[list[str]] = []
         traversed_edges: list[GraphEdge] = []
 
-        # Check incoming analog edges (e.g. triflusal --[fluorinated_analog_of]--> aspirin)
+        # Only an explicitly fluorination-related, verified edge can guide this branch.
         comp_nodes = [self._node_id("compound", c) for c in compounds if c and self._node_id("compound", c) in self.graph]
         if proposed_modification:
             for nid in comp_nodes:
                 comp_label = self.graph.nodes[nid].get("label", nid)
                 for src, _, data in self.graph.in_edges(nid, data=True):
+                    if data.get("verification_status") != "verified":
+                        continue
                     src_label = self.graph.nodes[src].get("label", src)
                     rel = str(data.get("relation", "analog_of"))
                     if "fluor" in proposed_modification.lower() and "fluor" in rel.lower():
@@ -268,6 +270,8 @@ class KnowledgeGraphEngine:
         for nid in comp_nodes:
             comp_label = self.graph.nodes[nid].get("label", nid)
             for _, dst, data in self.graph.out_edges(nid, data=True):
+                if data.get("verification_status") != "verified":
+                    continue
                 dst_type = self.graph.nodes[dst].get("node_type", "")
                 if dst_type == "publication":
                     continue

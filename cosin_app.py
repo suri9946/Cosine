@@ -294,10 +294,16 @@ def render_new_research_page() -> None:
                             st.write(f"✅ **Stage 2 Complete:** Formulated {claims_cnt} claim(s) mapped to evidence in {t_ms}ms.")
                     elif stage == "agent3":
                         if status == "running":
-                            st.write("📚 **Stage 3 (Literature Verification):** Cross-querying NCBI PubMed & Europe PMC...")
+                            st.write("Stage 3 (Literature Verification): Searching PubMed and Europe PMC...")
                         elif status in {"completed", "needs_attention"}:
                             t_ms = details.get("timing_ms", 0) if details else 0
-                            st.write(f"✅ **Stage 3 Complete:** External literature candidates verified in {t_ms}ms.")
+                            verification_status = details.get("status", "") if details else ""
+                            if verification_status == "HYPOTHESIS_SEARCH_COMPLETED":
+                                st.write(f"Stage 3: Hypothesis-level search completed; claim verification was skipped ({t_ms}ms).")
+                            elif verification_status == "CLAIM_VERIFICATION_COMPLETED":
+                                st.write(f"Stage 3 Complete: Every Agent 2 claim was independently searched ({t_ms}ms).")
+                            else:
+                                st.write(f"Stage 3 Partial: Verification status {verification_status or 'unavailable'} ({t_ms}ms).")
                     elif stage == "agent4":
                         if status == "running":
                             st.write("⚖️ **Stage 4 (Scientific Judge):** Running contradiction checks & fail-closed safety review...")

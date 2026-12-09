@@ -282,6 +282,8 @@ class StudyCompoundLink:
     role: str  # tested_together | tested_separately | comparator | mentioned | unclear
     resolution_status: str  # resolved | ambiguous | unresolved
     pubchem_cid: int | None = None
+    molecular_formula: str | None = None
+    molecular_weight: float | None = None
     inchikey: str | None = None
     smiles: str | None = None
     structure_png_b64: str | None = None

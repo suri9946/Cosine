@@ -104,8 +104,11 @@ class OllamaClient:
             raise ValueError("model must be a non-empty string")
         if not messages:
             raise ValueError("messages must contain at least one message")
-        if max_tokens < 1:
-            raise ValueError("max_tokens must be at least 1")
+        # Ollama accepts num_predict=-1 to generate until the model stops or
+        # reaches its context boundary. Agent 2 uses this so summaries have no
+        # fixed word/token cap; callers may still request a positive bound.
+        if max_tokens == 0 or max_tokens < -1:
+            raise ValueError("max_tokens must be -1 or a positive integer")
         if temperature < 0 or temperature > 2:
             raise ValueError("temperature must be between 0 and 2")
         normalized_messages: list[dict[str, str]] = []

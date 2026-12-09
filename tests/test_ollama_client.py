@@ -64,6 +64,19 @@ class OllamaClientTests(unittest.TestCase):
         client.chat(CHEMLLM_MODEL, [{"role": "user", "content": "structured"}], num_ctx=6144)
         self.assertEqual(session.request.call_args_list[-1].kwargs["json"]["options"]["num_ctx"], 6144)
 
+    def test_chat_allows_generation_until_model_stop_for_unbounded_summary(self):
+        session = Mock()
+        session.request.side_effect = [
+            Response({"models": [{"name": CHEMLLM_MODEL}]}),
+            Response({"model": CHEMLLM_MODEL, "message": {"content": "{}"}, "done": True}),
+        ]
+        OllamaClient(session=session).chat(
+            CHEMLLM_MODEL, [{"role": "user", "content": "Write a complete summary."}], max_tokens=-1,
+        )
+        self.assertEqual(session.request.call_args_list[-1].kwargs["json"]["options"]["num_predict"], -1)
+        with self.assertRaises(ValueError):
+            OllamaClient(session=Mock()).chat(CHEMLLM_MODEL, [{"role": "user", "content": "test"}], max_tokens=0)
+
     def test_unregistered_model_fails_before_chat(self):
         session = Mock()
         session.request.return_value = Response({"models": [{"name": JUDGE_MODEL}]})

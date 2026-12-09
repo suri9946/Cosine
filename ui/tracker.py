@@ -148,6 +148,20 @@ def _render_stage_subdetails(stage_id: str, status: str, details: dict[str, Any]
                 """,
                 unsafe_allow_html=True,
             )
+        elif status == "NEEDS_ATTENTION":
+            interpretation = details.get("interpretation")
+            structured = (
+                interpretation.get("structured_summary", {}) if isinstance(interpretation, dict)
+                else getattr(interpretation, "structured_summary", {})
+            ) or {}
+            state = structured.get("model_output_state")
+            failure = structured.get("model_output_failure")
+            if state == "VALID_EMPTY_CLAIMS":
+                st.warning("ChemLLM returned a valid empty claims array; no finding is supported by the selected evidence.")
+            elif failure:
+                st.warning(f"No Agent 2 claims were accepted: {failure}")
+            else:
+                st.warning("No evidence-grounded Agent 2 claims were accepted; an evidence-gap summary was returned.")
 
     elif stage_id == "agent3":
         verification = details.get("verification", {})
@@ -180,7 +194,7 @@ def _render_stage_subdetails(stage_id: str, status: str, details: dict[str, Any]
             """,
             unsafe_allow_html=True,
         )
-        if claim_path_status == "SKIPPED_AGENT2_FAILURE":
+        if claim_path_status in {"SKIPPED_NO_VALID_CLAIMS", "SKIPPED_AGENT2_FAILURE", "NOT_RUN_NO_AGENT2_CLAIMS"}:
             hypothesis = (
                 verification.get("original_hypothesis_search") if isinstance(verification, dict)
                 else getattr(verification, "original_hypothesis_search", None)
@@ -197,14 +211,18 @@ def _render_stage_subdetails(stage_id: str, status: str, details: dict[str, Any]
             )
             if independent_complete:
                 st.caption(
-                    "Original hypothesis and counter-evidence searches completed. Per-claim verification was skipped "
-                    "because Agent 2 did not produce a valid summary or claims."
+                    "Hypothesis-level retrieval completed. Per-claim verification was skipped because Agent 2 "
+                    "returned no valid evidence-grounded claims."
                 )
             else:
                 st.warning(
-                    "Per-claim verification was skipped because Agent 2 did not produce a valid summary or claims; "
-                    "one or more independent searches were partial or unavailable."
+                    "Per-claim verification was skipped because Agent 2 returned no valid claims; one or more "
+                    "independent searches were partial or unavailable."
                 )
+        elif claim_path_status == "CLAIM_VERIFICATION_COMPLETED":
+            st.success("Independent verification searches completed for every Agent 2 claim.")
+        elif claim_path_status in {"PARTIALLY_COMPLETED", "UNAVAILABLE", "FAILED"}:
+            st.warning(f"Agent 3 claim verification status: {claim_path_status}.")
 
     elif stage_id == "agent4":
         judgment = details.get("judgment")

@@ -62,7 +62,7 @@ class Agent3Tests(unittest.TestCase):
     def test_three_search_paths_are_separate_and_run_scoped(self):
         agent = self.make_agent(pubmed=[record()], europe=[record()])
         result = agent.verify(handoff([{"claim_id": "c1", "text": "paracetamol liver metabolism", "evidence_ids": []}]))
-        self.assertEqual(result.status, "COMPLETED")
+        self.assertEqual(result.status, "CLAIM_VERIFICATION_COMPLETED")
         self.assertEqual(result.original_hypothesis_search.path_type, "ORIGINAL_HYPOTHESIS")
         self.assertEqual(len(result.claim_searches), 1)
         self.assertEqual(result.claim_searches[0].path_type if hasattr(result.claim_searches[0], "path_type") else "CLAIM", "CLAIM")
@@ -80,14 +80,16 @@ class Agent3Tests(unittest.TestCase):
         agent = self.make_agent()
         result = agent.verify(handoff([{"claim_id": "c1", "text": "unusual paracetamol formulation", "evidence_ids": []}]), max_attempts=1)
         self.assertEqual(result.claims[0].status, "NO_RECORDS")
-        self.assertEqual(result.status, "COMPLETED")
-        self.assertEqual(result.claim_path_status, "COMPLETED")
+        self.assertEqual(result.status, "CLAIM_VERIFICATION_COMPLETED")
+        self.assertEqual(result.claim_path_status, "CLAIM_VERIFICATION_COMPLETED")
 
     def test_provider_errors_are_safely_recorded_without_request_details(self):
         agent = self.make_agent()
         agent._search_pubmed.side_effect = requests.Timeout("secret-url-with-key")
         result = agent.verify(handoff([{"claim_id": "c1", "text": "paracetamol mechanism", "evidence_ids": []}]), max_attempts=1)
         self.assertEqual(result.claims[0].status, "PARTIAL")
+        self.assertEqual(result.status, "PARTIALLY_COMPLETED")
+        self.assertEqual(result.claim_path_status, "PARTIALLY_COMPLETED")
         self.assertIn("PubMed", result.claims[0].provider_errors)
         self.assertNotIn("secret-url", str(result))
 
@@ -103,18 +105,19 @@ class Agent3Tests(unittest.TestCase):
     def test_hypothesis_and_counter_paths_run_when_there_are_no_valid_claims(self):
         agent = self.make_agent()
         result = agent.verify(handoff())
-        self.assertEqual(result.claim_path_status, "NOT_RUN_NO_AGENT2_CLAIMS")
+        self.assertEqual(result.status, "HYPOTHESIS_SEARCH_COMPLETED")
+        self.assertEqual(result.claim_path_status, "SKIPPED_NO_VALID_CLAIMS")
         self.assertIsNotNone(result.original_hypothesis_search)
         self.assertEqual(len(result.counter_evidence_searches), 1)
         self.assertEqual(agent._search_pubmed.call_count, 2)
         self.assertEqual(agent._search_europe_pmc.call_count, 2)
 
-    def test_agent2_failure_keeps_independent_paths_and_marks_partial(self):
+    def test_agent2_failure_keeps_hypothesis_search_separate_from_claim_verification(self):
         agent = self.make_agent(pubmed=[record()], europe=[record()])
         result = agent.verify(handoff(agent2_failure="Agent2OutputInvalid"))
 
-        self.assertEqual(result.status, "PARTIAL")
-        self.assertEqual(result.claim_path_status, "SKIPPED_AGENT2_FAILURE")
+        self.assertEqual(result.status, "HYPOTHESIS_SEARCH_COMPLETED")
+        self.assertEqual(result.claim_path_status, "SKIPPED_NO_VALID_CLAIMS")
         self.assertEqual(result.claims, [])
         self.assertEqual(result.original_hypothesis_search.status, "RECORDS_FOUND")
         self.assertEqual(len(result.original_hypothesis_search.records), 1)
@@ -122,6 +125,21 @@ class Agent3Tests(unittest.TestCase):
         self.assertEqual(result.counter_evidence_searches[0].status, "RECORDS_FOUND")
         self.assertEqual(agent._search_pubmed.call_count, 2)
         self.assertEqual(agent._search_europe_pmc.call_count, 2)
+
+    def test_unavailable_hypothesis_and_claim_paths_are_not_reported_as_completed(self):
+        agent = self.make_agent()
+        agent._search_pubmed.side_effect = requests.Timeout("timeout")
+        agent._search_europe_pmc.side_effect = requests.Timeout("timeout")
+        result = agent.verify(handoff([{"claim_id": "c1", "text": "paracetamol mechanism", "evidence_ids": []}]), max_attempts=1)
+        self.assertEqual(result.status, "UNAVAILABLE")
+        self.assertEqual(result.claim_path_status, "UNAVAILABLE")
+
+    def test_empty_agent2_claims_mark_hypothesis_done_but_claim_path_skipped(self):
+        agent = self.make_agent(pubmed=[record()], europe=[record()])
+        result = agent.verify(handoff())
+        self.assertEqual(result.status, "HYPOTHESIS_SEARCH_COMPLETED")
+        self.assertEqual(result.claim_path_status, "SKIPPED_NO_VALID_CLAIMS")
+        self.assertEqual(result.claim_searches, [])
 
 
 if __name__ == "__main__":

@@ -70,7 +70,7 @@ class KnowledgeAgentV2Tests(unittest.TestCase):
         }
 
         ka = KnowledgeAgent(literature_agent=mock_lit, top_k=8)
-        with patch("agents.knowledge_agent.lookup_compound", return_value=fake_pubchem), \
+        with patch("agents.knowledge_agent.lookup_compound", return_value=fake_pubchem) as lookup, \
              patch("agents.knowledge_agent.get_drug_label", return_value=fake_dailymed):
             res = ka.retrieve("What is the mechanism of action of aspirin?", "aspirin", workflow="B", run_id="run-test")
 
@@ -86,6 +86,11 @@ class KnowledgeAgentV2Tests(unittest.TestCase):
         self.assertTrue(all(record.run_id == "run-test" for record in res.source_records))
         self.assertTrue(all(edge.get("run_id") == "run-test" for edge in res.graph_data.get("edges", [])))
         self.assertTrue(all(link.run_id == "run-test" for link in res.evidence_package.study_compounds))
+        aspirin_links = [link for link in res.evidence_package.study_compounds if link.compound_name.casefold() == "aspirin"]
+        self.assertTrue(aspirin_links)
+        self.assertTrue(all(link.molecular_formula == "C9H8O4" for link in aspirin_links))
+        self.assertTrue(all(link.molecular_weight == 180.16 for link in aspirin_links))
+        self.assertEqual(lookup.call_count, 1, "A resolved query compound is reused for related-study mapping.")
         self.assertTrue(res.provider_timings)
         self.assertTrue(all(item["execution_mode"] == "SEQUENTIAL" for item in res.provider_timings))
         self.assertIn("pubmed", {item["provider"] for item in res.provider_timings})

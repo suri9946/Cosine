@@ -62,6 +62,89 @@ def _render_experimental_comparisons() -> None:
     st.caption("No validated study-specific experimental comparison available.")
 
 
+def _classify_hypothesis_relevance(record: Any) -> str:
+    """Classify one retrieved abstract against the aspirin-fluorination hypothesis.
+
+    This report label is intentionally stricter than Agent 1's retrieval tier:
+    a record is direct only when the retrieved content is tagged as exact direct
+    evidence and the content itself names aspirin, a fluorine modification, and
+    an anti-inflammatory/COX endpoint.
+    """
+    title = str(_val(record, "title", "") or _val(record, "source_title", ""))
+    content = str(_val(record, "content", "") or _val(record, "text", ""))
+    text = f"{title} {content}".casefold()
+    tier = str(_val(record, "evidence_tier", "") or "").casefold()
+    category = str(_val(record, "relevance_category", "") or "").upper()
+
+    names_aspirin = "aspirin" in text or "acetylsalicylic acid" in text
+    fluorine_mention = any(term in text for term in ("fluor", "trifluoromethyl", "organo-fluorine"))
+    modified_aspirin = any(
+        marker in text for marker in (
+            "fluorinated aspirin", "fluorination of aspirin", "fluoro aspirin",
+            "fluoroaspirin", "fluorine-modified aspirin", "fluorine modified aspirin",
+            "fluorinated acetylsalicylic acid", "fluorination of acetylsalicylic acid",
+        )
+    )
+    aspirin_modification_study = modified_aspirin and any(
+        term in text for term in ("anti-inflammatory", "prostaglandin", "cyclooxygenase", "cox-")
+    )
+    if (
+        tier == "direct_hypothesis"
+        and category == "EXACT_DIRECT_EVIDENCE"
+        and aspirin_modification_study
+    ):
+        return "Direct experimental evidence"
+
+    study_objective = any(term in text for term in ("objective:", "aim of this study", "we investigated", "we examined"))
+    fluorination_research = fluorine_mention and study_objective and any(
+        term in text for term in ("synthesized", "synthesis", "effects", "production", "activity")
+    )
+    if fluorination_research:
+        return "Related fluorination research"
+
+    if names_aspirin and not fluorine_mention:
+        return "Aspirin background"
+
+    has_cox_research = any(term in text for term in ("cox-1", "cox-2", "cyclooxygenase"))
+    has_experimental_context = bool(
+        _val(record, "experimental_model", "")
+        or _val(record, "study_type", "")
+        or any(term in text for term in ("in vitro", "assay", "tested", "synthesis", "cell line"))
+    )
+    if has_cox_research and has_experimental_context:
+        return "Other COX research"
+    return "Irrelevant"
+
+
+def _render_hypothesis_relevance(records: list[Any], direct_evidence_found: bool) -> None:
+    """Show topical relevance separately from exact direct-evidence coverage."""
+    distinct: list[Any] = []
+    seen: set[str] = set()
+    for record in records:
+        record_id = str(_val(record, "record_id", "") or _val(record, "evidence_id", "") or "")
+        key = record_id or f"{_val(record, 'title', '')}:{_val(record, 'source_title', '')}"
+        if key in seen:
+            continue
+        seen.add(key)
+        distinct.append(record)
+    rows = []
+    for record in distinct[:5]:
+        title = str(_val(record, "title", "") or _val(record, "source_title", "") or "Source record")
+        content = str(_val(record, "content", "") or _val(record, "text", ""))
+        rows.append({
+            "Source record": title,
+            "Relevance to hypothesis": _classify_hypothesis_relevance(record),
+            "Abstract excerpt": content[:320] + ("…" if len(content) > 320 else ""),
+        })
+    if rows:
+        st.markdown("**Relevance classification of retrieved records**")
+        st.dataframe(rows, width="stretch", hide_index=True)
+    st.caption(
+        "Direct hypothesis evidence coverage is tracked independently: "
+        f"{'found' if direct_evidence_found else 'not found'}. Related literature does not increase this metric."
+    )
+
+
 def _render_query_compound_structures(evidence_package: Any) -> None:
     compound_map = _val(evidence_package, "compounds", {}) or {}
     if not compound_map:
@@ -99,6 +182,8 @@ def _render_related_study_structures(evidence_package: Any) -> None:
                 {"compound_name": _val(link, "compound_name")},
                 compound_data={
                     "cid": _val(link, "pubchem_cid"),
+                    "molecular_formula": _val(link, "molecular_formula"),
+                    "molecular_weight": _val(link, "molecular_weight"),
                     "inchikey": _val(link, "inchikey"),
                     "canonical_smiles": _val(link, "smiles"),
                     "pubchem_url": _val(link, "structure_source_url"),
@@ -311,6 +396,8 @@ def render_scientific_report(result: Any) -> None:
     )
     if _val(cov, "missing_information"):
         st.caption("Evidence Gaps Detected: " + "; ".join(_val(cov, "missing_information", [])))
+    ranked_source_records = _val(result, "source_records", []) or evidence_list
+    _render_hypothesis_relevance(ranked_source_records, bool(_val(cov, "direct_evidence_found", False)))
 
     st.markdown("#### 4. Direct Evidence Findings")
     direct_recs = _val(ev_pkg, "direct_studies", []) or [e for e in evidence_list if _val(e, "evidence_tier") == "direct_hypothesis"]

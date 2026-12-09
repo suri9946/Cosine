@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import base64
+import html
 import io
+import re
 from typing import Any
 
 import streamlit as st
@@ -49,13 +51,15 @@ def _get(obj: Any, key: str, default: Any = None) -> Any:
 
 
 def render_compound_card(run: Any, *, compound_data: dict[str, Any] | None = None) -> None:
-    """Render a compound identity card with validated 2D structure and source citation."""
+    """Render a verified compound structure and plain-text property card."""
     identity = compound_data or {}
     compound_name = _get(run, "compound_name") or identity.get("compound_name") or "Unresolved Compound"
     cid = _get(run, "compound_cid") or identity.get("cid")
-    formula = _get(run, "compound_formula") or identity.get("molecular_formula") or "N/A"
-    mw = _get(run, "compound_mw") or identity.get("molecular_weight")
-    inchikey = _get(run, "compound_inchikey") or identity.get("inchikey") or "N/A"
+    formula = _get(run, "compound_formula") or identity.get("molecular_formula")
+    mw = _get(run, "compound_mw")
+    if mw is None:
+        mw = identity.get("molecular_weight")
+    inchikey = _get(run, "compound_inchikey") or identity.get("inchikey")
     smiles = _get(run, "compound_smiles") or identity.get("canonical_smiles")
     png_b64 = _get(run, "structure_png_b64") or identity.get("structure_png_b64")
     router_res = _get(run, "router_result") or {}
@@ -63,23 +67,34 @@ def render_compound_card(run: Any, *, compound_data: dict[str, Any] | None = Non
     proposed_mod = router_res.get("proposed_modification") if isinstance(router_res, dict) else None
     mod_pos = router_res.get("modification_position") if isinstance(router_res, dict) else None
 
+    def plain(value: Any, unavailable: str = "Unavailable") -> str:
+        if value is None or value == "":
+            return unavailable
+        value_text = html.unescape(str(value))
+        value_text = re.sub(
+            r"<\s*(?:script|style)\b[^>]*>.*?<\s*/\s*(?:script|style)\s*>",
+            " ", value_text, flags=re.IGNORECASE | re.DOTALL,
+        )
+        value_text = re.sub(r"<[^>]*>", " ", value_text)
+        return " ".join(value_text.split()) or unavailable
+
+    mod_status = None
     if struct_res_status == "unresolved_underspecified" and proposed_mod:
         st.warning(
-            f"**Modification Status — Unresolved Derivative Structure:** The proposed `{proposed_mod}` "
-            f"modification on `{compound_name}` (substitution position: `{mod_pos or 'unspecified'}`) "
-            "does not identify one unique molecular structure. Displaying the **parent compound** structure only; "
-            "no derivative structure has been fabricated."
+            "Modification Status ? Unresolved Derivative Structure: "
+            f"the proposed {plain(proposed_mod)} modification on {plain(compound_name)} "
+            f"(substitution position: {plain(mod_pos or 'unspecified')}) does not identify one unique molecular structure. "
+            "The parent compound structure is shown; no derivative structure has been fabricated."
         )
-        card_heading = f"Parent Compound Only: {compound_name}"
-        mod_status_line = f"<strong>Modification Status:</strong> Unresolved ({proposed_mod}, position: {mod_pos or 'unspecified'})<br/>"
+        card_heading = f"Parent Compound Only: {plain(compound_name)}"
+        mod_status = f"Unresolved ({plain(proposed_mod)}, position: {plain(mod_pos or 'unspecified')})"
     else:
-        card_heading = compound_name
-        mod_status_line = ""
+        card_heading = plain(compound_name)
 
     is_valid_smiles, canonical_smiles = validate_smiles(smiles)
-    display_smiles = canonical_smiles or smiles or "Unavailable"
+    display_smiles = canonical_smiles or plain(smiles)
 
-    source_label = f"Source: PubChem CID {cid}" if cid else "Source: Unavailable"
+    source_label = f"Source: PubChem CID {plain(cid)}" if cid else "Source: Unavailable"
     if not png_b64 and is_valid_smiles:
         png_b64 = render_rdkit_png_b64(display_smiles)
         if png_b64:
@@ -95,25 +110,20 @@ def render_compound_card(run: Any, *, compound_data: dict[str, Any] | None = Non
             except Exception:
                 st.info("Structure image unavailable.")
         else:
-            st.info("Structure unavailable — compound not found in PubChem.")
+            st.info("Structure unavailable.")
             if smiles:
                 st.code(display_smiles, language=None)
 
+    mw_text = f"{mw:.2f} g/mol" if isinstance(mw, (int, float)) else plain(mw)
     with col_meta:
-        mw_text = f"{mw:.2f} g/mol" if isinstance(mw, (int, float)) else (str(mw) if mw else "N/A")
-        st.markdown(
-            f"""
-            <div style="background-color:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;padding:1rem;">
-                <div style="font-size:1.1rem;font-weight:600;color:#1A202C;text-transform:capitalize;">{card_heading}</div>
-                <div style="margin-top:0.5rem;font-size:0.875rem;color:#4A5568;line-height:1.6;">
-                    {mod_status_line}
-                    <strong>PubChem CID:</strong> {cid if cid else 'Not resolved'}<br/>
-                    <strong>Molecular Formula:</strong> {formula}<br/>
-                    <strong>Molecular Weight:</strong> {mw_text}<br/>
-                    <strong>InChIKey:</strong> <code>{inchikey}</code><br/>
-                    <strong>SMILES:</strong> <code>{display_smiles}</code>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        # Native Streamlit text elements keep untrusted provider metadata out of
+        # raw HTML and prevent markup from appearing as a code-like fragment.
+        with st.container(border=True):
+            st.text(card_heading)
+            if mod_status:
+                st.text(f"Modification Status: {mod_status}")
+            st.text(f"PubChem CID: {plain(cid)}")
+            st.text(f"Molecular Formula: {plain(formula)}")
+            st.text(f"Molecular Weight: {mw_text}")
+            st.text(f"InChIKey: {plain(inchikey)}")
+            st.text(f"SMILES: {display_smiles}")

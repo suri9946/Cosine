@@ -608,17 +608,34 @@ class LiteratureVerificationAgent:
         ), original_hypothesis, compound_name))
 
         paths = [hypothesis_path, *claim_results, *counter_paths]
-        any_provider_error = any(bool(path.provider_errors) for path in paths)
-        all_unavailable = bool(paths) and all(path.status == "UNAVAILABLE" for path in paths)
-        overall = "UNAVAILABLE" if all_unavailable else (
-            "PARTIAL" if any_provider_error or (agent2_failure and not claim_results) else "COMPLETED"
-        )
-        claim_path_status = (
-            "SKIPPED_AGENT2_FAILURE" if agent2_failure and not claim_results
-            else "NOT_RUN_NO_AGENT2_CLAIMS" if not claim_results
-            else "PARTIAL" if any(item.provider_errors for item in claim_results)
-            else "COMPLETED"
-        )
+        complete_path_statuses = {"RECORDS_FOUND", "NO_RECORDS", "IRRELEVANT"}
+        all_unavailable = bool(paths) and all(path.status in {"UNAVAILABLE", "TIMEOUT"} for path in paths)
+        if not claim_results:
+            if all_unavailable:
+                overall = "UNAVAILABLE"
+            elif all(path.status in complete_path_statuses and not path.provider_errors for path in paths):
+                overall = "HYPOTHESIS_SEARCH_COMPLETED"
+            else:
+                overall = "PARTIALLY_COMPLETED"
+            claim_path_status = "SKIPPED_NO_VALID_CLAIMS"
+        else:
+            claim_paths_complete = all(
+                item.status in complete_path_statuses and not item.provider_errors
+                for item in claim_results
+            )
+            if all_unavailable:
+                overall = "UNAVAILABLE"
+                claim_path_status = "UNAVAILABLE"
+            elif claim_paths_complete:
+                claim_path_status = "CLAIM_VERIFICATION_COMPLETED"
+                overall = (
+                    "CLAIM_VERIFICATION_COMPLETED"
+                    if all(path.status in complete_path_statuses and not path.provider_errors for path in paths)
+                    else "PARTIALLY_COMPLETED"
+                )
+            else:
+                overall = "PARTIALLY_COMPLETED"
+                claim_path_status = "PARTIALLY_COMPLETED"
         return LiteratureVerificationResult(
             status=overall,
             claims=claim_results,

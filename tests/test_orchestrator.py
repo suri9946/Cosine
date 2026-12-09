@@ -100,7 +100,8 @@ class OrchestratorTests(unittest.TestCase):
                 query_history=["aspirin no effect"], provider_errors={}, attempt_count=1,
             )
             return SimpleNamespace(
-                status="COMPLETED", run_id=rid, claims=[claim_result], claim_searches=[claim_result],
+                status="CLAIM_VERIFICATION_COMPLETED", claim_path_status="CLAIM_VERIFICATION_COMPLETED",
+                run_id=rid, claims=[claim_result], claim_searches=[claim_result],
                 original_hypothesis_search=original, counter_evidence_searches=[counter], warnings=[],
             )
 
@@ -132,6 +133,7 @@ class OrchestratorTests(unittest.TestCase):
         orchestrator = ResearchOrchestrator(retriever, interpreter, verifier, judge, audit_dir=AUDIT_DIR)
         run = orchestrator.run("How does aspirin work?")
         self.assertEqual(run.status, "APPROVED")
+        self.assertEqual(run.verification.status, "CLAIM_VERIFICATION_COMPLETED")
         self.assertEqual(run.scientific_verdict, "SUPPORTED")
         self.assertEqual(len(run.rs_components), 7)
         self.assertEqual(len(run.scientific_audit), 7)
@@ -171,6 +173,7 @@ class OrchestratorTests(unittest.TestCase):
         result = orchestrator.run("question")
         self.assertEqual(result.status, "NEEDS_MORE_EVIDENCE")
         self.assertEqual(result.stage_errors["agent3"], "TimeoutError")
+        self.assertEqual(result.verification["status"], "FAILED")
 
     def test_agent2_error_fails_closed(self):
         orchestrator, _, interpreter, verifier, judge = self.setup_pipeline(AUDIT_DIR)
@@ -180,7 +183,8 @@ class OrchestratorTests(unittest.TestCase):
         result = orchestrator.run("question")
         self.assertEqual(result.status, "PARTIAL")
         self.assertEqual(result.stage_errors["agent2"], "Agent2OutputInvalid")
-        self.assertEqual(result.stage_error_details["agent2"], "invalid output")
+        self.assertEqual(result.stage_error_details["agent2"]["message"], "invalid output")
+        self.assertEqual(result.stage_error_details["agent2"]["raw_content"], "{")
         payload = json.loads(Path(result.audit_path).read_text(encoding="utf-8"))
         self.assertEqual(payload["interpretation"]["raw_response"]["done_reason"], "length")
         verifier.verify.assert_called_once()

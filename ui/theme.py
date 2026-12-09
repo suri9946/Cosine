@@ -27,6 +27,7 @@ STATUS_COLORS = {
     "WAITING": {"bg": "#F8F9FA", "border": "#E2E8F0", "text": "#718096", "label": "Waiting"},
     "COMPLETED": {"bg": "#E6F4EA", "border": "#A8DAB5", "text": "#137333", "label": "Completed"},
     "NEEDS_ATTENTION": {"bg": "#FEF7E0", "border": "#FAD97C", "text": "#B06000", "label": "Needs Attention"},
+    "SKIPPED": {"bg": "#F1F3F4", "border": "#DADCE0", "text": "#5F6368", "label": "Skipped"},
 }
 
 CUSTOM_CSS = """
@@ -217,6 +218,11 @@ button[kind="secondary"]:hover {
 
 .stage-box.completed {
     border-left: 4px solid #137333;
+}
+
+.stage-box.skipped {
+    border-left: 4px solid #718096;
+    background-color: #FAFAFA;
 }
 
 .stage-box.needs_attention {

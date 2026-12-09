@@ -1,6 +1,6 @@
 # COSIN v3.0 — Implementation Checklist
 
-**Status:** Finalized Workflow A/B architecture implemented. Automated verification: **78 passed, 2 subtests passed** using `.venv312`. Live provider and Ollama behavior depends on runtime network access and configured credentials/models.
+**Status:** The 78-test architecture baseline and Phase-1 108-test result below are historical. Latest full-suite result: **121 tests passed**. Latest live exact-hypothesis audit: `8dc60388538c4e8ca14fd3a81b98750b`; Agent 4 correctly skipped because no valid evidence-linked Agent 2 claims were produced. See the second-phase addendum.
 
 | Task ID | Component & Summary | Existing Files Affected | Expected Changes | Dependencies | Acceptance Criteria | Test Requirements | Status |
 |---|---|---|---|---|---|---|---|
@@ -54,3 +54,36 @@ This section records the repair for the screenshot run `43da6ebe94724996ad4b895a
 - PubChem, DailyMed, PubMed, and Europe PMC return ProxyError through `127.0.0.1:9`; provider availability cannot be claimed until outbound access is restored.
 - Both configured Ollama models executed structured JSON requests successfully. The live research pipeline did not invoke them because it had no retrievable evidence to summarize or adjudicate.
 - Screenshot timings were Agent 1 102,740 ms, Agent 2 66,227 ms, Agent 3 200,016 ms, Agent 4 105,579 ms, total 484.78 s. The new live run measured Agent 1 12,243 ms, Agent 2 0 ms, Agent 3 8,181 ms, total 20,435 ms. These are not directly comparable because the provider and model stages did not run with evidence in the new live run.
+
+## Second-Phase Root Cause Repair and End-to-End Validation (2026-12-09)
+
+This addendum supersedes prior live-validation and current-test-count summaries, while retaining the historical phase-one entries and audit JSON unchanged.
+
+| Area | Status | Implementation and proof | Remaining limitation |
+|---|---|---|---|
+| Agent 2 structured output and summary length | COMPLETED | No summary word-count limit; Ollama is requested to generate until model stop (`num_predict=-1`). Full JSON, schema, evidence-reference, duplicate, run-membership (including empty-package exclusion), and semantic checks; one compact repair attempt; structured evidence-gap fallback with raw output and validation diagnostics. Exact live run exercised both attempts and returned `INSUFFICIENT_EVIDENCE`, not an exception. | Current ChemLLM produced no valid claim for this exact question. The Ollama context window is finite even though the application imposes no summary length/token cap. |
+| Agent 3 status model | PARTIALLY_COMPLETED | Statuses now separate hypothesis search, claim verification, partial completion, unavailable, failed, and skipped-no-claims; tests cover hypothesis-only and per-claim paths. Live exact run says `HYPOTHESIS_SEARCH_COMPLETED` and `SKIPPED_NO_VALID_CLAIMS`. | No valid Agent 2 claims existed, so real per-claim independent searches could not be exercised in this exact run. |
+| Agent 4 execution and scores | PARTIALLY_COMPLETED | Claim-level assessment, citation checks, deterministic Python RS/DS calculation, contradiction handling, audit blockers, and explicit no-claims skip are covered by regression tests. Terminal run state records Agent 4 `skipped`, not `Waiting`. | The live exact run had no valid claims, so no Judge call, RS/DS, or completed scientific audit occurred. No live Judge success is claimed. |
+| Chemical structure rendering | COMPLETED | Literal HTML is rendered as safe text, missing fields are explicit, and structure cards display resolved identifiers/properties. Regression tests pass. | Visual appearance was verified through frontend tests; no separate browser screenshot was captured in this phase. |
+| Related-study chemical properties | COMPLETED | StudyCompoundLink carries current-run PubChem-resolved CID, formula, molecular weight, InChIKey, and SMILES through EvidencePackage/report. Exact live aspirin records carry CID 2244, C9H8O4, 180.16 g/mol, and matching structure identifiers. | No missing property was fabricated. |
+| Knowledge graph provenance | COMPLETED | Removed the `fluorinated_analog_of` edge. Replaced it with source-backed `structurally_similar_to` provenance (PMID 226020); corrected aspirin/triflusal COX seed provenance. Automated tests and the live audit confirm the false edge is absent. | Structural similarity does not establish a fluorinated aspirin derivative or an effect on anti-inflammatory activity. |
+| Literature relevance reporting | COMPLETED | Five ranked live records receive topical classifications in the report, while direct hypothesis coverage remains an independent boolean. Exact run: related fluorination 1, aspirin background 1, other COX research 3, direct exact evidence 0. | Agent 3's two hypothesis-search candidates are separately labeled as candidates, not claim verification. |
+| Exact live hypothesis end-to-end | PARTIALLY_COMPLETED | Real local orchestrator, four live providers, and ChemLLM run completed; exact audit saved at `data/processed/runs/second_phase/8dc60388538c4e8ca14fd3a81b98750b.json`. All provider statuses are `AVAILABLE`; no stage exception; final state safely abstains. | Agent 2 rejected both outputs; Agent 3 claim verification and Agent 4 were correctly skipped. This is not a fully adjudicated live success. |
+| Full regression suite | COMPLETED | ` .\.venv312\Scripts\python.exe -m unittest discover -s tests -p 'test_*.py' `: **121 tests passed**. Existing tests were not deleted or weakened. | The live model's failure to create a valid claim remains visible as an evidence gap, not hidden by a fixture. |
+
+### Current live run details
+
+- Exact input: "Adding a fluorine group to aspirin improves anti-inflammatory activity."
+- Run ID: `8dc60388538c4e8ca14fd3a81b98750b`.
+- Router: Workflow B, aspirin, `CHEMICAL_MODIFICATION`; modification position remains unspecified.
+- Agent 1: 5 records; PubChem, DailyMed, PubMed, Europe PMC all `AVAILABLE`; exact direct evidence not found; coverage `PARTIAL`.
+- Agent 2: first response had repeated evidence refs and irrelevant claims; one compact retry produced unrelated paracetamol/thiazole/COX claims. Both were rejected with raw response and diagnostics retained. No valid claims were accepted.
+- Agent 3: `HYPOTHESIS_SEARCH_COMPLETED`; 2 candidate citations; claim path `SKIPPED_NO_VALID_CLAIMS`.
+- Agent 4: explicitly `skipped` with reason; judgment/audit not run. Final state `ABSTAIN` / `NOT_EVALUABLE`; scores not evaluable.
+- Stage timings: Agent 1 83,874 ms; Agent 2 140,875 ms; Agent 3 6,636 ms; total 231,393 ms.
+
+### Changed files
+
+`agents/chemistry_pharmacology_agent.py`, `agents/judge_agent.py`, `agents/knowledge_agent.py`, `agents/knowledge_graph.py`, `agents/literature_verification_agent.py`, `agents/ollama_client.py`, `agents/orchestrator.py`, `agents/retrieval/source_record.py`, `cosin_app.py`, `ui/report.py`, `ui/structure_view.py`, `ui/theme.py`, `ui/tracker.py`, `tests/test_chemistry_pharmacology_agent.py`, `tests/test_cosin_frontend.py`, `tests/test_knowledge_agent_v2.py`, `tests/test_knowledge_graph_v3.py`, `tests/test_literature_verification_agent.py`, `tests/test_ollama_client.py`, and `tests/test_orchestrator.py`.
+
+**Acceptance boundary:** The exact live pipeline is finished and fails closed as designed. Agent 4 and the complete scientific adjudication remain `PARTIALLY_COMPLETED`, because no valid evidence-linked claim reached them in the genuine live run. They are not marked `COMPLETED` based only on mocked downstream fixtures.

@@ -50,7 +50,7 @@ class ResearchRun:
     judgment: Any
     stage_errors: dict[str, str]
     audit_path: str | None
-    stage_error_details: dict[str, str] = field(default_factory=dict)
+    stage_error_details: dict[str, Any] = field(default_factory=dict)
     stage_timings_ms: dict[str, int] = field(default_factory=dict)
     workflow: str = "B"
     compound_name: str = ""
@@ -176,7 +176,7 @@ class ResearchOrchestrator:
         })
 
         errors: dict[str, str] = {}
-        error_details: dict[str, str] = {}
+        error_details: dict[str, Any] = {}
         workflow_mode = "factual" if router_res.workflow == WORKFLOW_A else "hypothesis"
         execution_path: list[dict[str, Any]] = [
             {"stage": "agent0", "status": "completed", "workflow": router_res.workflow},
@@ -434,7 +434,14 @@ class ResearchOrchestrator:
             except Exception as exc:
                 timings["agent2"] = round((time.perf_counter() - stage_started) * 1000)
                 errors["agent2"] = type(exc).__name__
-                error_details["agent2"] = str(exc)[:500]
+                agent2_detail: dict[str, Any] = {"message": str(exc)[:500]}
+                raw_response = getattr(exc, "raw_response", None)
+                raw_content = getattr(exc, "raw_content", None)
+                if raw_response is not None:
+                    agent2_detail["raw_response"] = _plain(raw_response)
+                if raw_content is not None:
+                    agent2_detail["raw_content"] = raw_content
+                error_details["agent2"] = agent2_detail
                 interpretation = exc
                 execution_path.append({"stage": "agent2", "status": "failed", "error": type(exc).__name__})
                 notify("agent2", "failed", {"error": type(exc).__name__, "message": str(exc)[:500]})
@@ -488,22 +495,24 @@ class ResearchOrchestrator:
                 for claim in agent2_claims
             ]
             verification = {
-                "status": "UNAVAILABLE", "run_id": request_id, "claims": failed_claims,
+                "status": "FAILED", "run_id": request_id, "claims": failed_claims,
                 "claim_searches": failed_claims,
-                "claim_path_status": "UNAVAILABLE" if failed_claims else (
-                    "SKIPPED_AGENT2_FAILURE" if errors.get("agent2") else "NOT_RUN_NO_AGENT2_CLAIMS"
-                ),
+                "claim_path_status": "FAILED" if failed_claims else "SKIPPED_NO_VALID_CLAIMS",
                 "agent2_failure": errors.get("agent2"),
-                "original_hypothesis_search": {"path_type": "ORIGINAL_HYPOTHESIS", "status": "UNAVAILABLE", "run_id": request_id, "records": [], "evidence_ids": []},
+                "original_hypothesis_search": {"path_type": "ORIGINAL_HYPOTHESIS", "status": "FAILED", "run_id": request_id, "records": [], "evidence_ids": []},
                 "counter_evidence_searches": [
-                    {"path_type": "COUNTER_EVIDENCE", "claim_id": claim_id, "status": "UNAVAILABLE", "run_id": request_id, "records": [], "evidence_ids": []}
+                    {"path_type": "COUNTER_EVIDENCE", "claim_id": claim_id, "status": "FAILED", "run_id": request_id, "records": [], "evidence_ids": []}
                     for claim_id in [None, *[item["claim_id"] for item in failed_claims]]
                 ],
                 "warnings": ["Verifier raised an error."],
             }
         timings["agent3"] = round((time.perf_counter() - stage_started) * 1000)
         v_status = verification.get("status", "") if isinstance(verification, dict) else getattr(verification, "status", "")
-        a3_status = "completed" if v_status == "COMPLETED" else ("failed" if v_status == "UNAVAILABLE" else "needs_attention")
+        a3_status = (
+            "completed" if v_status in {"COMPLETED", "CLAIM_VERIFICATION_COMPLETED"}
+            else "failed" if v_status in {"UNAVAILABLE", "FAILED"}
+            else "needs_attention"
+        )
         execution_path.append({"stage": "agent3", "status": a3_status})
         notify("agent3", a3_status, {
             "verification": verification,
@@ -512,7 +521,18 @@ class ResearchOrchestrator:
         })
 
         if not interpretation_completed or not agent2_claims:
-            reason = "Agent 2 did not produce a complete, non-empty claim set; Agent 4 was skipped after independent Agent 3 searches."
+            interpretation_summary = getattr(interpretation, "structured_summary", {}) or {}
+            model_failure = interpretation_summary.get("model_output_failure") if isinstance(interpretation_summary, dict) else None
+            if model_failure:
+                reason = (
+                    "Agent 4 was skipped because Agent 2 could not produce a valid evidence-linked response "
+                    f"after its bounded repair attempt: {model_failure}"
+                )
+            else:
+                reason = (
+                    "Agent 4 was skipped because Agent 2 returned no valid evidence-grounded claims; "
+                    "independent Agent 3 hypothesis and counter-evidence searches were still recorded."
+                )
             execution_path.append({"stage": "agent4", "status": "skipped", "reason": reason})
             notify("agent4", "skipped", {"message": reason})
             final_state = "PARTIAL" if errors.get("agent2") else "ABSTAIN"

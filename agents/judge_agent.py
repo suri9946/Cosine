@@ -105,6 +105,7 @@ _AUDIT_ITEMS = (
     "compound_identity", "modification_or_combination", "experimental_endpoint",
     "experimental_model_species", "study_type", "measured_outcomes", "conclusion_scope",
 )
+_VERIFICATION_COMPLETE_STATUSES = {"COMPLETED", "CLAIM_VERIFICATION_COMPLETED"}
 _AUDIT_STATUSES = {"PASS", "FAIL", "PARTIAL", "NOT_APPLICABLE", "NOT_EVALUABLE"}
 _COMPONENT_STATUSES = {"ASSESSED", "PARTIAL", "NOT_EVALUABLE", "VERIFICATION_UNAVAILABLE", "NOT_APPLICABLE"}
 
@@ -249,7 +250,7 @@ class JudgeAgent:
             status = "NEEDS_MORE_EVIDENCE"
         elif outcomes & {"NEUTRAL", "INSUFFICIENT_EVIDENCE", "NOT_EVALUABLE", "VERIFICATION_UNAVAILABLE"}:
             status = "NEEDS_MORE_EVIDENCE"
-        elif verify_status != "COMPLETED" or provider_errors or verification_gap or audit_blockers:
+        elif verify_status not in _VERIFICATION_COMPLETE_STATUSES or provider_errors or verification_gap or audit_blockers:
             status = "NEEDS_MORE_EVIDENCE"
         elif audit_failures or "PARTIALLY_SUPPORTED" in outcomes:
             status = "NEEDS_REVISION"
@@ -262,7 +263,7 @@ class JudgeAgent:
         reasons = list(dict.fromkeys(reason for result in per_claim_results for reason in result.reasons))
         if audit_blockers:
             reasons.append("Mandatory scientific evidence audit incomplete: " + ", ".join(audit_blockers))
-        if verify_status != "COMPLETED" or provider_errors or verification_gap:
+        if verify_status not in _VERIFICATION_COMPLETE_STATUSES or provider_errors or verification_gap:
             reasons.append("Independent literature verification was partial or unavailable.")
         raw_response = {
             "adjudication_mode": "CLAIM_LEVEL_BOUNDED",
@@ -489,7 +490,7 @@ class JudgeAgent:
         else:
             rs = round(100 * weighted_value / assessed_weight)
             rs_status = (
-                "COMPLETE" if verification_status == "COMPLETED" and not missing and assessed_weight == applicable_weight
+                "COMPLETE" if verification_status in _VERIFICATION_COMPLETE_STATUSES and not missing and assessed_weight == applicable_weight
                 else "PARTIAL"
             )
 
@@ -885,7 +886,7 @@ class JudgeAgent:
             status = "NEEDS_MORE_EVIDENCE"
         elif any(item.scientific_outcome in {"NEUTRAL", "INSUFFICIENT_EVIDENCE", "NOT_EVALUABLE", "VERIFICATION_UNAVAILABLE"} for item in judgments):
             status = "NEEDS_MORE_EVIDENCE"
-        elif verify_status != "COMPLETED" or provider_errors or verification_gap:
+        elif verify_status not in _VERIFICATION_COMPLETE_STATUSES or provider_errors or verification_gap:
             status = "NEEDS_MORE_EVIDENCE"
         elif audit_failures:
             status = "NEEDS_REVISION"
@@ -905,12 +906,12 @@ class JudgeAgent:
             reasons.append("Unresolved MIXED_EVIDENCE blocks approval and is excluded from the DS denominator.")
         if audit_blockers:
             reasons.append("Mandatory scientific evidence audit " + ("failed: " if audit_failures else "incomplete: ") + ", ".join(audit_blockers))
-        if verify_status != "COMPLETED" or provider_errors or verification_gap:
+        if verify_status not in _VERIFICATION_COMPLETE_STATUSES or provider_errors or verification_gap:
             reasons.append("Independent literature verification was partial or unavailable.")
         return JudgeResult(
             status=status, claims=judgments, answer="\n".join(approved_text), reasons=reasons,
             model=response.model, raw_response=response.raw,
             evidence_validation_score=0, answer_relevance_score=0,
             rs_components=list(components_by_id.values()), scientific_audit=audit_items,
-            evidence_gaps=[*audit_blockers, *(("Agent 3 provider coverage incomplete",) if verify_status != "COMPLETED" or provider_errors else ())],
+            evidence_gaps=[*audit_blockers, *(("Agent 3 provider coverage incomplete",) if verify_status not in _VERIFICATION_COMPLETE_STATUSES or provider_errors else ())],
         )
