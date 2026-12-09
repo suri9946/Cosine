@@ -110,12 +110,14 @@ class LiteratureVerificationAgent:
     """Search public indexes conservatively; discovery is not claim validation."""
 
     def __init__(self, *, session: requests.Session | None = None, timeout: tuple[float, float] = (5, 30),
-                 max_results_per_provider: int = 5, min_interval: float | None = None) -> None:
+                 max_results_per_provider: int = 5, min_interval: float | None = None,
+                 counter_evidence_enabled: bool = True) -> None:
         if max_results_per_provider < 1:
             raise ValueError("max_results_per_provider must be positive")
         self.session = session or requests.Session()
         self.timeout = timeout
         self.max_results = max_results_per_provider
+        self.counter_evidence_enabled = bool(counter_evidence_enabled)
         self.api_key = os.getenv("NCBI_API_KEY", "").strip()
         self.email = os.getenv("NCBI_EMAIL", "").strip()
         self.tool = os.getenv("NCBI_TOOL", "COSIN").strip() or "COSIN"
@@ -586,26 +588,28 @@ class LiteratureVerificationAgent:
                 evidence_ids=[str(record.get("evidence_id", "")) for record in records if record.get("evidence_id")],
             ))
 
-            counter_query = self._counter_query(
-                claim_text, compound_name, compound_aliases,
-            )
-            counter_paths.append(self._filter_search_path(self._run_search_path(
-                path_type="COUNTER_EVIDENCE",
-                query=counter_query,
-                run_id=run_id,
-                claim_id=claim_id,
-            ), original_hypothesis, compound_name))
+            if self.counter_evidence_enabled:
+                counter_query = self._counter_query(
+                    claim_text, compound_name, compound_aliases,
+                )
+                counter_paths.append(self._filter_search_path(self._run_search_path(
+                    path_type="COUNTER_EVIDENCE",
+                    query=counter_query,
+                    run_id=run_id,
+                    claim_id=claim_id,
+                ), original_hypothesis, compound_name))
 
         # Always run a counter-evidence search against the researcher's exact
         # hypothesis, including when Agent 2 supplied no claims.
-        hypothesis_counter_query = self._counter_query(
-            original_hypothesis, compound_name, compound_aliases,
-        )
-        counter_paths.insert(0, self._filter_search_path(self._run_search_path(
-            path_type="COUNTER_EVIDENCE",
-            query=hypothesis_counter_query,
-            run_id=run_id,
-        ), original_hypothesis, compound_name))
+        if self.counter_evidence_enabled:
+            hypothesis_counter_query = self._counter_query(
+                original_hypothesis, compound_name, compound_aliases,
+            )
+            counter_paths.insert(0, self._filter_search_path(self._run_search_path(
+                path_type="COUNTER_EVIDENCE",
+                query=hypothesis_counter_query,
+                run_id=run_id,
+            ), original_hypothesis, compound_name))
 
         paths = [hypothesis_path, *claim_results, *counter_paths]
         complete_path_statuses = {"RECORDS_FOUND", "NO_RECORDS", "IRRELEVANT"}
@@ -613,7 +617,7 @@ class LiteratureVerificationAgent:
         if not claim_results:
             if all_unavailable:
                 overall = "UNAVAILABLE"
-            elif all(path.status in complete_path_statuses and not path.provider_errors for path in paths):
+            elif self.counter_evidence_enabled and all(path.status in complete_path_statuses and not path.provider_errors for path in paths):
                 overall = "HYPOTHESIS_SEARCH_COMPLETED"
             else:
                 overall = "PARTIALLY_COMPLETED"
@@ -623,7 +627,10 @@ class LiteratureVerificationAgent:
                 item.status in complete_path_statuses and not item.provider_errors
                 for item in claim_results
             )
-            if all_unavailable:
+            if not self.counter_evidence_enabled:
+                overall = "PARTIALLY_COMPLETED"
+                claim_path_status = "CLAIM_VERIFICATION_COMPLETED" if claim_paths_complete else "PARTIALLY_COMPLETED"
+            elif all_unavailable:
                 overall = "UNAVAILABLE"
                 claim_path_status = "UNAVAILABLE"
             elif claim_paths_complete:
@@ -642,6 +649,7 @@ class LiteratureVerificationAgent:
             warnings=[
                 "Search results are candidate literature records; retrieval alone does not establish support or contradiction.",
                 "Only indexed abstracts/metadata are returned. No full text was downloaded; verify individual reuse terms before any later retrieval.",
+                *([] if self.counter_evidence_enabled else ["Counter-evidence retrieval was disabled by the selected experiment configuration."]),
             ],
             hypothesis_query=hypothesis_path.query,
             hypothesis_records=hypothesis_path.records,

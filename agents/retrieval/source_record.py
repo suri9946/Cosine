@@ -270,6 +270,7 @@ class EvidencePackage:
     retrieved_at: str = ""
     run_id: str = ""
     study_compounds: list["StudyCompoundLink"] = field(default_factory=list)
+    kg_fallback_status: str = "NOT_EVALUATED"
 
 
 @dataclass(frozen=True)

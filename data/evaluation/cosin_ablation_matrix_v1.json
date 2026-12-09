@@ -1,0 +1,16 @@
+{
+  "schema_version": "cosin.ablation-matrix.v1",
+  "status": "CONFIGURATIONS_DEFINED; NO_EXPERIMENTS_RUN",
+  "shared_dataset": "cosin-research-benchmark-v1",
+  "shared_random_seed": 20261209,
+  "variants": [
+    {"id":"single_model_interpretation_baseline","description":"Agent 1 retrieval plus Agent 2 interpretation; independent verification and Judge disabled.","agent0_llm_planning":false,"agent3_independent_verification":false,"agent3_counter_evidence":true,"agent1_kg_fallback":true,"agent4_scientific_judge":false,"executable":true},
+    {"id":"existing_cosin_architecture","description":"Current five-agent architecture with deterministic Agent 0 planning; represents the pre-LLM-planner configuration.","agent0_llm_planning":false,"agent3_independent_verification":true,"agent3_counter_evidence":true,"agent1_kg_fallback":true,"agent4_scientific_judge":true,"executable":true},
+    {"id":"without_agent3","description":"Agent 3 disabled. Agent 4 remains fail-closed and is skipped because independent verification is a prerequisite.","agent0_llm_planning":true,"agent3_independent_verification":false,"agent3_counter_evidence":false,"agent1_kg_fallback":true,"agent4_scientific_judge":true,"executable":true},
+    {"id":"without_contradiction_search","description":"Agent 3 claim and hypothesis searches run without active counter-evidence searches; overall verification remains incomplete and approval is blocked.","agent0_llm_planning":true,"agent3_independent_verification":true,"agent3_counter_evidence":false,"agent1_kg_fallback":true,"agent4_scientific_judge":true,"executable":true},
+    {"id":"without_hybrid_retrieval","description":"Not currently executable: COSIN has no dense or hybrid retrieval implementation to disable.","agent0_llm_planning":true,"agent3_independent_verification":true,"agent3_counter_evidence":true,"agent1_kg_fallback":true,"agent4_scientific_judge":true,"executable":false,"blocking_reason":"Hybrid/dense retrieval has not been implemented or measured."},
+    {"id":"without_knowledge_graph_fallback","description":"Agent 1 does not issue KG-guided fallback searches; direct and related retrieval continue.","agent0_llm_planning":true,"agent3_independent_verification":true,"agent3_counter_evidence":true,"agent1_kg_fallback":false,"agent4_scientific_judge":true,"executable":true},
+    {"id":"without_agent0_llm_planning","description":"Agent 0 uses the deterministic planner while the remaining enabled agents use the same settings as full COSIN.","agent0_llm_planning":false,"agent3_independent_verification":true,"agent3_counter_evidence":true,"agent1_kg_fallback":true,"agent4_scientific_judge":true,"executable":true},
+    {"id":"full_cosin","description":"All currently implemented, enabled components with the validated Agent 0 LLM planning step.","agent0_llm_planning":true,"agent3_independent_verification":true,"agent3_counter_evidence":true,"agent1_kg_fallback":true,"agent4_scientific_judge":true,"executable":true}
+  ]
+}

@@ -4,6 +4,7 @@ Main Streamlit Application Entry Point.
 Desktop-first, light-themed, professional scientific research workspace.
 """
 
+import os
 from typing import Any
 import streamlit as st
 
@@ -33,7 +34,14 @@ st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 def get_system_orchestrator(top_k: int = 5):
     """Instantiate orchestrator and load the local research corpus once."""
     from agents.orchestrator import ResearchOrchestrator
-    orchestrator = ResearchOrchestrator(top_k=top_k)
+    from agents.research_planner import ScientificResearchPlanner
+    planner_enabled = os.getenv("COSIN_AGENT0_PLANNER_ENABLED", "true").strip().casefold() in {
+        "1", "true", "yes", "on",
+    }
+    orchestrator = ResearchOrchestrator(
+        top_k=top_k,
+        planner=ScientificResearchPlanner(enabled=planner_enabled),
+    )
     orchestrator.retriever.load_documents()
     return orchestrator
 

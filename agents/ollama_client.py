@@ -14,8 +14,11 @@ PROJECT_ROOT = __import__("pathlib").Path(__file__).resolve().parents[1]
 load_dotenv(PROJECT_ROOT / ".env", override=False)
 
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
-CHEMLLM_MODEL = "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M"
-JUDGE_MODEL = "llama3.2:3b"
+AGENT0_MODEL = os.getenv("COSIN_AGENT0_MODEL", "llama3.2:3b").strip()
+CHEMLLM_MODEL = os.getenv(
+    "COSIN_AGENT2_MODEL", "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
+).strip()
+JUDGE_MODEL = os.getenv("COSIN_AGENT4_MODEL", "llama3.2:3b").strip()
 
 
 class OllamaError(RuntimeError):
@@ -58,12 +61,16 @@ class OllamaClient:
         *,
         timeout: tuple[float, float] = (5.0, 180.0),
         num_ctx: int = 4096,
+        seed: int | None = None,
         keep_alive: str | int = os.getenv("OLLAMA_KEEP_ALIVE", "15m"),
         session: requests.Session | None = None,
     ) -> None:
         self.base_url = (base_url or OLLAMA_BASE_URL).rstrip("/")
         self.timeout = timeout
         self.num_ctx = num_ctx
+        if seed is not None and (not isinstance(seed, int) or isinstance(seed, bool)):
+            raise ValueError("seed must be an integer or None")
+        self.seed = seed
         self.keep_alive = keep_alive
         self.session = session or requests.Session()
 
@@ -133,6 +140,8 @@ class OllamaClient:
                 "num_predict": max_tokens,
             },
         }
+        if self.seed is not None:
+            payload["options"]["seed"] = self.seed
         if format is not None:
             payload["format"] = format
         response = self._request_json("POST", "/api/chat", json=payload)

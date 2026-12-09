@@ -1,0 +1,37 @@
+{
+  "dataset_id": "cosin-research-benchmark-v1",
+  "schema_version": "cosin.evaluation-dataset.v1",
+  "dataset_status": "UNREVIEWED_SCAFFOLD",
+  "scope": "Versioned query and annotation scaffold. It is not an expert-annotated scientific benchmark and has no ground-truth outcomes.",
+  "annotation_schema": {
+    "annotation_status": "UNREVIEWED | EXPERT_REVIEWED",
+    "expert_annotated": "Boolean; true only after documented domain-expert review.",
+    "expected_workflow": "A | B | null",
+    "expected_entities": "List of reviewed entities | null",
+    "relevant_evidence_ids": "Reviewed relevant stable source IDs | null",
+    "claim_outcomes": "Claim-level reviewed outcomes | null",
+    "expected_final_outcome": "SUPPORTED | PARTIALLY_SUPPORTED | CONTRADICTED | MIXED_EVIDENCE | INSUFFICIENT_EVIDENCE | NOT_EVALUABLE | ABSTAIN | null"
+  },
+  "target_outcome_strata": {
+    "directly_supported": "NOT_POPULATED",
+    "partially_supported": "NOT_POPULATED",
+    "contradicted": "NOT_POPULATED",
+    "mixed_evidence": "NOT_POPULATED",
+    "insufficient_evidence": "NOT_POPULATED",
+    "ambiguous_query": "NOT_EXPERT_ANNOTATED"
+  },
+  "cases": [
+    {"case_id":"Q001","query_class":"factual_lookup","query":"What is the molecular formula of aspirin?","candidate_sources":[],"annotation":{"annotation_status":"UNREVIEWED","expert_annotated":false,"expected_workflow":null,"expected_entities":null,"relevant_evidence_ids":null,"claim_outcomes":null,"expected_final_outcome":null}},
+    {"case_id":"Q002","query_class":"toxicity_lookup","query":"What toxicity and safety information is available for paracetamol?","candidate_sources":[],"annotation":{"annotation_status":"UNREVIEWED","expert_annotated":false,"expected_workflow":null,"expected_entities":null,"relevant_evidence_ids":null,"claim_outcomes":null,"expected_final_outcome":null}},
+    {"case_id":"Q003","query_class":"compound_comparison","query":"Compare aspirin and triflusal for anti-inflammatory activity.","candidate_sources":[],"annotation":{"annotation_status":"UNREVIEWED","expert_annotated":false,"expected_workflow":null,"expected_entities":null,"relevant_evidence_ids":null,"claim_outcomes":null,"expected_final_outcome":null}},
+    {"case_id":"Q004","query_class":"drug_combination","query":"If aspirin is combined with ibuprofen, does it reduce antiplatelet effect?","candidate_sources":[],"annotation":{"annotation_status":"UNREVIEWED","expert_annotated":false,"expected_workflow":null,"expected_entities":null,"relevant_evidence_ids":null,"claim_outcomes":null,"expected_final_outcome":null}},
+    {"case_id":"Q005","query_class":"mechanistic_hypothesis","query":"Ibuprofen inhibits prostaglandin synthesis via COX-2.","candidate_sources":[],"annotation":{"annotation_status":"UNREVIEWED","expert_annotated":false,"expected_workflow":null,"expected_entities":null,"relevant_evidence_ids":null,"claim_outcomes":null,"expected_final_outcome":null}},
+    {"case_id":"Q006","query_class":"chemical_modification_hypothesis","query":"Adding a fluorine group to aspirin improves anti-inflammatory activity.","candidate_sources":[{"source_key":"pmid:30734682","provider":"PubMed","pmid":"30734682","doi":null,"title":"The Effects of Trifluoromethylated Derivatives on Prostaglandin E2 and Thromboxane A2 Production in Human Leukemic U937 Macrophages.","source_url":"https://pubmed.ncbi.nlm.nih.gov/30734682/","retrieval_audit_run_id":"8dc60388538c4e8ca14fd3a81b98750b","candidate_only":true,"relevance_annotation":null},{"source_key":"pmid:9572314","provider":"PubMed","pmid":"9572314","doi":null,"title":"Mechanism of action of nonsteroidal anti-inflammatory drugs.","source_url":"https://pubmed.ncbi.nlm.nih.gov/9572314/","retrieval_audit_run_id":"8dc60388538c4e8ca14fd3a81b98750b","candidate_only":true,"relevance_annotation":null},{"source_key":"pmid:11826407","provider":"PubMed","pmid":"11826407","doi":null,"title":"Absence of nuclear factor kappaB inhibition by NSAIDs in hepatocytes.","source_url":"https://pubmed.ncbi.nlm.nih.gov/11826407/","retrieval_audit_run_id":"8dc60388538c4e8ca14fd3a81b98750b","candidate_only":true,"relevance_annotation":null}],"annotation":{"annotation_status":"UNREVIEWED","expert_annotated":false,"expected_workflow":null,"expected_entities":null,"relevant_evidence_ids":null,"claim_outcomes":null,"expected_final_outcome":null}},
+    {"case_id":"Q007","query_class":"formulation_hypothesis","query":"Adding mannitol to a paracetamol formulation improves dissolution.","candidate_sources":[],"annotation":{"annotation_status":"UNREVIEWED","expert_annotated":false,"expected_workflow":null,"expected_entities":null,"relevant_evidence_ids":null,"claim_outcomes":null,"expected_final_outcome":null}},
+    {"case_id":"Q008","query_class":"safety_mechanism","query":"How does paracetamol cause liver toxicity in overdose?","candidate_sources":[],"annotation":{"annotation_status":"UNREVIEWED","expert_annotated":false,"expected_workflow":null,"expected_entities":null,"relevant_evidence_ids":null,"claim_outcomes":null,"expected_final_outcome":null}},
+    {"case_id":"Q009","query_class":"ambiguous_query","query":"Tell me about clinical outcomes.","candidate_sources":[],"annotation":{"annotation_status":"UNREVIEWED","expert_annotated":false,"expected_workflow":null,"expected_entities":null,"relevant_evidence_ids":null,"claim_outcomes":null,"expected_final_outcome":null}},
+    {"case_id":"Q010","query_class":"insufficient_evidence_question","query":"Does the available evidence establish that paracetamol binds the human TRPV1 receptor?","candidate_sources":[],"annotation":{"annotation_status":"UNREVIEWED","expert_annotated":false,"expected_workflow":null,"expected_entities":null,"relevant_evidence_ids":null,"claim_outcomes":null,"expected_final_outcome":null}},
+    {"case_id":"Q011","query_class":"endpoint_specific_hypothesis","query":"Does aspirin's anti-inflammatory effect differ between human macrophages and a clinical population?","candidate_sources":[],"annotation":{"annotation_status":"UNREVIEWED","expert_annotated":false,"expected_workflow":null,"expected_entities":null,"relevant_evidence_ids":null,"claim_outcomes":null,"expected_final_outcome":null}},
+    {"case_id":"Q012","query_class":"multi_compound_comparison","query":"Compare paracetamol and ibuprofen for analgesic effect and gastrointestinal safety.","candidate_sources":[],"annotation":{"annotation_status":"UNREVIEWED","expert_annotated":false,"expected_workflow":null,"expected_entities":null,"relevant_evidence_ids":null,"claim_outcomes":null,"expected_final_outcome":null}}
+  ]
+}

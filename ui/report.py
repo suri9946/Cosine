@@ -253,6 +253,20 @@ def render_scientific_report(result: Any) -> None:
         )
 
     # =========================================================================
+    if isinstance(router_result, dict) and isinstance(router_result.get("research_plan"), dict):
+        research_plan = router_result["research_plan"]
+        with st.expander("Agent 0 validated research plan", expanded=False):
+            st.caption(
+                f"Schema {research_plan.get('schema_version', 'unknown')} · "
+                f"{research_plan.get('planner_status', 'unknown')} · "
+                f"Model {research_plan.get('model') or 'deterministic router'}"
+            )
+            st.json(research_plan, expanded=False)
+    run_config = _val(result, "experiment_config", {}) or {}
+    if run_config:
+        with st.expander("Model and experiment configuration", expanded=False):
+            st.json(run_config, expanded=False)
+
     # WORKFLOW A — RESEARCH ASSISTANT
     # =========================================================================
     if workflow == "A":
@@ -422,6 +436,9 @@ def render_scientific_report(result: Any) -> None:
         st.caption(f"Inspect all {len(graph_edges)} traversed provenance edges in the **Knowledge Graph & Entities** tab.")
     else:
         st.markdown("*Knowledge graph fallback was not triggered or no paths were required.*")
+    kg_status = _val(ev_pkg, "kg_fallback_status", "")
+    if kg_status:
+        st.caption(f"Knowledge graph fallback status: `{kg_status}`")
 
     st.markdown("#### 8. Agent 2 Scientific Evidence Summary")
     if summary_12:

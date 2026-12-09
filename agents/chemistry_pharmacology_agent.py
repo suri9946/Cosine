@@ -11,6 +11,9 @@ from typing import Any, Mapping, Sequence
 from agents.ollama_client import CHEMLLM_MODEL, OllamaClient
 
 
+AGENT2_PROMPT_VERSION = "agent2_evidence_interpretation_v1"
+
+
 class Agent2OutputInvalid(ValueError):
     """The model response did not satisfy Agent 2's evidence contract."""
 

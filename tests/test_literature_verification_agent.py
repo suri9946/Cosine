@@ -112,6 +112,19 @@ class Agent3Tests(unittest.TestCase):
         self.assertEqual(agent._search_pubmed.call_count, 2)
         self.assertEqual(agent._search_europe_pmc.call_count, 2)
 
+    def test_counter_evidence_ablation_is_partial_and_does_not_report_absence(self):
+        agent = self.make_agent()
+        agent.counter_evidence_enabled = False
+
+        result = agent.verify(handoff())
+
+        self.assertEqual(result.status, "PARTIALLY_COMPLETED")
+        self.assertEqual(result.claim_path_status, "SKIPPED_NO_VALID_CLAIMS")
+        self.assertEqual(result.counter_evidence_searches, [])
+        self.assertTrue(any("disabled" in warning.casefold() for warning in result.warnings))
+        self.assertEqual(agent._search_pubmed.call_count, 1)
+        self.assertEqual(agent._search_europe_pmc.call_count, 1)
+
     def test_agent2_failure_keeps_hypothesis_search_separate_from_claim_verification(self):
         agent = self.make_agent(pubmed=[record()], europe=[record()])
         result = agent.verify(handoff(agent2_failure="Agent2OutputInvalid"))

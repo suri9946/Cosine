@@ -13,6 +13,52 @@ from agents.retrieval.source_record import SourceRecord
 
 
 class KnowledgeAgentV2Tests(unittest.TestCase):
+    def test_planned_concepts_extend_related_search_without_promoting_direct_coverage(self):
+        mock_lit = MagicMock()
+        mock_lit._search_pubmed.return_value = []
+        mock_lit._search_europe_pmc.return_value = []
+        fake_pubchem = {"found": False, "status": "NOT_FOUND", "compound_name": "aspirin"}
+        fake_dailymed = {"label_status": "EMPTY_RESULTS", "drug_name": "aspirin"}
+        router_result = {
+            "compounds": ["aspirin"],
+            "proposed_effects": [],
+            "targets_pathways": [],
+            "excipients": [],
+            "proposed_modification": None,
+            "research_plan": {"retrieval_concepts": ["patient group"]},
+        }
+        agent = KnowledgeAgent(literature_agent=mock_lit, top_k=5)
+
+        with patch("agents.knowledge_agent.lookup_compound", return_value=fake_pubchem), \
+             patch("agents.knowledge_agent.get_drug_label", return_value=fake_dailymed):
+            result = agent.retrieve(
+                "Could aspirin response matter?", "aspirin", intent_type="HYPOTHESIS_TEST",
+                workflow=WORKFLOW_B, router_result=router_result, run_id="planner-query-test",
+            )
+
+        queries = [str(call.args[0]) for call in mock_lit._search_pubmed.call_args_list]
+        self.assertTrue(any('"aspirin" AND "patient group"' in query for query in queries))
+        self.assertFalse(result.evidence_package.coverage.direct_evidence_found)
+
+    def test_kg_ablation_is_explicit_and_does_not_run_graph_fallback(self):
+        mock_lit = MagicMock()
+        mock_lit._search_pubmed.return_value = []
+        mock_lit._search_europe_pmc.return_value = []
+        agent = KnowledgeAgent(literature_agent=mock_lit, top_k=5, enable_kg_fallback=False)
+        fake_pubchem = {"found": False, "status": "NOT_FOUND", "compound_name": "aspirin"}
+        fake_dailymed = {"label_status": "EMPTY_RESULTS", "drug_name": "aspirin"}
+
+        with patch("agents.knowledge_agent.lookup_compound", return_value=fake_pubchem), \
+             patch("agents.knowledge_agent.get_drug_label", return_value=fake_dailymed):
+            result = agent.retrieve(
+                "Adding fluorine to aspirin improves anti-inflammatory activity.",
+                "aspirin", workflow=WORKFLOW_B,
+            )
+
+        self.assertFalse(result.evidence_package.coverage.graph_fallback_triggered)
+        self.assertEqual(result.evidence_package.kg_fallback_status, "DISABLED_BY_EXPERIMENT")
+        self.assertEqual(result.evidence_package.kg_guided_studies, [])
+
     def test_orchestrator_selects_deduplicates_ranks_and_isolates_failures(self):
         mock_lit = MagicMock()
         mock_lit._search_pubmed.return_value = [

@@ -1,6 +1,6 @@
 # COSIN v3.0 — Implementation Checklist
 
-**Status:** The 78-test architecture baseline and Phase-1 108-test result below are historical. Latest full-suite result: **121 tests passed**. Latest live exact-hypothesis audit: `8dc60388538c4e8ca14fd3a81b98750b`; Agent 4 correctly skipped because no valid evidence-linked Agent 2 claims were produced. See the second-phase addendum.
+**Status:** The 78-test architecture baseline, Phase-1 108-test result, second-phase 121-test result, and initial master-directive 143-test result below are historical. Latest full-suite result: **145 tests passed**. Latest live exact-hypothesis audit: `8dc60388538c4e8ca14fd3a81b98750b`; Agent 4 correctly skipped because no valid evidence-linked Agent 2 claims were produced. See the second-phase and master-directive addenda.
 
 | Task ID | Component & Summary | Existing Files Affected | Expected Changes | Dependencies | Acceptance Criteria | Test Requirements | Status |
 |---|---|---|---|---|---|---|---|
@@ -87,3 +87,31 @@ This addendum supersedes prior live-validation and current-test-count summaries,
 `agents/chemistry_pharmacology_agent.py`, `agents/judge_agent.py`, `agents/knowledge_agent.py`, `agents/knowledge_graph.py`, `agents/literature_verification_agent.py`, `agents/ollama_client.py`, `agents/orchestrator.py`, `agents/retrieval/source_record.py`, `cosin_app.py`, `ui/report.py`, `ui/structure_view.py`, `ui/theme.py`, `ui/tracker.py`, `tests/test_chemistry_pharmacology_agent.py`, `tests/test_cosin_frontend.py`, `tests/test_knowledge_agent_v2.py`, `tests/test_knowledge_graph_v3.py`, `tests/test_literature_verification_agent.py`, `tests/test_ollama_client.py`, and `tests/test_orchestrator.py`.
 
 **Acceptance boundary:** The exact live pipeline is finished and fails closed as designed. Agent 4 and the complete scientific adjudication remain `PARTIALLY_COMPLETED`, because no valid evidence-linked claim reached them in the genuine live run. They are not marked `COMPLETED` based only on mocked downstream fixtures.
+
+## Master Engineering Directive Validation (2026-12-09)
+
+This addendum records the current implementation and the separate live smoke checks. Historical audits and earlier test counts above are retained unchanged.
+
+| Requirement | Status | Current proof and boundary |
+|---|---|---|
+| Existing five-agent/two-workflow architecture | IMPLEMENTED AND TESTED | Workflow A remains Agent 0 + Agent 1; live Q001 selected Workflow A and had no Agent 2/3/4 outputs. Workflow B continues through interpretation and independent search when possible. |
+| Agent 0 research planning | IMPLEMENTED AND TESTED | Strict versioned Pydantic plan; deterministic router remains authoritative for workflow and extracted identity/modification fields; two-attempt structured generation and deterministic fallback are recorded. Workflow B live planner check returned a validated plan. |
+| Agent 1 source retrieval/provenance | IMPLEMENTED AND TESTED; LIVE PROVIDERS BLOCKED IN THIS CHECK | Provider outcomes are kept distinct. This environment's Q001 and Q006 checks returned proxy `ERROR` for PubChem/DailyMed and, for Q006, PubMed/Europe PMC. No failure is counted as scientific no-evidence. Dense/hybrid retrieval and reranking remain NOT IMPLEMENTED. |
+| Agent 2 source-grounded interpretation | IMPLEMENTED AND REGRESSION TESTED; NOT EXERCISED IN LATEST LIVE SMOKE | Summary has no application word-count/token cap; generation and the compact recovery call use `max_tokens=-1`. The runtime context is finite. The latest Q006 run had no eligible source passages, so Agent 2 was skipped; earlier live exact-hypothesis run exercised ChemLLM and preserved rejected output/diagnostics. |
+| Agent 3 independent verification | IMPLEMENTED AND TESTED; LIVE PROVIDERS BLOCKED IN LATEST SMOKE | Q006 ran the independent hypothesis search path and retained provider failures; per-claim verification could not run because no valid Agent 2 claims existed. |
+| Agent 4 claim-level judge and audit | IMPLEMENTED AND MOCK-TESTED; LIVE NOT REACHED | Fail-closed claim-level review, deterministic RS/DS, and mandatory audit are regression-tested. Latest live run correctly did not create a Judge result without valid claims and independent evidence. |
+| Run isolation, audit, and execution config | IMPLEMENTED AND TESTED | New plan/run schema, model/prompt/ablation metadata, applied Ollama sampler seed, stage timings and unique evaluation folders. Live smoke run IDs: `761b1680852b413b972cb5c2baa23620` (Q001/A) and `061666d06d3f4c00a516ed9ceed57692` (Q006/B). Existing historical audits were not edited. |
+| Evaluation and metrics | FRAMEWORK IMPLEMENTED; SCIENTIFIC PERFORMANCE NOT EVALUABLE | 12-case versioned scaffold is explicitly unreviewed. Dataset validation rejects unreviewed gold labels; for later expert-labelled cases, runner computes available routing/entity/retrieval/outcome/abstention metrics. Claim/citation metrics, calibration, cost, inter-rater agreement, paired statistics, and expert labels remain unavailable or unimplemented. |
+| Ablations | CONTROLS IMPLEMENTED; COMPARATIVE EXPERIMENT NOT RUN | Agent 0/3/counter-evidence/KG/Agent 4 toggles are testable. Q001 and Q006 were individual full-COSIN smoke executions, not a paired comparison. Hybrid retrieval is absent and its ablation is blocked. |
+| UI and report | IMPLEMENTED AND REGRESSION TESTED | Report exposes the Agent 0 plan, model/experiment config, KG status, source records, findings and limitations. No new browser screenshot was captured in this phase. |
+| Automated suite | IMPLEMENTED AND TESTED | `.\.venv312\Scripts\python.exe -m unittest discover -s tests -p 'test_*.py'` — **145 tests passed**. |
+
+### Latest live smoke executions
+
+- Q001 — `What is the molecular formula of aspirin?`: Workflow A, `NEEDS_MORE_EVIDENCE`; PubChem and DailyMed both returned proxy `ERROR`. Agent 2/3/4 were not invoked. Run ID `761b1680852b413b972cb5c2baa23620`; audit is inside `data/processed/evaluations/cosin-research-benchmark-v1_full_cosin_20261209T163735Z_926f1a87/runs/`.
+- Q006 — `Adding a fluorine group to aspirin improves anti-inflammatory activity.`: Workflow B, final `ABSTAIN` / `NOT_EVALUABLE`; all four live literature/identity providers returned proxy `ERROR`. Agent 1 recorded the failures, Agent 2 had no eligible evidence and did not run, Agent 3 attempted the independent hypothesis path but providers failed, and Agent 4 was skipped. Run ID `061666d06d3f4c00a516ed9ceed57692`; audit is inside `data/processed/evaluations/cosin-research-benchmark-v1_full_cosin_20261209T163747Z_9e003d6d/runs/`.
+- Both are operational smoke checks only, not scientific benchmark results. They used unique output folders and did not overwrite the prior exact-hypothesis audit.
+
+### Remaining publication work
+
+Obtain domain-expert-reviewed annotations and source passage gold labels; implement/measure dense or hybrid retrieval before enabling its ablation; exercise Agent 2/Agent 3 claim verification/Agent 4 on live validated evidence; add claim/citation metrics, calibration, resource/cost accounting, inter-rater agreement and paired significance analysis; then run a pre-registered, leakage-aware comparative evaluation. The system is not scientifically validated or paper-ready based on these software checks.

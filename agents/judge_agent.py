@@ -101,6 +101,7 @@ _RS_WEIGHTS = {
     "claim_finding_correspondence": 15,
 }
 RS_METHOD_VERSION = "agent4_alignment_v1"
+JUDGE_PROMPT_VERSION = "agent4_claim_adjudication_v1"
 _AUDIT_ITEMS = (
     "compound_identity", "modification_or_combination", "experimental_endpoint",
     "experimental_model_species", "study_type", "measured_outcomes", "conclusion_scope",

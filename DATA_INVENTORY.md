@@ -45,6 +45,13 @@ Agent 1 now indexes 123 extracted PDF/TXT/XML documents plus five derived chemic
 
 Any further source acquisition should be targeted to the category gaps and follow recorded license/access checks. No additional research source was downloaded during Agent 1 implementation, and no bulk collection or unlicensed content was redistributed. Source coverage remains partial, not comprehensive.
 
+## Evaluation scaffolds (added 2026-12-09)
+
+- `data/evaluation/cosin_research_benchmark_v1.json` is a 12-query, multi-topic annotation scaffold. All expected outcomes, relevant evidence IDs, and claim labels are null; every case is explicitly `UNREVIEWED` and `expert_annotated: false`.
+- Three PubMed citations in the chemical-modification case are candidate records from the preserved historical live run `8dc60388538c4e8ca14fd3a81b98750b`. They are marked candidate-only with no relevance annotation. They are not gold sources and do not establish support or contradiction.
+- `data/evaluation/cosin_ablation_matrix_v1.json` defines the runnable and blocked experiment configurations. No outputs or scientific scores were added by defining the matrix.
+- `agents.run_research_benchmark` writes live output to a new timestamped/unique directory under `data/processed/evaluations/`; it does not replace the existing retrieval evaluation files or historical run records.
+
 
 ## System evaluation artifacts (not research sources)
 

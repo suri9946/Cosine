@@ -5,6 +5,7 @@ scikit-learn==1.9.1
 langchain-core==1.7.0
 requests==2.34.2
 python-dotenv==1.2.4
+pydantic==2.14.1
 rdkit==2026.9.1
 Pillow==13.0.0
 streamlit==1.66.1

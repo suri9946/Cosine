@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 
 WORKFLOW_A = "A"  # Research Assistant (factual/chemical/toxicity lookup, no Ollama)
 WORKFLOW_B = "B"  # Research Investigation (full multi-agent verification)
+ROUTER_VERSION = "agent0_deterministic_router_v3"
 
 INTENT_COMPOUND_LOOKUP = "COMPOUND_LOOKUP"
 INTENT_TOXICITY_LOOKUP = "TOXICITY_LOOKUP"

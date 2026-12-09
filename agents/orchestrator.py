@@ -12,10 +12,11 @@ from typing import Any
 
 from agents.agent0_router import WORKFLOW_A, route_query
 from agents.contracts import Agent3Input, Agent4Input
-from agents.chemistry_pharmacology_agent import ChemistryPharmacologyAgent, InterpretationResult
-from agents.judge_agent import JudgeAgent, RS_METHOD_VERSION
+from agents.chemistry_pharmacology_agent import AGENT2_PROMPT_VERSION, ChemistryPharmacologyAgent, InterpretationResult
+from agents.judge_agent import JUDGE_PROMPT_VERSION, JudgeAgent, RS_METHOD_VERSION
 from agents.knowledge_agent import KnowledgeAgent
 from agents.literature_verification_agent import LiteratureVerificationAgent
+from agents.research_planner import ScientificResearchPlanner
 from agents.retrieval.source_record import EvidenceCoverage, EvidencePackage, SourceRecord, canonical_evidence_dict
 
 
@@ -35,6 +36,12 @@ def _plain(value: Any) -> Any:
     if isinstance(value, (str, int, float, bool)) or value is None:
         return value
     return str(value)
+
+
+def _config_value(value: Any, name: str, default: Any = None) -> Any:
+    """Keep experiment metadata JSON-safe when tests inject dynamic mocks."""
+    candidate = getattr(value, name, default)
+    return candidate if isinstance(candidate, (str, int, float, bool)) or candidate is None else default
 
 
 @dataclass(frozen=True)
@@ -84,6 +91,7 @@ class ResearchRun:
     scientific_audit: list[dict[str, Any]] = field(default_factory=list)
     verification_coverage: dict[str, Any] = field(default_factory=dict)
     evidence_gaps: list[str] = field(default_factory=list)
+    experiment_config: dict[str, Any] = field(default_factory=dict)
 
 
 def _format_workflow_a_answer(compound_name: str, compound_data: dict[str, Any], dailymed_data: dict[str, Any]) -> str:
@@ -122,11 +130,69 @@ class ResearchOrchestrator:
                  interpreter: ChemistryPharmacologyAgent | None = None,
                  verifier: LiteratureVerificationAgent | None = None,
                  judge: JudgeAgent | None = None,
-                 *, audit_dir: Path | str | None = None, top_k: int = 8) -> None:
-        self.retriever = retriever or KnowledgeAgent(top_k=top_k)
+                 *, audit_dir: Path | str | None = None, top_k: int = 8,
+                 planner: ScientificResearchPlanner | None = None,
+                 enable_agent3: bool = True, enable_agent4: bool = True,
+                 enable_counter_evidence: bool = True,
+                 enable_kg_fallback: bool = True,
+                 random_seed: int | None = None) -> None:
+        self.retriever = retriever or KnowledgeAgent(top_k=top_k, enable_kg_fallback=enable_kg_fallback)
+        if retriever is not None and hasattr(self.retriever, "enable_kg_fallback"):
+            self.retriever.enable_kg_fallback = bool(enable_kg_fallback)
         self.interpreter = interpreter or ChemistryPharmacologyAgent()
-        self.verifier = verifier or LiteratureVerificationAgent()
+        self.verifier = verifier or LiteratureVerificationAgent(counter_evidence_enabled=enable_counter_evidence)
+        if verifier is not None and hasattr(self.verifier, "counter_evidence_enabled"):
+            self.verifier.counter_evidence_enabled = bool(enable_counter_evidence)
         self.judge = judge or JudgeAgent()
+        # Direct orchestrator users and tests retain the fast deterministic route
+        # unless they explicitly supply an enabled planner. The application opts
+        # into the configured local model through get_system_orchestrator().
+        self.planner = planner or ScientificResearchPlanner(enabled=False)
+        self.enable_agent3 = bool(enable_agent3)
+        self.enable_agent4 = bool(enable_agent4)
+        if random_seed is not None and (not isinstance(random_seed, int) or isinstance(random_seed, bool)):
+            raise ValueError("random_seed must be an integer or None")
+        self.random_seed = random_seed
+        if random_seed is not None:
+            for component in (self.planner, self.interpreter, self.judge):
+                client = getattr(component, "client", None)
+                if client is not None and hasattr(client, "seed"):
+                    client.seed = random_seed
+        planner_generation = getattr(self.planner, "generation_config", {})
+        if not isinstance(planner_generation, dict):
+            planner_generation = {}
+        self.experiment_config = {
+            "random_seed": self.random_seed,
+            "agent0_llm_planning": bool(self.planner.enabled),
+            "agent1_kg_fallback": bool(getattr(self.retriever, "enable_kg_fallback", enable_kg_fallback)),
+            "agent3_independent_verification": self.enable_agent3,
+            "agent3_counter_evidence": bool(getattr(self.verifier, "counter_evidence_enabled", enable_counter_evidence)),
+            "agent4_scientific_judge": self.enable_agent4,
+            "models": {
+                "agent0": {
+                    "configured_model": self.planner.model,
+                    "prompt_template_version": self.planner.prompt_version if hasattr(self.planner, "prompt_version") else "agent0_additive_planner_v2",
+                    "planning_policy": "selective_additive_v1",
+                    "generation": planner_generation,
+                },
+                "agent2": {
+                    "configured_model": _config_value(self.interpreter, "model", ""),
+                    "prompt_template_version": AGENT2_PROMPT_VERSION,
+                    "temperature": 0.0,
+                    "num_ctx": _config_value(self.interpreter, "num_ctx"),
+                    "max_tokens": _config_value(self.interpreter, "max_tokens"),
+                    "recovery_max_tokens": _config_value(self.interpreter, "recovery_max_tokens"),
+                },
+                "agent4": {
+                    "configured_model": _config_value(self.judge, "model", ""),
+                    "prompt_template_version": JUDGE_PROMPT_VERSION,
+                    "score_method": _config_value(self.judge, "method_version", RS_METHOD_VERSION),
+                    "temperature": 0.0,
+                    "num_ctx": _config_value(getattr(self.judge, "client", None), "num_ctx"),
+                    "max_tokens": _config_value(self.judge, "max_tokens"),
+                },
+            },
+        }
         self.audit_dir = Path(audit_dir) if audit_dir else PROJECT_ROOT / "data" / "processed" / "runs"
         self.top_k = top_k
 
@@ -137,7 +203,11 @@ class ResearchOrchestrator:
 
         def finish(run: ResearchRun) -> ResearchRun:
             timings["total"] = round((time.perf_counter() - run_started) * 1000)
-            return self._audit(replace(run, stage_timings_ms=dict(timings)))
+            return self._audit(replace(
+                run,
+                stage_timings_ms=dict(timings),
+                experiment_config=dict(self.experiment_config),
+            ))
 
         def notify(stage: str, status: str, details: Any = None) -> None:
             if callable(on_progress):
@@ -156,9 +226,15 @@ class ResearchOrchestrator:
         # Stage 0 — Rule-based Intent Detection & Routing (no Ollama)
         s0_start = time.perf_counter()
         notify("agent0", "running", {"stage_name": "Intent Detection & Routing"})
+        route_start = time.perf_counter()
         router_res = route_query(question)
+        timings["agent0_router"] = round((time.perf_counter() - route_start) * 1000)
+        planner_start = time.perf_counter()
+        plan = self.planner.plan(question, router_res, run_id=request_id)
+        timings["agent0_planner"] = round((time.perf_counter() - planner_start) * 1000)
         timings["agent0"] = round((time.perf_counter() - s0_start) * 1000)
         router_dict = asdict(router_res)
+        router_dict["research_plan"] = plan.model_dump(mode="json")
         if router_res.workflow not in {"A", "B"}:
             notify("agent0", "failed", {"error": "invalid workflow route"})
             return finish(ResearchRun(
@@ -172,7 +248,10 @@ class ResearchOrchestrator:
             "compound_name": router_res.compound_name,
             "intent_type": router_res.intent_type,
             "is_ambiguous": router_res.is_ambiguous,
+            "research_plan": plan.model_dump(mode="json"),
             "timing_ms": timings["agent0"],
+            "router_timing_ms": timings["agent0_router"],
+            "planner_timing_ms": timings["agent0_planner"],
         })
 
         errors: dict[str, str] = {}
@@ -466,19 +545,40 @@ class ResearchOrchestrator:
             synonyms = list(compound_data.get("synonyms") or [])
             if evidence_package_obj is None:
                 raise ValueError("Workflow B requires an Agent 1 EvidencePackage")
-            agent3_input = Agent3Input(
-                run_id=request_id,
-                original_hypothesis=question,
-                evidence_package=evidence_package_obj,
-                agent2_summary=agent2_summary,
-                agent2_claims=agent2_claims,
-                agent2_failure=errors.get("agent2"),
-            )
-            verification = self.verifier.verify(
-                agent3_input,
-                compound_name=common_kwargs["compound_name"],
-                compound_aliases=synonyms,
-            )
+            if self.enable_agent3:
+                agent3_input = Agent3Input(
+                    run_id=request_id,
+                    original_hypothesis=question,
+                    evidence_package=evidence_package_obj,
+                    agent2_summary=agent2_summary,
+                    agent2_claims=agent2_claims,
+                    agent2_failure=errors.get("agent2"),
+                )
+                verification = self.verifier.verify(
+                    agent3_input,
+                    compound_name=common_kwargs["compound_name"],
+                    compound_aliases=synonyms,
+                )
+            else:
+                skipped_claims = [
+                    {"claim_id": str(_plain(claim).get("claim_id", "")),
+                     "status": "SKIPPED_ABLATION", "run_id": request_id,
+                     "records": [], "evidence_ids": []}
+                    for claim in agent2_claims
+                ]
+                verification = {
+                    "status": "SKIPPED_ABLATION",
+                    "run_id": request_id,
+                    "claims": skipped_claims,
+                    "claim_searches": skipped_claims,
+                    "claim_path_status": "SKIPPED_ABLATION",
+                    "original_hypothesis_search": {
+                        "path_type": "ORIGINAL_HYPOTHESIS", "status": "SKIPPED_ABLATION",
+                        "run_id": request_id, "records": [], "evidence_ids": [],
+                    },
+                    "counter_evidence_searches": [],
+                    "warnings": ["Agent 3 was disabled by the selected experiment configuration."],
+                }
             verification_run_id = (verification.get("run_id", "") if isinstance(verification, dict)
                                    else getattr(verification, "run_id", ""))
             if verification_run_id and verification_run_id != request_id:
@@ -509,6 +609,7 @@ class ResearchOrchestrator:
         timings["agent3"] = round((time.perf_counter() - stage_started) * 1000)
         v_status = verification.get("status", "") if isinstance(verification, dict) else getattr(verification, "status", "")
         a3_status = (
+            "skipped" if not self.enable_agent3 else
             "completed" if v_status in {"COMPLETED", "CLAIM_VERIFICATION_COMPLETED"}
             else "failed" if v_status in {"UNAVAILABLE", "FAILED"}
             else "needs_attention"
@@ -520,10 +621,15 @@ class ResearchOrchestrator:
             "timing_ms": timings["agent3"],
         })
 
-        if not interpretation_completed or not agent2_claims:
+        if (not self.enable_agent3 or not self.enable_agent4
+                or not interpretation_completed or not agent2_claims):
             interpretation_summary = getattr(interpretation, "structured_summary", {}) or {}
             model_failure = interpretation_summary.get("model_output_failure") if isinstance(interpretation_summary, dict) else None
-            if model_failure:
+            if not self.enable_agent3:
+                reason = "Agent 4 was skipped because Agent 3 independent verification was disabled by the selected experiment configuration."
+            elif not self.enable_agent4:
+                reason = "Agent 4 was disabled by the selected experiment configuration."
+            elif model_failure:
                 reason = (
                     "Agent 4 was skipped because Agent 2 could not produce a valid evidence-linked response "
                     f"after its bounded repair attempt: {model_failure}"
@@ -698,6 +804,7 @@ class ResearchOrchestrator:
                     strip_large_images(item)
         strip_large_images(payload.get("evidence_package"))
         payload["created_at"] = datetime.now(timezone.utc).isoformat()
+        payload["schema_version"] = "cosin.research-run.v1"
         payload["audit_path"] = str(path)
         temporary = path.with_suffix(".tmp")
         temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")

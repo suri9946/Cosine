@@ -113,10 +113,12 @@ class KnowledgeAgent:
         literature_agent: LiteratureVerificationAgent | None = None,
         kg_engine: KnowledgeGraphEngine | None = None,
         top_k: int = DEFAULT_TOP_K,
+        enable_kg_fallback: bool = True,
     ) -> None:
         self._literature_agent = literature_agent or LiteratureVerificationAgent(max_results_per_provider=5)
         self._kg_engine = kg_engine
         self.top_k = top_k
+        self.enable_kg_fallback = bool(enable_kg_fallback)
         self._last_retrieval: RetrievalResult | None = None
 
     def load_documents(self) -> None:
@@ -658,6 +660,10 @@ class KnowledgeAgent:
         targets_pathways = list(router_dict.get("targets_pathways") or [])
         excipients = list(router_dict.get("excipients") or [])
         proposed_mod = router_dict.get("proposed_modification")
+        plan = router_dict.get("research_plan") or {}
+        planned_retrieval_concepts = (
+            list(plan.get("retrieval_concepts") or []) if isinstance(plan, dict) else []
+        )
 
         selected = self._select_sources(question, intent_type, workflow)
         use_pm = "pubmed" in selected
@@ -780,7 +786,8 @@ class KnowledgeAgent:
         graph_paths: list[list[str]] = []
         graph_edges = []
         kg_triggered = False
-        if workflow != WORKFLOW_A and (use_pm or use_epmc) and pre_cov.sufficiency_status != "SUFFICIENT":
+        if (self.enable_kg_fallback and workflow != WORKFLOW_A and (use_pm or use_epmc)
+                and pre_cov.sufficiency_status != "SUFFICIENT"):
             kg_queries, graph_paths, graph_edges = kg.discover_fallback_queries(
                 compounds,
                 targets_pathways,
@@ -804,6 +811,14 @@ class KnowledgeAgent:
         # the earlier direct-evidence coverage assessment appear adequate.
         if workflow != WORKFLOW_A and (use_pm or use_epmc):
             related_terms = list(dict.fromkeys([*targets_pathways[:2], *endpoints[:4]]))
+            existing_terms = {str(term).casefold() for term in related_terms}
+            planned_extras = [
+                str(term).strip() for term in planned_retrieval_concepts
+                if str(term).strip()
+                and str(term).casefold() not in existing_terms
+                and str(term).casefold() not in {str(comp).casefold() for comp in compounds}
+            ][:2]
+            related_terms.extend(planned_extras)
             if not related_terms:
                 related_terms = [term for term in self._tokenize(question) if term not in {c.lower() for c in compounds}][:2]
             for term in related_terms:
@@ -828,6 +843,18 @@ class KnowledgeAgent:
         # Preserve the coverage gate result computed before KG and similar-work
         # retrieval so secondary records cannot retroactively imply direct adequacy.
         final_cov = replace(pre_cov, graph_fallback_triggered=kg_triggered)
+        if workflow == WORKFLOW_A:
+            kg_fallback_status = "SKIPPED_WORKFLOW_A"
+        elif not self.enable_kg_fallback and pre_cov.sufficiency_status != "SUFFICIENT":
+            kg_fallback_status = "DISABLED_BY_EXPERIMENT"
+        elif not (use_pm or use_epmc) and pre_cov.sufficiency_status != "SUFFICIENT":
+            kg_fallback_status = "SKIPPED_NO_LITERATURE_PROVIDER"
+        elif kg_triggered:
+            kg_fallback_status = "TRIGGERED"
+        elif pre_cov.sufficiency_status == "SUFFICIENT":
+            kg_fallback_status = "NOT_NEEDED"
+        else:
+            kg_fallback_status = "NO_GRAPH_QUERY"
 
         if run_id:
             ranked = [replace(record, run_id=run_id) for record in ranked]
@@ -945,6 +972,7 @@ class KnowledgeAgent:
             retrieved_at=datetime.now(timezone.utc).isoformat(),
             run_id=run_id,
             study_compounds=study_compounds,
+            kg_fallback_status=kg_fallback_status,
         )
 
         result = RetrievalResult(

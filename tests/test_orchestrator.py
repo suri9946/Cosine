@@ -17,6 +17,13 @@ CLAIM = {"claim_id": "a2-1", "text": "Claim.", "claim_type": "finding", "evidenc
 
 
 class OrchestratorTests(unittest.TestCase):
+    def test_experiment_seed_is_applied_to_all_local_model_clients(self):
+        orchestrator = ResearchOrchestrator(random_seed=20261209)
+        self.assertEqual(orchestrator.planner.client.seed, 20261209)
+        self.assertEqual(orchestrator.interpreter.client.seed, 20261209)
+        self.assertEqual(orchestrator.judge.client.seed, 20261209)
+        self.assertEqual(orchestrator.experiment_config["random_seed"], 20261209)
+
     @classmethod
     def setUpClass(cls):
         AUDIT_DIR.mkdir(parents=True, exist_ok=True)
@@ -46,10 +53,15 @@ class OrchestratorTests(unittest.TestCase):
         orchestrator, _, interpreter, verifier, judge = self.setup_pipeline(AUDIT_DIR)
         result = orchestrator.run("question")
         self.assertEqual(result.status, "APPROVED")
-        self.assertEqual(set(result.stage_timings_ms), {"agent0", "agent1", "agent2", "agent3", "agent4", "total"})
+        self.assertEqual(
+            set(result.stage_timings_ms),
+            {"agent0", "agent0_router", "agent0_planner", "agent1", "agent2", "agent3", "agent4", "total"},
+        )
         self.assertTrue(Path(result.audit_path).is_file())
         payload = json.loads(Path(result.audit_path).read_text(encoding="utf-8"))
         self.assertEqual(payload["question"], "question")
+        self.assertEqual(payload["router_result"]["research_plan"]["run_id"], result.request_id)
+        self.assertEqual(payload["experiment_config"]["agent3_independent_verification"], True)
         self.assertEqual(payload["stage_timings_ms"], result.stage_timings_ms)
         self.assertEqual(payload["interpretation"]["raw_response"], {"model": "m"})
         interpreter.interpret.assert_called_once()
@@ -142,6 +154,33 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(len(audited["verification"]["claim_searches"]), 1)
         self.assertEqual(len(audited["verification"]["counter_evidence_searches"]), 1)
         self.assertEqual(audited["score_breakdown"]["method"], "agent4_alignment_v1")
+
+    def test_agent3_ablation_skips_judge_and_is_recorded(self):
+        retriever = Mock()
+        retriever.search.return_value = EVIDENCE
+        retriever.assess_evidence.return_value = ASSESSMENT
+        interpreter = Mock()
+        interpreter.interpret.return_value = SimpleNamespace(
+            status="COMPLETED", claims=[CLAIM], structured_summary={"summary_text": "Draft."},
+        )
+        verifier = Mock()
+        judge = Mock()
+        orchestrator = ResearchOrchestrator(
+            retriever, interpreter, verifier, judge, audit_dir=AUDIT_DIR,
+            enable_agent3=False, enable_agent4=False,
+        )
+
+        result = orchestrator.run("How does aspirin work?")
+
+        self.assertEqual(result.status, "ABSTAIN")
+        self.assertEqual(result.verification["status"], "SKIPPED_ABLATION")
+        self.assertEqual(result.experiment_config["agent3_independent_verification"], False)
+        verifier.verify.assert_not_called()
+        judge.evaluate.assert_not_called()
+        self.assertEqual(
+            [item["status"] for item in result.execution_path if item["stage"] in {"agent3", "agent4"}],
+            ["skipped", "skipped"],
+        )
 
     def test_workflow_a_never_invokes_agents_2_3_4(self):
         orchestrator, retriever, interpreter, verifier, judge = self.setup_pipeline(AUDIT_DIR)

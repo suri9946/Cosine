@@ -64,6 +64,19 @@ class OllamaClientTests(unittest.TestCase):
         client.chat(CHEMLLM_MODEL, [{"role": "user", "content": "structured"}], num_ctx=6144)
         self.assertEqual(session.request.call_args_list[-1].kwargs["json"]["options"]["num_ctx"], 6144)
 
+    def test_chat_applies_configured_random_seed(self):
+        session = Mock()
+        session.request.side_effect = [
+            Response({"models": [{"name": JUDGE_MODEL}]}),
+            Response({"model": JUDGE_MODEL, "message": {"content": "{}"}, "done": True}),
+        ]
+        OllamaClient(session=session, seed=20261209).chat(
+            JUDGE_MODEL, [{"role": "user", "content": "structured"}],
+        )
+        self.assertEqual(session.request.call_args_list[-1].kwargs["json"]["options"]["seed"], 20261209)
+        with self.assertRaises(ValueError):
+            OllamaClient(session=Mock(), seed=True)
+
     def test_chat_allows_generation_until_model_stop_for_unbounded_summary(self):
         session = Mock()
         session.request.side_effect = [
