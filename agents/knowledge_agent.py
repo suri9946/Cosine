@@ -13,6 +13,7 @@ from __future__ import annotations
 import logging
 import re
 import time
+import uuid
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Any, Callable, Sequence
@@ -114,7 +115,11 @@ class KnowledgeAgent:
         kg_engine: KnowledgeGraphEngine | None = None,
         top_k: int = DEFAULT_TOP_K,
         enable_kg_fallback: bool = True,
+        research_agent: Any = None,
     ) -> None:
+        # ``research_agent`` is the ChemLLM tool-using Agent 1 (Workflow B). Workflow A and
+        # callers that do not configure one keep the deterministic retrieval path.
+        self.research_agent = research_agent
         self._literature_agent = literature_agent or LiteratureVerificationAgent(max_results_per_provider=5)
         self._kg_engine = kg_engine
         self.top_k = top_k
@@ -244,7 +249,24 @@ class KnowledgeAgent:
         top_k: int | None = None,
         run_id: str = "",
     ) -> RetrievalResult:
-        """Workflow B entry point; full direct-first evidence preparation."""
+        """Workflow B entry point.
+
+        With a configured ChemLLM research agent (and a validated Agent 0 query object) the
+        autonomous tool loop runs; otherwise the deterministic direct-first path is used.
+        """
+        router_dict = (
+            router_result if isinstance(router_result, dict)
+            else vars(router_result) if router_result is not None else {}
+        )
+        research_query = router_dict.get("research_query")
+        if self.research_agent is not None and research_query:
+            result = self.research_agent.run(
+                question, research_query=research_query, run_id=run_id or uuid.uuid4().hex,
+                workflow="B", intent_type=intent_type, top_k=top_k or self.top_k,
+                router_extraction=router_dict,
+            )
+            self._last_retrieval = result
+            return result
         return self.retrieve(
             question, compound_name=compound_name, intent_type=intent_type,
             workflow="B", router_result=router_result, top_k=top_k, run_id=run_id,
@@ -660,10 +682,6 @@ class KnowledgeAgent:
         targets_pathways = list(router_dict.get("targets_pathways") or [])
         excipients = list(router_dict.get("excipients") or [])
         proposed_mod = router_dict.get("proposed_modification")
-        plan = router_dict.get("research_plan") or {}
-        planned_retrieval_concepts = (
-            list(plan.get("retrieval_concepts") or []) if isinstance(plan, dict) else []
-        )
 
         selected = self._select_sources(question, intent_type, workflow)
         use_pm = "pubmed" in selected
@@ -811,14 +829,6 @@ class KnowledgeAgent:
         # the earlier direct-evidence coverage assessment appear adequate.
         if workflow != WORKFLOW_A and (use_pm or use_epmc):
             related_terms = list(dict.fromkeys([*targets_pathways[:2], *endpoints[:4]]))
-            existing_terms = {str(term).casefold() for term in related_terms}
-            planned_extras = [
-                str(term).strip() for term in planned_retrieval_concepts
-                if str(term).strip()
-                and str(term).casefold() not in existing_terms
-                and str(term).casefold() not in {str(comp).casefold() for comp in compounds}
-            ][:2]
-            related_terms.extend(planned_extras)
             if not related_terms:
                 related_terms = [term for term in self._tokenize(question) if term not in {c.lower() for c in compounds}][:2]
             for term in related_terms:
@@ -1052,9 +1062,15 @@ class KnowledgeAgent:
                 "evidence_count": 0,
             }
         providers = sorted({str(item.get("provider", "unknown")) for item in evidence})
-        return {
+        assessment = {
             "status": "RETRIEVAL_RELEVANT_REVIEW_REQUIRED",
             "reason": f"Retrieved {len(evidence)} ranked source record(s) from {', '.join(providers)}.",
             "evidence_count": len(evidence),
             "providers": providers,
         }
+        package = getattr(self._last_retrieval, "evidence_package", None)
+        if package is not None:
+            coverage = package.coverage
+            assessment["coverage_status"] = coverage.sufficiency_status
+            assessment["coverage_controller"] = coverage.controller_version or "legacy"
+        return assessment

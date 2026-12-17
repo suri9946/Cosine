@@ -21,8 +21,7 @@ from agents.evaluation_metrics import (
     classification_metrics,
     retrieval_metrics,
 )
-from agents.ollama_client import AGENT0_MODEL, CHEMLLM_MODEL, JUDGE_MODEL
-from agents.research_planner import ScientificResearchPlanner
+from agents.ollama_client import CHEMLLM_MODEL, JUDGE_MODEL
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -184,7 +183,7 @@ def _prediction(run: Any, case: dict[str, Any]) -> dict[str, Any]:
         "final_status": run.status,
         "scientific_verdict": run.scientific_verdict,
         "administrative_decision": run.administrative_decision,
-        "research_plan": (run.router_result or {}).get("research_plan"),
+        "research_query": (run.router_result or {}).get("research_query"),
         "evidence_ids": [
             str(item.get("record_id") or item.get("evidence_id") or "")
             for item in (run.source_records or []) if isinstance(item, dict)
@@ -233,8 +232,8 @@ def _compute_metrics(cases: list[dict[str, Any]], predictions: list[dict[str, An
         expected = case["annotation"].get("expected_entities")
         if expected is None:
             continue
-        plan = by_id[case["case_id"]].get("research_plan") or {}
-        predicted_entities = plan.get("compounds", []) if isinstance(plan, dict) else []
+        query_object = by_id[case["case_id"]].get("research_query") or {}
+        predicted_entities = query_object.get("requested_compounds", []) if isinstance(query_object, dict) else []
         entity_gold.append({str(value).strip().casefold() for value in expected if str(value).strip()})
         entity_predicted.append({str(value).strip().casefold() for value in predicted_entities if str(value).strip()})
     if entity_gold:
@@ -322,10 +321,8 @@ def run_cases(
 
     from agents.orchestrator import ResearchOrchestrator
 
-    planner = ScientificResearchPlanner(enabled=bool(ablation["agent0_llm_planning"]))
     orchestrator = ResearchOrchestrator(
         audit_dir=destination / "runs",
-        planner=planner,
         enable_agent3=bool(ablation["agent3_independent_verification"]),
         enable_agent4=bool(ablation["agent4_scientific_judge"]),
         enable_counter_evidence=bool(ablation["agent3_counter_evidence"]),
@@ -342,7 +339,7 @@ def run_cases(
         "dataset_schema_version": dataset["schema_version"],
         "dataset_status": dataset.get("dataset_status"),
         "ablation": ablation,
-        "models": {"agent0": AGENT0_MODEL, "agent2": CHEMLLM_MODEL, "agent4": JUDGE_MODEL},
+        "models": {"agent0": "deterministic (no model)", "agent1": CHEMLLM_MODEL, "agent2": CHEMLLM_MODEL, "agent4": JUDGE_MODEL},
         "created_at": datetime.now(timezone.utc).isoformat(),
         "case_count": len(cases),
         "metrics_status": "EXPERT_ANNOTATION_METRICS" if any(

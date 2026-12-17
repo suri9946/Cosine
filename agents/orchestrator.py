@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 import uuid
 from dataclasses import asdict, dataclass, field, fields, is_dataclass, replace
@@ -10,14 +11,23 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from agents.agent0_router import WORKFLOW_A, route_query
+from agents.agent0_router import ROUTER_VERSION, WORKFLOW_A, route_query
+from agents.agent1_research_agent import AGENT1_PROMPT_VERSION, ToolUsingResearchAgent
+from agents.agent1_tools import TOOL_REGISTRY_VERSION, ToolBudgets
 from agents.contracts import Agent3Input, Agent4Input
 from agents.chemistry_pharmacology_agent import AGENT2_PROMPT_VERSION, ChemistryPharmacologyAgent, InterpretationResult
 from agents.judge_agent import JUDGE_PROMPT_VERSION, JudgeAgent, RS_METHOD_VERSION
 from agents.knowledge_agent import KnowledgeAgent
 from agents.literature_verification_agent import LiteratureVerificationAgent
-from agents.research_planner import ScientificResearchPlanner
-from agents.retrieval.source_record import EvidenceCoverage, EvidencePackage, SourceRecord, canonical_evidence_dict
+from agents.model_runtime import ChemLLMRuntime, SerializedOllamaClient
+from agents.retrieval.source_record import (
+    EvidenceCoverage,
+    EvidencePackage,
+    SourceRecord,
+    canonical_evidence_dict,
+    package_for_interpretation,
+    verify_frozen,
+)
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -131,49 +141,71 @@ class ResearchOrchestrator:
                  verifier: LiteratureVerificationAgent | None = None,
                  judge: JudgeAgent | None = None,
                  *, audit_dir: Path | str | None = None, top_k: int = 8,
-                 planner: ScientificResearchPlanner | None = None,
+                 llm_runtime: ChemLLMRuntime | None = None,
                  enable_agent3: bool = True, enable_agent4: bool = True,
                  enable_counter_evidence: bool = True,
                  enable_kg_fallback: bool = True,
                  random_seed: int | None = None) -> None:
-        self.retriever = retriever or KnowledgeAgent(top_k=top_k, enable_kg_fallback=enable_kg_fallback)
+        # One shared, serialized ChemLLM runtime: Agent 1 (retrieval tools) and Agent 2
+        # (interpretation, no tools) use the same model through independent sessions.
+        self.llm = llm_runtime or ChemLLMRuntime(SerializedOllamaClient())
+        self.retriever = retriever or KnowledgeAgent(
+            top_k=top_k, enable_kg_fallback=enable_kg_fallback,
+            research_agent=ToolUsingResearchAgent(self.llm, enable_kg=enable_kg_fallback, top_k=top_k),
+        )
         if retriever is not None and hasattr(self.retriever, "enable_kg_fallback"):
             self.retriever.enable_kg_fallback = bool(enable_kg_fallback)
-        self.interpreter = interpreter or ChemistryPharmacologyAgent()
+        research_agent = getattr(self.retriever, "research_agent", None)
+        if not isinstance(research_agent, ToolUsingResearchAgent):
+            research_agent = None
+        else:
+            research_agent.enable_kg = bool(enable_kg_fallback)
+        # Bounded generation: ChemLLM-7B can fall into a repetition loop on structured output; an unbounded
+        # request then runs until the HTTP read timeout and the whole stage fails. A cap turns that into a
+        # detectable truncation that Agent 2's repair attempt and validation already handle.
+        agent2_cap = int(os.getenv("COSIN_AGENT2_MAX_TOKENS", "2048") or 2048)
+        agent2_repair_cap = int(os.getenv("COSIN_AGENT2_RECOVERY_MAX_TOKENS", "1024") or 1024)
+        self.interpreter = interpreter or ChemistryPharmacologyAgent(
+            client=self.llm.client, model=self.llm.model, max_tokens=agent2_cap, recovery_max_tokens=agent2_repair_cap,
+        )
         self.verifier = verifier or LiteratureVerificationAgent(counter_evidence_enabled=enable_counter_evidence)
         if verifier is not None and hasattr(self.verifier, "counter_evidence_enabled"):
             self.verifier.counter_evidence_enabled = bool(enable_counter_evidence)
         self.judge = judge or JudgeAgent()
-        # Direct orchestrator users and tests retain the fast deterministic route
-        # unless they explicitly supply an enabled planner. The application opts
-        # into the configured local model through get_system_orchestrator().
-        self.planner = planner or ScientificResearchPlanner(enabled=False)
         self.enable_agent3 = bool(enable_agent3)
         self.enable_agent4 = bool(enable_agent4)
         if random_seed is not None and (not isinstance(random_seed, int) or isinstance(random_seed, bool)):
             raise ValueError("random_seed must be an integer or None")
         self.random_seed = random_seed
         if random_seed is not None:
-            for component in (self.planner, self.interpreter, self.judge):
+            for component in (self.llm, self.interpreter, self.judge):
                 client = getattr(component, "client", None)
                 if client is not None and hasattr(client, "seed"):
                     client.seed = random_seed
-        planner_generation = getattr(self.planner, "generation_config", {})
-        if not isinstance(planner_generation, dict):
-            planner_generation = {}
+        agent1_budgets = getattr(research_agent, "budgets", None)
         self.experiment_config = {
             "random_seed": self.random_seed,
-            "agent0_llm_planning": bool(self.planner.enabled),
+            "agent0_llm_planning": False,
+            "agent0_deterministic": True,
+            "agent1_chemllm_tool_loop": research_agent is not None,
             "agent1_kg_fallback": bool(getattr(self.retriever, "enable_kg_fallback", enable_kg_fallback)),
             "agent3_independent_verification": self.enable_agent3,
             "agent3_counter_evidence": bool(getattr(self.verifier, "counter_evidence_enabled", enable_counter_evidence)),
             "agent4_scientific_judge": self.enable_agent4,
             "models": {
                 "agent0": {
-                    "configured_model": self.planner.model,
-                    "prompt_template_version": self.planner.prompt_version if hasattr(self.planner, "prompt_version") else "agent0_additive_planner_v2",
-                    "planning_policy": "selective_additive_v1",
-                    "generation": planner_generation,
+                    "configured_model": None,
+                    "deterministic": True,
+                    "router_version": ROUTER_VERSION,
+                },
+                "agent1": {
+                    "configured_model": _config_value(self.llm, "model", ""),
+                    "prompt_template_version": AGENT1_PROMPT_VERSION,
+                    "tool_registry_version": TOOL_REGISTRY_VERSION,
+                    "shared_model_with_agent2": True,
+                    "serialized_inference": bool(getattr(self.llm.client, "serialize", False)),
+                    "budgets": ({k: getattr(agent1_budgets, k) for k in agent1_budgets.__dataclass_fields__}
+                                if agent1_budgets is not None else None),
                 },
                 "agent2": {
                     "configured_model": _config_value(self.interpreter, "model", ""),
@@ -229,12 +261,8 @@ class ResearchOrchestrator:
         route_start = time.perf_counter()
         router_res = route_query(question)
         timings["agent0_router"] = round((time.perf_counter() - route_start) * 1000)
-        planner_start = time.perf_counter()
-        plan = self.planner.plan(question, router_res, run_id=request_id)
-        timings["agent0_planner"] = round((time.perf_counter() - planner_start) * 1000)
         timings["agent0"] = round((time.perf_counter() - s0_start) * 1000)
         router_dict = asdict(router_res)
-        router_dict["research_plan"] = plan.model_dump(mode="json")
         if router_res.workflow not in {"A", "B"}:
             notify("agent0", "failed", {"error": "invalid workflow route"})
             return finish(ResearchRun(
@@ -248,10 +276,9 @@ class ResearchOrchestrator:
             "compound_name": router_res.compound_name,
             "intent_type": router_res.intent_type,
             "is_ambiguous": router_res.is_ambiguous,
-            "research_plan": plan.model_dump(mode="json"),
+            "research_query": router_dict.get("research_query"),
             "timing_ms": timings["agent0"],
             "router_timing_ms": timings["agent0_router"],
-            "planner_timing_ms": timings["agent0_planner"],
         })
 
         errors: dict[str, str] = {}
@@ -396,6 +423,16 @@ class ResearchOrchestrator:
             ))
 
         timings["agent1"] = round((time.perf_counter() - stage_started) * 1000)
+        if (isinstance(evidence_package_obj, EvidencePackage) and evidence_package_obj.frozen_digest
+                and not verify_frozen(evidence_package_obj)):
+            error_details["agent1"] = "EvidencePackage failed its integrity check before Agent 2."
+            notify("agent1", "failed", {"error": "EvidencePackageIntegrityError"})
+            return finish(ResearchRun(
+                request_id, question, "ABSTAIN", "", {"status": "RETRIEVAL_FAILED"}, [],
+                None, None, None, {"agent1": "EvidencePackageIntegrityError"}, None,
+                stage_error_details=error_details, workflow=router_res.workflow,
+                compound_name=router_res.compound_name, router_result=router_dict, intent_type=router_res.intent_type,
+            ))
         a1_status = "completed" if assessment.get("status") == "RETRIEVAL_RELEVANT_REVIEW_REQUIRED" else "needs_attention"
         execution_path.append({"stage": "agent1", "status": a1_status, "mode": workflow_mode})
         notify("agent1", a1_status, {
@@ -463,7 +500,9 @@ class ResearchOrchestrator:
                     compound_name=common_kwargs["compound_name"],
                     compound_names=common_kwargs["compounds"],
                     compound_smiles=common_kwargs["compound_smiles"],
-                    evidence_package=evidence_package_obj,
+                    # Agent 2 gets an independent deep copy with Agent 1's plan and tool history removed.
+                    evidence_package=(package_for_interpretation(evidence_package_obj)
+                                      if isinstance(evidence_package_obj, EvidencePackage) else evidence_package_obj),
                     run_id=request_id,
                 )
                 retrieval_sufficient = bool(evidence) and assessment_status not in {
@@ -536,6 +575,10 @@ class ResearchOrchestrator:
             else None
         )
 
+        if (isinstance(evidence_package_obj, EvidencePackage) and evidence_package_obj.frozen_digest
+                and not verify_frozen(evidence_package_obj)):
+            errors["evidence_package"] = "EvidencePackageMutatedDuringAgent2"
+            error_details["evidence_package"] = "Frozen EvidencePackage changed while Agent 2 ran."
         stage_started = time.perf_counter()
         notify("agent3", "running", {
             "stage_name": "Scientific Literature Verification",
@@ -737,6 +780,10 @@ class ResearchOrchestrator:
                 interpretation, verification, exc, errors, None, **common_kwargs,
             ))
         timings["agent4"] = round((time.perf_counter() - stage_started) * 1000)
+        if (isinstance(evidence_package_obj, EvidencePackage) and evidence_package_obj.frozen_digest
+                and not verify_frozen(evidence_package_obj) and "evidence_package" not in errors):
+            errors["evidence_package"] = "EvidencePackageMutatedDuringReview"
+            error_details["evidence_package"] = "Frozen EvidencePackage changed during Agents 2-4."
         final_status = judgment.status
         execution_path.append({"stage": "agent4", "status": "completed"})
         if errors or final_status not in {"APPROVED", "APPROVED_WITH_LIMITATIONS"}:

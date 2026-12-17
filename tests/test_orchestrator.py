@@ -19,7 +19,8 @@ CLAIM = {"claim_id": "a2-1", "text": "Claim.", "claim_type": "finding", "evidenc
 class OrchestratorTests(unittest.TestCase):
     def test_experiment_seed_is_applied_to_all_local_model_clients(self):
         orchestrator = ResearchOrchestrator(random_seed=20261209)
-        self.assertEqual(orchestrator.planner.client.seed, 20261209)
+        self.assertEqual(orchestrator.llm.client.seed, 20261209)
+        self.assertIs(orchestrator.llm.client, orchestrator.interpreter.client)  # one shared ChemLLM client
         self.assertEqual(orchestrator.interpreter.client.seed, 20261209)
         self.assertEqual(orchestrator.judge.client.seed, 20261209)
         self.assertEqual(orchestrator.experiment_config["random_seed"], 20261209)
@@ -55,12 +56,14 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(result.status, "APPROVED")
         self.assertEqual(
             set(result.stage_timings_ms),
-            {"agent0", "agent0_router", "agent0_planner", "agent1", "agent2", "agent3", "agent4", "total"},
+            {"agent0", "agent0_router", "agent1", "agent2", "agent3", "agent4", "total"},
         )
         self.assertTrue(Path(result.audit_path).is_file())
         payload = json.loads(Path(result.audit_path).read_text(encoding="utf-8"))
         self.assertEqual(payload["question"], "question")
-        self.assertEqual(payload["router_result"]["research_plan"]["run_id"], result.request_id)
+        self.assertEqual(payload["router_result"]["research_query"]["schema_version"], "cosin.research-query.v1")
+        self.assertNotIn("research_plan", payload["router_result"])
+        self.assertFalse(payload["experiment_config"]["agent0_llm_planning"])
         self.assertEqual(payload["experiment_config"]["agent3_independent_verification"], True)
         self.assertEqual(payload["stage_timings_ms"], result.stage_timings_ms)
         self.assertEqual(payload["interpretation"]["raw_response"], {"model": "m"})

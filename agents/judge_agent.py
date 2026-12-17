@@ -10,6 +10,7 @@ from typing import Any, Mapping, Sequence
 
 from agents.ollama_client import JUDGE_MODEL, OllamaClient, OllamaError
 from agents.contracts import Agent4Input
+from agents.judge_scoring import SCORING_VERSION, audit_items as _deterministic_audit, score_claims
 from agents.retrieval.source_record import canonical_evidence_dict
 
 
@@ -101,6 +102,7 @@ _RS_WEIGHTS = {
     "claim_finding_correspondence": 15,
 }
 RS_METHOD_VERSION = "agent4_alignment_v1"
+RS_UNDOCUMENTED_MODIFICATION_CAP = 50
 JUDGE_PROMPT_VERSION = "agent4_claim_adjudication_v1"
 _AUDIT_ITEMS = (
     "compound_identity", "modification_or_combination", "experimental_endpoint",
@@ -141,6 +143,68 @@ _SCHEMA: dict[str, Any] = {
 
 _PATHWAY_ERROR = re.compile(r"\b(?:AMPA|APABA)\b", re.I)
 _NAPQI = re.compile(r"\b(?:NAPQI|toxic metabolite|metabolism|metabolite)\b", re.I)
+
+
+def _claims_for_scoring(claims: Sequence[Any]) -> list[dict[str, Any]]:
+    result: list[dict[str, Any]] = []
+    for claim in claims:
+        result.append(dict(claim) if isinstance(claim, Mapping) else {k: v for k, v in vars(claim).items() if not k.startswith("_")})
+    return result
+
+
+def _scope_for_audit(question: str, router_extraction: Mapping[str, Any] | None, compound_name: str) -> dict[str, Any]:
+    from agents.judge_scoring import query_scope
+    return query_scope(question, router_extraction, compound_name)
+
+
+def compare_agent1_agent3(handoff: Agent4Input) -> dict[str, Any]:
+    """Deterministic, per-claim comparison of the evidence Agent 1 supplied with what Agent 3 found independently.
+
+    Informational only: it feeds the Judge's context and the audit trail and does not change the RS/DS formulas or any
+    approval gate.
+    """
+    checks = {str(_field(c, "claim_id", "")): c for c in (_field(handoff.agent3_findings, "agent1_evidence_checks", []) or [])}
+    searches = {str(_field(c, "claim_id", "")): c for c in (_field(handoff.agent3_findings, "claims", []) or [])}
+    counters: dict[str, list[Any]] = {}
+    for path in (_field(handoff.agent3_findings, "counter_evidence_searches", []) or []):
+        counters.setdefault(str(_field(path, "claim_id", "") or ""), []).append(path)
+    rows: list[dict[str, Any]] = []
+    for claim in handoff.agent2_claims:
+        claim_id = str(_field(claim, "claim_id", ""))
+        agent1_ids = [str(e) for e in (_field(claim, "evidence_ids", []) or [])]
+        check = checks.get(claim_id) or {}
+        search = searches.get(claim_id)
+        records = list(_field(search, "records", []) or []) if search is not None else []
+        agent3_ids = [str(_field(r, "evidence_id", "") or _field(r, "record_id", "")) for r in records]
+        supporting = len(_field(search, "supporting_records", []) or []) if search is not None else 0
+        contradicting = len(_field(search, "contradicting_records", []) or []) if search is not None else 0
+        counter_records = sum(len(_field(p, "records", []) or []) for p in counters.get(claim_id, []))
+        grounded = check.get("status")
+        if grounded in {None, "NO_CITED_EVIDENCE", "NOT_GROUNDED"}:
+            outcome = "AGENT1_EVIDENCE_NOT_GROUNDED"
+        elif search is None or str(_field(search, "status", "")) in {"UNAVAILABLE", "TIMEOUT", "FAILED"}:
+            outcome = "AGENT3_UNAVAILABLE"
+        elif contradicting and not supporting:
+            outcome = "AGENT3_CONTRADICTS"
+        elif supporting and contradicting:
+            outcome = "MIXED"
+        elif supporting:
+            outcome = "CORROBORATED_BY_AGENT3"
+        else:
+            outcome = "AGENT1_ONLY_NO_INDEPENDENT_SUPPORT"
+        rows.append({
+            "claim_id": claim_id, "outcome": outcome,
+            "agent1_cited_evidence_ids": agent1_ids, "agent1_grounding": grounded or "NOT_CHECKED",
+            "agent3_independent_record_ids": agent3_ids,
+            "shared_evidence_ids": sorted(set(agent1_ids) & set(agent3_ids)),
+            "agent3_supporting": supporting, "agent3_contradicting": contradicting,
+            "agent3_counter_evidence_records": counter_records,
+        })
+    tally: dict[str, int] = {}
+    for row in rows:
+        tally[row["outcome"]] = tally.get(row["outcome"], 0) + 1
+    return {"method": "agent1_vs_agent3_comparison_v1", "claims": rows, "outcome_counts": tally,
+            "note": "Operational comparison of Agent 1 evidence with Agent 3 independent retrieval; not a probability of truth."}
 
 
 def _field(value: Any, name: str, default: Any = None) -> Any:
@@ -293,6 +357,7 @@ class JudgeAgent:
     ) -> JudgeResult:
         handoff: Agent4Input | None = question if isinstance(question, Agent4Input) else None
         package_context: dict[str, Any] | None = None
+        scoring_state: dict[str, Any] = {}
 
         def with_scores(result: JudgeResult) -> JudgeResult:
             if handoff is None:
@@ -300,6 +365,39 @@ class JudgeAgent:
             rs, ds, breakdown = self._calculate_rs_ds(
                 handoff, result.claims, result.rs_components or [],
             )
+            breakdown["evidence_comparison"] = compare_agent1_agent3(handoff)
+            scored = scoring_state.get("scored")
+            claims_out = result.claims
+            evs_overall, ars_overall = result.evidence_validation_score, result.answer_relevance_score
+            if scored:
+                claims_out = [
+                    replace(j, evidence_validation_score=scored["claims"][j.claim_id]["evs"],
+                            answer_relevance_score=scored["claims"][j.claim_id]["ars"], ars_status="SCORED")
+                    if j.claim_id in scored["claims"] else j
+                    for j in result.claims
+                ]
+                covered = [scored["claims"][j.claim_id] for j in result.claims if j.claim_id in scored["claims"]]
+                if covered:
+                    evs_overall = round(sum(c["evs"] for c in covered) / len(covered))
+                    ars_overall = round(sum(c["ars"] for c in covered) / len(covered))
+                breakdown["evs_ars"] = {
+                    "method": SCORING_VERSION, "evs": evs_overall, "ars": ars_overall,
+                    "claims": {cid: {k: c[k] for k in ("evs", "evs_components", "evs_cap", "ars", "ars_components",
+                                                        "ars_cap", "agent3", "grounded_ids")}
+                               for cid, c in scored["claims"].items()},
+                    "interpretation": "EVS: how well each claim is validated by Agent 1 records and Agent 3's independent "
+                                      "findings. ARS: how directly each claim answers the question. Operational indicators, "
+                                      "not probabilities of truth.",
+                }
+            elif scoring_state.get("error"):
+                breakdown["evs_ars"] = {"method": SCORING_VERSION, "status": "NOT_EVALUABLE", "error": scoring_state["error"]}
+            if breakdown["decision_score"]["denominator"] == 0:
+                breakdown["decision_score"]["reason"] = (
+                    "No claim was SUPPORTED, PARTIALLY_SUPPORTED or CONTRADICTED, so DS is undefined (it is not zero). "
+                    "Claims that are neutral, unverifiable or insufficiently evidenced are excluded from the DS denominator."
+                )
+            result = replace(result, claims=claims_out, evidence_validation_score=evs_overall,
+                             answer_relevance_score=ars_overall, ars_status="SCORED")
             return replace(
                 result, relevance_score=rs, decision_score=ds, score_breakdown=breakdown,
                 relevance_score_status=breakdown["relevance_score"]["status"],
@@ -361,6 +459,27 @@ class JudgeAgent:
                     data["evidence_id"] = evidence_id
                     records.setdefault(evidence_id, data)
             evidence = list(records.values())
+            try:
+                claim_dicts = _claims_for_scoring(handoff.agent2_claims)
+                checks = list(_field(handoff.agent3_findings, "agent1_evidence_checks", []) or [])
+                if not checks and claim_dicts:
+                    from agents.literature_verification_agent import verify_agent1_evidence
+                    checks = verify_agent1_evidence(handoff.evidence_package, claim_dicts)
+                scored = score_claims(
+                    question=question, claims=claim_dicts, registry=records,
+                    agent3_claims=list(_field(handoff.agent3_findings, "claims", []) or []),
+                    agent3_status=str(_field(handoff.agent3_findings, "status", "UNAVAILABLE")),
+                    grounding_checks=checks, router_scope=package.router_extraction, compound_name=compound_name,
+                )
+                scoring_state["scored"] = scored
+                scoring_state["claims"] = claim_dicts
+                scoring_state["registry"] = records
+                scoring_state["audit"] = _deterministic_audit(
+                    claims=claim_dicts, registry=records, scored=scored["claims"],
+                    scope=_scope_for_audit(question, package.router_extraction, compound_name),
+                )
+            except Exception as exc:  # scoring must never break the review itself
+                scoring_state["error"] = f"{type(exc).__name__}: {str(exc)[:200]}"
             interpretation = {
                 "status": "COMPLETED",
                 "claims": list(handoff.agent2_claims),
@@ -376,7 +495,13 @@ class JudgeAgent:
                 "related_study_ids": [getattr(r, "record_id", "") for r in package.related_studies],
                 "graph_paths": package.graph_paths,
                 "study_compounds": [asdict(item) for item in package.study_compounds],
+                "agent1_vs_agent3_comparison": compare_agent1_agent3(handoff),
             }
+        def fallback(reason: str, error: Exception) -> JudgeResult:
+            if handoff is not None and scoring_state.get("scored"):
+                return self._deterministic_result(handoff, scoring_state, reason, error)
+            return self._safe_abstention(interpretation, reason, error)
+
         try:
             result = self._evaluate_claims_bounded(
                 question, evidence, interpretation, verification,
@@ -402,11 +527,63 @@ class JudgeAgent:
                 )
                 return with_scores(result)
             except (JudgeOutputInvalid, OllamaError) as retry_error:
-                return with_scores(self._safe_abstention(
-                    interpretation, "Judge output remained invalid after one retry", retry_error
-                ))
+                return with_scores(fallback("Judge output remained invalid after one retry", retry_error))
         except OllamaError as exc:
-            return with_scores(self._safe_abstention(interpretation, "Judge model is unavailable", exc))
+            return with_scores(fallback("Judge model is unavailable", exc))
+
+    @staticmethod
+    def _deterministic_result(handoff: Agent4Input, state: Mapping[str, Any], reason: str, error: Exception) -> JudgeResult:
+        """Evidence-derived review used when the Judge model output is unusable.
+
+        Outcomes, RS components, audit checks, EVS and ARS all come from the cited records and Agent 3's findings
+        (judge_scoring.py). Approval is never granted here: it requires a valid model adjudication.
+        """
+        scored = state["scored"]
+        judgments: list[ClaimJudgment] = []
+        for claim in state["claims"]:
+            claim_id = str(_field(claim, "claim_id", ""))
+            item = scored["claims"][claim_id]
+            outcome = item["outcome"]
+            decision = (
+                "NEEDS_REVISION" if outcome in {"CONTRADICTED", "PARTIALLY_SUPPORTED"} else "NEEDS_MORE_EVIDENCE"
+                if outcome != "SUPPORTED" else "NEEDS_MORE_EVIDENCE"
+            )
+            a3 = item["agent3"]
+            judgments.append(ClaimJudgment(
+                claim_id=claim_id, decision=decision,
+                rationale=(f"Deterministic review: {outcome}. {len(item['grounded_ids'])} of {len(item['cited_ids'])} cited "
+                           f"Agent 1 record(s) contain the claim; Agent 3 independently retrieved {a3['records']} record(s) "
+                           f"({a3['supporting']} supporting, {a3['contradicting']} contradicting)."),
+                evidence_ids=list(item["cited_ids"]),
+                warnings=["Scored deterministically because the Judge model output was unusable; not approvable."],
+                claim_verdict=outcome, scientific_outcome=outcome, evidence_relations=list(item["relations"]),
+            ))
+        components = [RSComponentAssessment(
+            c["component_id"], _RS_WEIGHTS[c["component_id"]], c["value"], list(c["evidence_ids"]),
+            c["rationale"], c["assessment_status"]) for c in scored["rs_components"]]
+        audit = [ScientificAuditItem(a["audit_item"], a["expected"], a["observed"], list(a["evidence_ids"]),
+                                     a["rationale"], a["status"]) for a in state.get("audit", [])]
+        blockers = [a.audit_item for a in audit if a.status not in {"PASS", "NOT_APPLICABLE"}]
+        outcomes = {j.scientific_outcome for j in judgments}
+        verify_status = str(_field(handoff.agent3_findings, "status", "UNAVAILABLE")).upper()
+        if "CONTRADICTED" in outcomes or "PARTIALLY_SUPPORTED" in outcomes:
+            status = "NEEDS_REVISION"
+        else:
+            status = "NEEDS_MORE_EVIDENCE"
+        reasons = [
+            f"{reason}: {str(error)}.",
+            "Scores were computed deterministically from the cited Agent 1 records and Agent 3's independent findings "
+            f"({SCORING_VERSION}); the Judge model output was not used, so approval is withheld.",
+        ]
+        if blockers:
+            reasons.append("Mandatory scientific evidence audit incomplete: " + ", ".join(blockers))
+        if verify_status not in _VERIFICATION_COMPLETE_STATUSES:
+            reasons.append("Independent literature verification was partial or unavailable.")
+        return JudgeResult(
+            status=status, claims=judgments, answer="", reasons=reasons, model=None,
+            raw_response=getattr(error, "raw_response", None), rs_components=components, scientific_audit=audit,
+            evidence_gaps=[*blockers, *(("Agent 3 provider coverage incomplete",) if verify_status not in _VERIFICATION_COMPLETE_STATUSES else ())],
+        )
 
     def _safe_abstention(self, interpretation: Any, reason: str, error: Exception) -> JudgeResult:
         """Keep the workflow auditable when Judge inference or validation fails."""
@@ -484,12 +661,20 @@ class JudgeAgent:
         applicable_weight = denominator_weight
         coverage = round(100 * assessed_weight / applicable_weight) if applicable_weight else 0
         verification_status = str(_field(handoff.agent3_findings, "status", "UNAVAILABLE")).upper()
+        modification_cap_applied = False
         if verification_status in {"UNAVAILABLE", "FAILED"}:
             rs, rs_status = None, "VERIFICATION_UNAVAILABLE"
         elif assessed_weight == 0:
             rs, rs_status = None, "NOT_EVALUABLE"
         else:
             rs = round(100 * weighted_value / assessed_weight)
+            modification = component_by_id.get("modification_combination")
+            if (modification is not None and modification.assessment_status == "ASSESSED"
+                    and modification.value is not None and modification.value <= 1):
+                # The requested modification/combination is the defining element of the hypothesis; when no cited study
+                # documents it, high alignment on the remaining dimensions must not read as high relevance.
+                rs = min(rs, RS_UNDOCUMENTED_MODIFICATION_CAP)
+                modification_cap_applied = True
             rs_status = (
                 "COMPLETE" if verification_status in _VERIFICATION_COMPLETE_STATUSES and not missing and assessed_weight == applicable_weight
                 else "PARTIAL"
@@ -523,6 +708,9 @@ class JudgeAgent:
                 "components": component_audit, "assessed_weight": assessed_weight,
                 "applicable_weight": applicable_weight, "assessed_weight_coverage_pct": coverage,
                 "missing_components": missing,
+                "modification_gate": (
+                    f"RS capped at {RS_UNDOCUMENTED_MODIFICATION_CAP}: the requested modification is not documented in the cited studies."
+                    if modification_cap_applied else None),
             },
             "decision_score": {
                 "value": ds, "status": ds_status,

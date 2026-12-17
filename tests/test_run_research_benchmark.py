@@ -79,7 +79,7 @@ class ResearchBenchmarkRunnerTests(unittest.TestCase):
         }
         loaded = validate_benchmark_dataset(altered)
         metrics = _compute_metrics(loaded["cases"][:1], [{
-            "case_id": "Q001", "workflow": "B", "research_plan": {"compounds": ["aspirin"]},
+            "case_id": "Q001", "workflow": "B", "research_query": {"requested_compounds": ["aspirin"]},
             "evidence_ids": ["pmid:1"], "scientific_verdict": "SUPPORTED",
         }])
         self.assertEqual(metrics["agent0_routing"]["accuracy"], 1.0)

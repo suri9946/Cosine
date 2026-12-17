@@ -86,7 +86,7 @@ class Agent0RouterTests(unittest.TestCase):
         self.assertEqual(mod.workflow, WORKFLOW_B)
         self.assertEqual(mod.intent_type, INTENT_CHEMICAL_MODIFICATION)
         self.assertEqual(mod.parent_compound, "aspirin")
-        self.assertEqual(mod.proposed_modification, "fluorine")
+        self.assertEqual(mod.proposed_modification, "fluorination")
 
     def test_general_fluorination_hypothesis_does_not_create_a_fake_compound(self):
         res = route_query(
@@ -96,7 +96,7 @@ class Agent0RouterTests(unittest.TestCase):
         self.assertEqual(res.intent_type, INTENT_CHEMICAL_MODIFICATION)
         self.assertEqual(res.compound_name, "")
         self.assertEqual(res.compounds, [])
-        self.assertEqual(res.proposed_modification, "fluorine")
+        self.assertEqual(res.proposed_modification, "fluorination")
         self.assertEqual(res.modification_position, "unspecified")
         self.assertEqual(res.structure_resolution_status, "unresolved_underspecified")
         self.assertEqual(
@@ -109,7 +109,7 @@ class Agent0RouterTests(unittest.TestCase):
         self.assertEqual(res.workflow, WORKFLOW_B)
         self.assertEqual(res.compound_name, "aspirin")
         self.assertEqual(res.parent_compound, "aspirin")
-        self.assertEqual(res.proposed_modification, "fluorine")
+        self.assertEqual(res.proposed_modification, "fluorination")
         self.assertEqual(res.modification_position, "unspecified")
         self.assertEqual(res.structure_resolution_status, "unresolved_underspecified")
 

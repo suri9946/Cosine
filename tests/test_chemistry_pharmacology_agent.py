@@ -146,8 +146,14 @@ class Agent2Tests(unittest.TestCase):
             SimpleNamespace(model=CHEMLLM_MODEL, content=json.dumps(valid_empty), raw={"done": True}),
         ]
         result = ChemistryPharmacologyAgent(client).interpret("What does this passage say?", EVIDENCE)
-        self.assertEqual(result.status, "INSUFFICIENT_EVIDENCE")
-        self.assertEqual(result.structured_summary["model_output_state"], "VALID_EMPTY_CLAIMS")
+        # The model's own output was unusable; Agent 2 now reports only verbatim sentences from the supplied evidence
+        # (or, when none qualifies, an evidence gap). Either way no model text reaches the claims.
+        self.assertIn(result.status, {"COMPLETED", "INSUFFICIENT_EVIDENCE"})
+        if result.status == "COMPLETED":
+            self.assertEqual(result.structured_summary["generation_mode"], "EXTRACTIVE_FROM_AGENT1_EVIDENCE")
+            self.assertTrue(all(c["generation_mode"] == "EXTRACTIVE_FROM_AGENT1_EVIDENCE" for c in result.claims))
+        else:
+            self.assertEqual(result.structured_summary["model_output_state"], "VALID_EMPTY_CLAIMS")
         self.assertEqual(client.chat.call_count, 2)
         first = result.raw_response["agent2_generation_diagnostics"]["attempts"][0]
         self.assertEqual(first["validation"], "SEMANTIC_INVALID")

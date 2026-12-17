@@ -104,6 +104,70 @@ class LiteratureVerificationResult:
     counter_evidence_searches: list[SearchPathResult] = field(default_factory=list)
     claim_path_status: str = "NOT_RUN_NO_AGENT2_CLAIMS"
     agent2_failure: str | None = None
+    # Deterministic check of the Agent 1 records that Agent 2 cited (same evidence, re-read from the frozen package).
+    agent1_evidence_checks: list[dict[str, Any]] = field(default_factory=list)
+
+
+_PACKAGE_RECORD_FIELDS = (
+    "direct_studies", "individual_compound_studies", "related_studies", "kg_guided_studies",
+    "supporting_findings", "contradicting_findings", "neutral_findings",
+)
+
+
+def verify_agent1_evidence(package: Any, claims: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Check every Agent 2 claim against the Agent 1 records it cites.
+
+    Re-reads the frozen EvidencePackage (no model, no network) and reports, per cited record, whether the record exists
+    in this run's package, whether the claim's wording is actually present in the record text, and the record's
+    Agent 1 relevance. A claim that cites nothing or cites unknown records is flagged, never silently accepted.
+    """
+    by_id: dict[str, Any] = {}
+    for field_name in _PACKAGE_RECORD_FIELDS:
+        for record in getattr(package, field_name, ()) or ():
+            record_id = str(getattr(record, "record_id", "") or "")
+            if record_id:
+                by_id.setdefault(record_id, record)
+    run_id = str(getattr(package, "run_id", "") or "")
+
+    def tokens(text: str) -> set[str]:
+        return {t for t in re.findall(r"[a-z0-9]{4,}", (text or "").casefold())}
+
+    checks: list[dict[str, Any]] = []
+    for index, claim in enumerate(claims or (), start=1):
+        claim_id = str(claim.get("claim_id") or f"claim-{index}")
+        claim_text = str(claim.get("text") or "")
+        claim_tokens = tokens(claim_text)
+        cited = [str(e) for e in (claim.get("evidence_ids") or [])]
+        records: list[dict[str, Any]] = []
+        for evidence_id in cited:
+            record = by_id.get(evidence_id)
+            if record is None:
+                records.append({"evidence_id": evidence_id, "in_agent1_package": False, "claim_grounded_in_text": False})
+                continue
+            text = " ".join(str(getattr(record, "content", "") or getattr(record, "text", "") or "").split())
+            normalized_claim = " ".join(claim_text.replace("...", " ").split()).rstrip(".")
+            verbatim = bool(normalized_claim) and normalized_claim.casefold() in text.casefold()
+            overlap = len(claim_tokens & tokens(text)) / len(claim_tokens) if claim_tokens else 0.0
+            records.append({
+                "evidence_id": evidence_id,
+                "in_agent1_package": getattr(record, "run_id", run_id) == run_id,
+                "claim_grounded_in_text": bool(verbatim or overlap >= 0.6),
+                "verbatim_in_source": verbatim,
+                "token_overlap": round(overlap, 2),
+                "agent1_relevance": str(getattr(record, "relevance_category", "") or ""),
+                "agent1_stance": str(getattr(record, "stance", "") or ""),
+                "provider": str(getattr(record, "provider", "") or ""),
+            })
+        if not cited:
+            status = "NO_CITED_EVIDENCE"
+        elif all(r["in_agent1_package"] and r["claim_grounded_in_text"] for r in records):
+            status = "GROUNDED_IN_AGENT1_EVIDENCE"
+        elif any(r["in_agent1_package"] and r["claim_grounded_in_text"] for r in records):
+            status = "PARTIALLY_GROUNDED"
+        else:
+            status = "NOT_GROUNDED"
+        checks.append({"claim_id": claim_id, "status": status, "records": records, "run_id": run_id})
+    return checks
 
 
 class LiteratureVerificationAgent:
@@ -489,6 +553,7 @@ class LiteratureVerificationAgent:
     ) -> LiteratureVerificationResult:
         run_id = ""
         agent2_failure: str | None = None
+        claims_input = claims
         if isinstance(claims, Agent3Input):
             handoff = claims
             run_id = handoff.run_id
@@ -611,6 +676,8 @@ class LiteratureVerificationAgent:
                 run_id=run_id,
             ), original_hypothesis, compound_name))
 
+        agent1_checks = (verify_agent1_evidence(handoff.evidence_package, claim_items)
+                         if isinstance(claims_input, Agent3Input) else [])
         paths = [hypothesis_path, *claim_results, *counter_paths]
         complete_path_statuses = {"RECORDS_FOUND", "NO_RECORDS", "IRRELEVANT"}
         all_unavailable = bool(paths) and all(path.status in {"UNAVAILABLE", "TIMEOUT"} for path in paths)
@@ -659,6 +726,7 @@ class LiteratureVerificationAgent:
             counter_evidence_searches=counter_paths,
             claim_path_status=claim_path_status,
             agent2_failure=agent2_failure,
+            agent1_evidence_checks=agent1_checks,
         )
 
     def close(self) -> None:

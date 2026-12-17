@@ -244,6 +244,10 @@ class EvidenceCoverage:
     graph_fallback_triggered: bool = False
     missing_information: list[str] = field(default_factory=list)
     sufficiency_status: str = "INSUFFICIENT"  # SUFFICIENT | PARTIAL | INSUFFICIENT
+    # Deterministic coverage-controller detail (empty for the legacy retrieval path).
+    requirement_status: dict[str, str] = field(default_factory=dict)
+    source_quality: str = "NOT_ASSESSED"
+    controller_version: str = ""
 
 
 @dataclass(frozen=True)
@@ -271,6 +275,16 @@ class EvidencePackage:
     run_id: str = ""
     study_compounds: list["StudyCompoundLink"] = field(default_factory=list)
     kg_fallback_status: str = "NOT_EVALUATED"
+    # --- Agent 1 tool-using retrieval trace (never given to Agent 2) -----------
+    retrieval_mode: str = "LEGACY_DETERMINISTIC"  # CHEMLLM_TOOL_LOOP | DETERMINISTIC_FALLBACK | LEGACY_DETERMINISTIC
+    retrieval_plan: dict[str, Any] = field(default_factory=dict)
+    tool_call_history: list[dict[str, Any]] = field(default_factory=list)
+    agent1_model: dict[str, Any] = field(default_factory=dict)
+    contradictions: list[dict[str, Any]] = field(default_factory=list)
+    missing_evidence: list[str] = field(default_factory=list)
+    provider_failures: dict[str, str] = field(default_factory=dict)
+    comparator_context: dict[str, dict[str, Any]] = field(default_factory=dict)
+    frozen_digest: str = ""
 
 
 @dataclass(frozen=True)
@@ -290,6 +304,51 @@ class StudyCompoundLink:
     structure_png_b64: str | None = None
     structure_source_url: str | None = None
     evidence_excerpt: str = ""
+
+
+_TRACE_FIELDS = ("retrieval_plan", "tool_call_history", "agent1_model")
+
+
+def package_digest(package: "EvidencePackage") -> str:
+    """SHA-256 over the canonical JSON of every package field except the digest itself."""
+    import json
+    from dataclasses import asdict, fields
+
+    payload = {f.name: getattr(package, f.name) for f in fields(package) if f.name != "frozen_digest"}
+    canonical = json.dumps(asdict_safe(payload), sort_keys=True, default=str, ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def asdict_safe(value: Any) -> Any:
+    from dataclasses import asdict, is_dataclass
+
+    if is_dataclass(value) and not isinstance(value, type):
+        return asdict(value)
+    if isinstance(value, dict):
+        return {str(k): asdict_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [asdict_safe(v) for v in value]
+    return value
+
+
+def freeze_package(package: "EvidencePackage") -> "EvidencePackage":
+    """Seal a package: stamp the integrity digest. Verify later with ``verify_frozen``."""
+    from dataclasses import replace
+
+    return replace(package, frozen_digest=package_digest(package))
+
+
+def verify_frozen(package: "EvidencePackage") -> bool:
+    return bool(package.frozen_digest) and package.frozen_digest == package_digest(package)
+
+
+def package_for_interpretation(package: "EvidencePackage") -> "EvidencePackage":
+    """Independent deep copy for Agent 2 with Agent 1's planning/tool history removed."""
+    import copy
+    from dataclasses import replace
+
+    clone = copy.deepcopy(package)
+    return replace(clone, retrieval_plan={}, tool_call_history=[], agent1_model={})
 
 
 def compute_content_hash(text: str) -> str:

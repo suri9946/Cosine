@@ -253,15 +253,30 @@ def render_scientific_report(result: Any) -> None:
         )
 
     # =========================================================================
-    if isinstance(router_result, dict) and isinstance(router_result.get("research_plan"), dict):
-        research_plan = router_result["research_plan"]
-        with st.expander("Agent 0 validated research plan", expanded=False):
+    if isinstance(router_result, dict) and isinstance(router_result.get("research_query"), dict):
+        research_query = router_result["research_query"]
+        with st.expander("Agent 0 validated research query (deterministic, no model)", expanded=False):
             st.caption(
-                f"Schema {research_plan.get('schema_version', 'unknown')} · "
-                f"{research_plan.get('planner_status', 'unknown')} · "
-                f"Model {research_plan.get('model') or 'deterministic router'}"
+                f"Schema {research_query.get('schema_version', 'unknown')} · "
+                f"{research_query.get('router_version', 'unknown')} · deterministic router, no model call"
             )
-            st.json(research_plan, expanded=False)
+            st.json(research_query, expanded=False)
+    package = _val(result, "evidence_package", None)
+    if isinstance(package, dict) and package.get("tool_call_history"):
+        with st.expander("Agent 1 retrieval trace (ChemLLM tool calls)", expanded=False):
+            mode = package.get("retrieval_mode")
+            model_info = package.get("agent1_model") or {}
+            st.caption(f"Mode {mode} · model {model_info.get('configured_model')} · sufficiency decided by "
+                       f"{model_info.get('sufficiency_decided_by', 'python')}")
+            st.dataframe([
+                {"#": c.get("sequence"), "Tool": c.get("tool"), "Status": c.get("status"),
+                 "Provider": c.get("provider_status"), "Records": len(c.get("record_ids") or []),
+                 "Query / target": str((c.get("arguments") or {}).get("query") or (c.get("arguments") or {}).get("compound") or "")[:120],
+                 "By": c.get("initiated_by")}
+                for c in package["tool_call_history"]
+            ], width="stretch", hide_index=True)
+            if package.get("missing_evidence"):
+                st.markdown("**Missing evidence (deterministic):**\n" + "\n".join(f"- {g}" for g in package["missing_evidence"]))
     run_config = _val(result, "experiment_config", {}) or {}
     if run_config:
         with st.expander("Model and experiment configuration", expanded=False):
@@ -583,6 +598,11 @@ def render_scientific_report(result: Any) -> None:
     score_data = _val(result, "score_breakdown", {}) or {}
     st.caption(f"Score method: {_val(score_data, 'method', 'unavailable')}")
     rs_data = _val(score_data, "relevance_score", {}) or {}
+    if _val(rs_data, "modification_gate"):
+        st.caption(f"RS note: {_val(rs_data, 'modification_gate')}")
+    ds_reason = _val(_val(score_data, "decision_score", {}) or {}, "reason")
+    if decision_score is None and ds_reason:
+        st.caption(f"DS note: {ds_reason}")
     rs_components = _val(result, "rs_components", []) or _val(judgment, "rs_components", []) or []
     if rs_components:
         st.markdown("**RS component assessments**")

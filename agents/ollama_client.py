@@ -14,7 +14,6 @@ PROJECT_ROOT = __import__("pathlib").Path(__file__).resolve().parents[1]
 load_dotenv(PROJECT_ROOT / ".env", override=False)
 
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
-AGENT0_MODEL = os.getenv("COSIN_AGENT0_MODEL", "llama3.2:3b").strip()
 CHEMLLM_MODEL = os.getenv(
     "COSIN_AGENT2_MODEL", "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
 ).strip()
@@ -59,7 +58,7 @@ class OllamaClient:
         self,
         base_url: str | None = None,
         *,
-        timeout: tuple[float, float] = (5.0, 180.0),
+        timeout: tuple[float, float] = (5.0, float(os.getenv("COSIN_OLLAMA_READ_TIMEOUT_SECONDS", "420") or 420)),
         num_ctx: int = 4096,
         seed: int | None = None,
         keep_alive: str | int = os.getenv("OLLAMA_KEEP_ALIVE", "15m"),

@@ -250,7 +250,7 @@ class ScientificValidationRegressionTests(unittest.TestCase):
     def test_09_unspecified_modification_position_marks_structure_unresolved(self):
         res = route_query(self.HYP)
         self.assertEqual(res.parent_compound, "aspirin")
-        self.assertEqual(res.proposed_modification, "fluorine")
+        self.assertEqual(res.proposed_modification, "fluorination")
         self.assertEqual(res.modification_position, "unspecified")
         self.assertEqual(res.comparator, "aspirin")
         self.assertEqual(res.structure_resolution_status, "unresolved_underspecified")

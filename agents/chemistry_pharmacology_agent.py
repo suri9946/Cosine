@@ -65,6 +65,13 @@ _SCHEMA: dict[str, Any] = {
 }
 
 
+_NEEDS_NON_LITERATURE_CONTEXT = re.compile(
+    r"toxic|safety|safe\b|hazard|adverse|side effect|label|warning|dosage|dose|contraindic|excipient|formulation|"
+    r"molecular|structure|smiles|formula|weight|property|properties|solubility|ingredient",
+    re.IGNORECASE,
+)
+
+
 class ChemistryPharmacologyAgent:
     """Interpret retrieved passages without treating model memory as evidence."""
 
@@ -301,6 +308,119 @@ class ChemistryPharmacologyAgent:
             return False
         return True
 
+    _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\[(])")
+
+    def _extractive_result(
+        self, *, reason: str, question: str, selected: Sequence[Mapping[str, Any]], ref_to_id: Mapping[str, str],
+        requested_compounds: Sequence[str], compound_name: str, compound_synonyms: Mapping[str, Any],
+        agent1_gaps: Sequence[str], model: str, response_raw: dict[str, Any], response_content: str, run_id: str,
+        model_output_state: str,
+    ) -> "InterpretationResult | None":
+        """Evidence-only summary used when ChemLLM yields no validated output.
+
+        Nothing is generated: each claim is a verbatim sentence from a record Agent 1 supplied, chosen because it names
+        a requested compound and shares terms with the question. The result states plainly that the model output was
+        not used. Returns None when no supplied sentence qualifies (the caller then reports an evidence gap).
+        """
+        id_to_ref = {v: k for k, v in ref_to_id.items()}
+        names = [n for n in (list(requested_compounds) or [compound_name]) if n]
+        aliases: list[str] = []
+        for name in names:
+            aliases.append(name)
+            syn = compound_synonyms.get(name, []) if isinstance(compound_synonyms, Mapping) else []
+            aliases.extend(str(x) for x in (syn if isinstance(syn, list) else []))
+        alias_tokens = set().union(*(self._relevant_tokens(a) for a in aliases)) if aliases else set()
+        question_tokens = self._relevant_tokens(question) - alias_tokens
+        claims: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        for item in selected:
+            if len(claims) >= min(self.max_evidence, 5):
+                break
+            text = " ".join(str(item.get("text") or "").split())
+            best: tuple[int, str] | None = None
+            for sentence in self._SENTENCE_SPLIT.split(text):
+                sentence = sentence.strip()
+                if len(sentence) < 40:
+                    continue
+                if aliases and not any(re.search(rf"(?<![A-Za-z0-9]){re.escape(a)}(?![A-Za-z0-9])", sentence, re.I)
+                                       for a in aliases):
+                    continue
+                overlap = len(question_tokens & self._relevant_tokens(sentence))
+                if overlap >= 1 and (best is None or overlap > best[0]):
+                    best = (overlap, sentence)
+            if best is None:
+                continue
+            sentence = best[1]
+            if len(sentence) > 300:
+                sentence = sentence[:297].rsplit(" ", 1)[0] + "..."
+            key = " ".join(re.findall(r"[a-z0-9]+", sentence.casefold()))
+            if key in seen:
+                continue
+            seen.add(key)
+            evidence_id = str(item.get("evidence_id", ""))
+            contradicting = item.get("stance") == "contradicting"
+            direct = item.get("relevance_category") == "EXACT_DIRECT_EVIDENCE"
+            claims.append({
+                "claim_id": f"a2-{len(claims) + 1}",
+                "explanation": "",
+                "text": sentence,
+                "claim_type": "finding",
+                "uncertainty": "Verbatim source statement." + ("" if direct else " Indirect to the exact hypothesis."),
+                "requires_verification": True,
+                "evidence_ids": [evidence_id],
+                "supporting_evidence_ids": [] if contradicting else [evidence_id],
+                "contradicting_evidence_ids": [evidence_id] if contradicting else [],
+                "experimental_context": str(item.get("experimental_model") or "Not specified"),
+                "evidence_directness": "direct" if direct else "indirect",
+                "generation_mode": "EXTRACTIVE_FROM_AGENT1_EVIDENCE",
+            })
+        if not claims:
+            return None
+        refs = [id_to_ref.get(c["evidence_ids"][0], "") for c in claims]
+        body = " ".join(f"{c['text']} [{r}]" for c, r in zip(claims, refs))
+        gaps = " ".join(g.rstrip(".") + "." for g in agent1_gaps)
+        summary_text = (
+            "Statements from the evidence retrieved for this question (verbatim from the cited sources): " + body
+            + (f" Evidence gaps found by the retrieval coverage check: {gaps}" if gaps else "")
+        )
+        direct_n = sum(1 for c in claims if c["evidence_directness"] == "direct")
+        structured_summary = {
+            "original_hypothesis": question,
+            "summary_text": summary_text,
+            "summary_evidence_ids": list(dict.fromkeys(c["evidence_ids"][0] for c in claims)),
+            "summary_citations": [{"ref": r, "evidence_id": ref_to_id[r]} for r in refs if r in ref_to_id],
+            "evidence_status": "SUBSTANTIVE_EVIDENCE_USED",
+            "generation_mode": "EXTRACTIVE_FROM_AGENT1_EVIDENCE",
+            "model_output_state": model_output_state,
+            "model_output_failure": reason,
+            "entities_involved": names or ["unspecified"],
+            "studies_discovered": [str(it.get("source_title") or it.get("source") or "") for it in selected],
+            "evidence_basis": [{
+                "evidence_id": str(it.get("evidence_id", "")),
+                "title": str(it.get("source_title") or it.get("source") or "Source record"),
+                "provider": str(it.get("provider", "unknown")),
+                "source_url": str(it.get("source_url", "")),
+                "compound_name": str(it.get("compound_name", "")),
+                "excerpt": str(it.get("text", ""))[:360],
+            } for it in selected],
+            "what_each_investigated": [str(it.get("text", ""))[:180] for it in selected[:5]],
+            "methods_and_models": sorted({str(it.get("experimental_model")) for it in selected if it.get("experimental_model")}) or ["Not specified"],
+            "observed_results": [c["text"] for c in claims],
+            "supporting_findings": [c["text"] for c in claims if c["supporting_evidence_ids"]],
+            "contradicting_findings": [c["text"] for c in claims if c["contradicting_evidence_ids"]],
+            "inconclusive_findings": [],
+            "mechanisms_investigated": [],
+            "direct_vs_indirect_evidence": {"direct_claims": direct_n, "indirect_claims": len(claims) - direct_n},
+            "limitations_and_unresolved": list(agent1_gaps) or ["Statements are verbatim source sentences, not model interpretation."],
+        }
+        warnings = [
+            f"ChemLLM output was not used ({reason}). This summary consists only of verbatim sentences from the evidence "
+            "Agent 1 supplied; no text was generated or inferred.",
+            "Agent 2 output is a draft interpretation, not scientific validation.",
+        ]
+        return InterpretationResult("COMPLETED", model, summary_text, claims, warnings, response_raw,
+                                    response_content, structured_summary, run_id)
+
     def interpret(
         self,
         question: str,
@@ -374,6 +494,11 @@ class ChemistryPharmacologyAgent:
                 "IRRELEVANT_EVIDENCE", "COMPOUND_MENTION_ONLY", "UNCLASSIFIED",
             }
         ]
+        # Identity, label and hazard pages are source context, not findings about a research hypothesis. Unless the
+        # question concerns safety, labelling, properties or formulation, literature is what gets interpreted.
+        literature_eligible = [i for i in eligible if str(i.get("provider", "")).casefold() in {"pubmed", "europepmc"}]
+        if literature_eligible and not _NEEDS_NON_LITERATURE_CONTEXT.search(question):
+            eligible = literature_eligible
         question_relevant_candidates = list(eligible)
         if combination_requested:
             eligible = [item for item in eligible if self._is_combination_study(item, requested_compounds, compound_synonyms)]
@@ -604,15 +729,26 @@ class ChemistryPharmacologyAgent:
                     attempt_diagnostics[-1]["validation"] = "INVALID_JSON"
                     attempt_diagnostics[-1]["validation_errors"] = [last_error]
 
-        assert response is not None
-        response_raw = dict(response.raw)
+        response_model = response.model if response is not None else self.model
+        response_content = response.content if response is not None else ""
+        response_raw = dict(response.raw) if response is not None else {}
         response_raw["agent2_generation_diagnostics"] = {
             "attempts": attempt_diagnostics,
             "num_ctx": self.num_ctx,
             "summary_word_limit": None,
             "failure_reason": None if payload is not None else last_error,
         }
+        agent1_gaps = [str(g) for g in (package_value("missing_evidence", []) or [])][:3]
         if payload is None:
+            extractive = self._extractive_result(
+                reason=last_error, question=question, selected=selected, ref_to_id=ref_to_id,
+                requested_compounds=requested_compounds, compound_name=compound_name,
+                compound_synonyms=compound_synonyms, agent1_gaps=agent1_gaps, model=response_model,
+                response_raw=response_raw, response_content=response_content, run_id=run_id,
+                model_output_state="MODEL_OUTPUT_INVALID_OR_TRUNCATED",
+            )
+            if extractive is not None:
+                return extractive
             summary_text = (
                 "ChemLLM could not return a complete, valid evidence-linked response after one repair attempt. "
                 "No scientific findings are reported from this model output; inspect the preserved raw response "
@@ -637,9 +773,9 @@ class ChemistryPharmacologyAgent:
                 "model_output_failure": last_error,
             }
             return InterpretationResult(
-                "INSUFFICIENT_EVIDENCE", response.model, summary_text, [],
+                "INSUFFICIENT_EVIDENCE", response_model, summary_text, [],
                 ["ChemLLM response was not accepted; raw output and validation reasons are preserved in run telemetry."],
-                response_raw, response.content, gap_summary, run_id,
+                response_raw, response_content, gap_summary, run_id,
             )
 
         # Normalize the legacy singular citation spelling before claim handling.
@@ -728,6 +864,16 @@ class ChemistryPharmacologyAgent:
             claims_by_text[claim_key] = normalized_claim
             normalized.append(normalized_claim)
         if not normalized:
+            extractive = self._extractive_result(
+                reason=("ChemLLM returned no claims" if not claims else "ChemLLM claims failed relevance/source checks"),
+                question=question, selected=selected, ref_to_id=ref_to_id,
+                requested_compounds=requested_compounds, compound_name=compound_name,
+                compound_synonyms=compound_synonyms, agent1_gaps=agent1_gaps, model=response_model,
+                response_raw=response_raw, response_content=response_content, run_id=run_id,
+                model_output_state="MODEL_NO_VALID_CLAIMS",
+            )
+            if extractive is not None:
+                return extractive
             valid_empty = not claims and attempt_diagnostics[-1].get("validation") == "VALID_EMPTY"
             summary_text = (
                 "ChemLLM returned a valid empty claims array. The retrieved passages do not establish an "
@@ -770,7 +916,7 @@ class ChemistryPharmacologyAgent:
             }
             return InterpretationResult(
                 "INSUFFICIENT_EVIDENCE",
-                response.model,
+                response_model,
                 summary_text,
                 [],
                 [
@@ -779,7 +925,7 @@ class ChemistryPharmacologyAgent:
                     "No claims aligned with the researcher's hypothesis and cited sources; returning an evidence-gap summary."
                 ],
                 response_raw,
-                response.content,
+                response_content,
                 gap_summary,
                 run_id,
             )
@@ -854,5 +1000,5 @@ class ChemistryPharmacologyAgent:
             },
             "limitations_and_unresolved": limitations,
         }
-        return InterpretationResult("COMPLETED", response.model, grounded_answer, normalized, warnings,
-                                    response_raw, response.content, structured_summary, run_id)
+        return InterpretationResult("COMPLETED", response_model, grounded_answer, normalized, warnings,
+                                    response_raw, response_content, structured_summary, run_id)
