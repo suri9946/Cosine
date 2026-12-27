@@ -10,3 +10,7 @@ rdkit==2026.9.1
 Pillow==13.0.0
 streamlit==1.66.1
 networkx==3.7
+
+# Test-only dependencies. Not needed to run COSIN; required to execute the full
+# test suite, including tests/test_question_focus.py and tests/test_trial_focus.py.
+pytest==9.2.0

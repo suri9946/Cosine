@@ -230,3 +230,86 @@ class UngroundedClaimRsTests(unittest.TestCase):
         self.assertEqual(values["compound_identity"], 0)
         self.assertEqual(values["claim_finding_correspondence"], 0)
         self.assertLessEqual(result["claims"]["c1"]["evs"], 40)
+
+
+class FullyCoveredEvidenceMustYieldClaims(unittest.TestCase):
+    """Regression guard for the 2026-12-27 failure class.
+
+    Live runs abstained on every query while the deterministic coverage controller reported every
+    requirement MET over five to seven EXACT_DIRECT_EVIDENCE records. Agent 2 discarded all of it because
+    the evidence-only fallback was skipped whenever ChemLLM returned a well-formed empty claims array, and
+    because that fallback only accepted sentences from abstracts with labelled RESULTS sections.
+
+    A run holding direct evidence that answers the question must never return zero claims.
+    """
+
+    QUESTION = "Is ibuprofen more effective than paracetamol for acute postoperative dental pain?"
+    STRUCTURED = ("OBJECTIVE: To compare analgesics. METHODS: A randomised trial in 200 adults. "
+                  "RESULTS: Ibuprofen reduced pain scores significantly more than paracetamol at 6 hours.")
+    UNSTRUCTURED = ("Ibuprofen 400 mg was compared with paracetamol 1000 mg after third molar surgery. "
+                    "Ibuprofen significantly reduced pain intensity compared with paracetamol at 6 hours.")
+
+    def _evidence(self, text):
+        return [{"evidence_id": "e1", "provider": "pubmed", "source_title": "Analgesic trial", "text": text,
+                 "relevance_category": "EXACT_DIRECT_EVIDENCE", "stance": "supporting",
+                 "compound_name": "ibuprofen"}]
+
+    def _interpret(self, text, content):
+        from agents.chemistry_pharmacology_agent import ChemistryPharmacologyAgent
+        client = Mock()
+        client.chat.return_value = SimpleNamespace(model="m", content=content, raw={"done": True})
+        evidence = self._evidence(text)
+        package = {"run_id": "r1", "router_extraction": {"compounds": ["ibuprofen", "paracetamol"]},
+                   "direct_studies": evidence, "missing_evidence": []}
+        return ChemistryPharmacologyAgent(client).interpret(
+            self.QUESTION, evidence, compound_name="ibuprofen",
+            compound_names=["ibuprofen", "paracetamol"], evidence_package=package, run_id="r1")
+
+    def test_empty_model_claims_array_does_not_discard_direct_evidence(self):
+        result = self._interpret(self.STRUCTURED, json.dumps({"summary": "", "claims": []}))
+        self.assertTrue(result.claims, "a well-formed empty claims array must not discard direct evidence")
+        self.assertEqual(result.structured_summary["generation_mode"], "EXTRACTIVE_FROM_AGENT1_EVIDENCE")
+        self.assertIn(result.claims[0]["text"], self.STRUCTURED)
+
+    def test_unstructured_abstract_still_yields_a_reported_finding(self):
+        result = self._interpret(self.UNSTRUCTURED, json.dumps({"summary": "", "claims": []}))
+        self.assertTrue(result.claims, "an abstract without RESULTS: labels must still yield findings")
+        self.assertIn(result.claims[0]["text"], self.UNSTRUCTURED)
+        self.assertEqual(result.claims[0]["evidence_ids"], ["e1"])
+
+    def test_invalid_model_json_does_not_discard_direct_evidence(self):
+        result = self._interpret(self.UNSTRUCTURED, "not json at all")
+        self.assertTrue(result.claims)
+        self.assertEqual(result.claims[0]["generation_mode"], "EXTRACTIVE_FROM_AGENT1_EVIDENCE")
+
+    def test_objectives_and_methods_are_never_reported_as_findings(self):
+        from agents.chemistry_pharmacology_agent import ChemistryPharmacologyAgent as A
+        objectives = ("We aimed to compare ibuprofen with paracetamol. "
+                      "This study was designed to enrol 200 adults.")
+        self.assertEqual(A._candidate_finding_sentences(objectives), [])
+        recovered = A._candidate_finding_sentences(self.UNSTRUCTURED)
+        self.assertTrue(any("significantly reduced" in s for s in recovered))
+
+    def test_labelled_results_section_is_still_preferred(self):
+        from agents.chemistry_pharmacology_agent import ChemistryPharmacologyAgent as A
+        recovered = A._candidate_finding_sentences(self.STRUCTURED)
+        self.assertTrue(recovered)
+        self.assertFalse(any("OBJECTIVE" in s or "METHODS" in s for s in recovered))
+
+
+class ExtractedClaimsAreCleanSentences(unittest.TestCase):
+    def test_leading_structured_abstract_label_is_stripped(self):
+        from agents.chemistry_pharmacology_agent import ChemistryPharmacologyAgent
+        text = ("AREAS COVERED: Aspirin significantly reduced recurrent cardiovascular events in treated patients.")
+        evidence = [{"evidence_id": "e1", "provider": "pubmed", "source_title": "Aspirin review", "text": text,
+                     "relevance_category": "EXACT_DIRECT_EVIDENCE", "stance": "supporting", "compound_name": "aspirin"}]
+        client = Mock()
+        client.chat.return_value = SimpleNamespace(model="m", content=json.dumps({"summary": "", "claims": []}), raw={"done": True})
+        result = ChemistryPharmacologyAgent(client).interpret(
+            "Does aspirin reduce recurrent cardiovascular events?", evidence, compound_name="aspirin",
+            compound_names=["aspirin"],
+            evidence_package={"run_id": "r1", "router_extraction": {"compounds": ["aspirin"]},
+                              "direct_studies": evidence, "missing_evidence": []}, run_id="r1")
+        self.assertTrue(result.claims)
+        self.assertFalse(result.claims[0]["text"].startswith("AREAS COVERED"))
+        self.assertTrue(result.claims[0]["text"].startswith("Aspirin"))

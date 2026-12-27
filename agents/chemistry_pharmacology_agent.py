@@ -357,6 +357,55 @@ class ChemistryPharmacologyAgent:
             if sentence.strip()
         ]
 
+    # An unstructured abstract carries no RESULTS:/CONCLUSIONS: label, so a labelled-section-only rule
+    # discards most real PubMed records. These two cues recover reported findings from running prose while
+    # still refusing objectives, aims and method descriptions.
+    _OBJECTIVE_CUE = re.compile(
+        r"(?:^|(?<=[.;]\s))\s*(?:background|introduction|objectives?|aims?|purpose|methods?|"
+        r"study design|patients and methods)\b|"
+        r"\b(?:we (?:aim|aims|aimed|sought|set out|hypothesi[sz]ed?|searched|screened|enrolled|recruited|"
+        r"conducted|performed|designed|describe|present|propose|review|summari[sz]e)|"
+        r"this (?:study|review|article|paper|analysis|report|trial|work) (?:aims?|aimed|sought|was designed|"
+        r"describes?|presents?|reviews?|summari[sz]es?|examines?|evaluates?|investigates?)|"
+        r"the (?:aim|aims|objective|objectives|purpose|goal|goals|scope) of|"
+        r"(?:here|herein) we (?:describe|present|report on|review))\b",
+        re.I,
+    )
+    _FINDING_CUE = re.compile(
+        r"(?:\d+(?:\.\d+)?\s*%|\bp\s*[<=>]\s*0?\.\d+|\b95\s*%\s*ci\b|\b(?:hazard|odds|risk|rate)\s+ratio\b|"
+        r"\bmean difference\b|\bic50\b|\bec50\b|\bsignificantly\b|\bno significant\b|\bnot significant\b|"
+        r"\b(?:was|were)\s+associated\s+with\b|\b(?:showed|shows|demonstrated|demonstrates|revealed|reveals|"
+        r"found|observed|reported|resulted in|led to|reduced|reduces|increased|increases|decreased|decreases|"
+        r"improved|improves|inhibited|inhibits|lowered|raised|prevented|prolonged|shortened|"
+        r"did not differ|no difference|no effect|failed to)\b)",
+        re.I,
+    )
+
+    _LEADING_SECTION_LABEL = re.compile(
+        r"^(?:[A-Z][A-Z &/-]{2,40}):\s*"
+    )
+
+    @classmethod
+    def _candidate_finding_sentences(cls, text: str) -> list[str]:
+        """Sentences usable as reported findings.
+
+        Labelled RESULTS/FINDINGS/CONCLUSIONS sections are preferred because they are unambiguous. When the
+        abstract carries no section labels, fall back to sentences that state an outcome and do not read as an
+        objective, aim or method, so that unstructured abstracts are not discarded wholesale.
+        """
+        labelled = cls._reported_finding_sentences(text)
+        if labelled:
+            return labelled
+        recovered: list[str] = []
+        for sentence in cls._SENTENCE_SPLIT.split(text or ""):
+            sentence = sentence.strip()
+            if not sentence or cls._OBJECTIVE_CUE.search(sentence):
+                continue
+            if not cls._FINDING_CUE.search(sentence):
+                continue
+            recovered.append(sentence)
+        return recovered
+
     @staticmethod
     def _comparison_context(question: str, router_extraction: Mapping[str, Any]) -> QueryContext | None:
         research_query = router_extraction.get("research_query")
@@ -433,10 +482,12 @@ class ChemistryPharmacologyAgent:
                     continue
                 eligible_finding = str(assessment.get("evidence_sentence") or "")
             best: tuple[int, str] | None = None
-            for sentence in self._reported_finding_sentences(text):
+            for sentence in self._candidate_finding_sentences(text):
                 if eligible_finding and sentence.casefold() != eligible_finding.casefold():
                     continue
-                sentence = sentence.strip()
+                # Drop a leading structured-abstract label ("AREAS COVERED:", "RESULTS:") so the claim reads
+                # as the finding itself rather than as a fragment of the abstract's layout.
+                sentence = self._LEADING_SECTION_LABEL.sub("", sentence.strip()).strip()
                 if len(sentence) < 40:
                     continue
                 if aliases and not any(re.search(rf"(?<![A-Za-z0-9]){re.escape(a)}(?![A-Za-z0-9])", sentence, re.I)
@@ -788,6 +839,9 @@ class ChemistryPharmacologyAgent:
         ]
         response = None
         payload = None
+        # Best screened result seen so far, kept so that a failed repair attempt cannot discard claims that
+        # already passed the contract and source checks on an earlier attempt.
+        best_partial: tuple[dict[str, Any], list[dict[str, Any]]] | None = None
         validated_claims: list[dict[str, Any]] = []
         attempt_diagnostics: list[dict[str, Any]] = []
         last_error = "ChemLLM output was incomplete."
@@ -906,6 +960,8 @@ class ChemistryPharmacologyAgent:
                     attempt_diagnostics[-1]["validation"] = (
                         "SEMANTIC_INVALID" if not contract_errors and semantic_errors else "CONTRACT_INVALID"
                     )
+                    if screened_claims and best_partial is None:
+                        best_partial = (candidate, screened_claims)
                     if attempt == 2 and screened_claims:
                         # Accept only independently contract- and source-validated
                         # claims after the one repair opportunity.
@@ -917,6 +973,12 @@ class ChemistryPharmacologyAgent:
                     last_error = f"ChemLLM returned invalid or incomplete structured JSON: {exc}"
                     attempt_diagnostics[-1]["validation"] = "INVALID_JSON"
                     attempt_diagnostics[-1]["validation_errors"] = [last_error]
+
+        if payload is None and best_partial is not None:
+            # The repair attempt produced nothing usable, but an earlier attempt had claims that passed every
+            # independent check. Keep those rather than discarding the whole run.
+            payload, validated_claims = best_partial
+            attempt_diagnostics[-1]["validation"] = "PARTIAL_VALID_CLAIMS_RECOVERED"
 
         response_model = response.model if response is not None else self.model
         response_content = response.content if response is not None else ""
@@ -1088,19 +1150,21 @@ class ChemistryPharmacologyAgent:
             normalized.append(normalized_claim)
         if not normalized:
             valid_empty = not claims and attempt_diagnostics[-1].get("validation") == "VALID_EMPTY"
-            if not valid_empty:
-                extractive = self._extractive_result(
-                    reason=("ChemLLM returned no claims" if not claims else "ChemLLM claims failed relevance/source checks"),
-                    question=question, selected=selected, ref_to_id=ref_to_id,
-                    requested_compounds=requested_compounds, compound_name=compound_name,
-                    compound_synonyms=compound_synonyms, agent1_gaps=agent1_gaps, model=response_model,
-                    response_raw=response_raw, response_content=response_content, run_id=run_id,
-                    model_output_state="MODEL_NO_VALID_CLAIMS",
-                    target_scope=target_scope,
-                    comparison_context=comparison_context,
-                )
-                if extractive is not None:
-                    return extractive
+            # The fallback runs whichever way the model failed, including a well-formed empty claims array.
+            # Agent 1 evidence that passed the deterministic coverage controller must not be discarded just
+            # because the model declined to write a claim about it.
+            extractive = self._extractive_result(
+                reason=("ChemLLM returned no claims" if not claims else "ChemLLM claims failed relevance/source checks"),
+                question=question, selected=selected, ref_to_id=ref_to_id,
+                requested_compounds=requested_compounds, compound_name=compound_name,
+                compound_synonyms=compound_synonyms, agent1_gaps=agent1_gaps, model=response_model,
+                response_raw=response_raw, response_content=response_content, run_id=run_id,
+                model_output_state="MODEL_RETURNED_NO_CLAIMS" if valid_empty else "MODEL_NO_VALID_CLAIMS",
+                target_scope=target_scope,
+                comparison_context=comparison_context,
+            )
+            if extractive is not None:
+                return extractive
             summary_text = (
                 "ChemLLM returned a valid empty claims array. The retrieved passages do not establish an "
                 "evidence-grounded answer to this question, so no scientific finding is reported."

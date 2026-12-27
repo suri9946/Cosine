@@ -87,7 +87,15 @@ class ResearchIntegrityRepairs(unittest.TestCase):
         unrelated = {**PASSAGE, "evidence_id": "e2", "text": "ExampleDrug appears on a product label."}
         result, _ = interpret(draft(MECHANISM, ["E1", "E2"]), [PASSAGE, unrelated],
                               "What was reported about ExampleDrug?")
-        self.assertEqual(result.claims, [])
+        # The model's own multi-citation claim is still rejected. What may remain is the evidence-only
+        # fallback, which quotes a single record verbatim and cites just that record, so an unrelated
+        # source can never be carried along by a related one.
+        self.assertTrue(all(claim.get("generation_mode") == "EXTRACTIVE_FROM_AGENT1_EVIDENCE"
+                            for claim in result.claims))
+        for claim in result.claims:
+            self.assertEqual(claim["evidence_ids"], ["e1"])
+            self.assertNotIn("e2", claim["evidence_ids"])
+            self.assertIn(claim["text"], PASSAGE["text"])
 
     def test_unrelated_significance_and_negatives_are_not_source_relations(self):
         label = LiteratureVerificationAgent._classify_record_stance
