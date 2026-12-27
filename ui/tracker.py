@@ -15,7 +15,7 @@ STAGE_METADATA = {
     },
     "agent1": {
         "title": "Stage 1: Multi-Source Retrieval Orchestrator",
-        "description": "Live retrieval, normalization, deduplication & ranking (PubChem, DailyMed, PubMed, Europe PMC, FDA IID)",
+        "description": "Sources are selected for this question. Retrieved records are screened and deduplicated before ranking.",
     },
     "agent2": {
         "title": "Stage 2: Chemistry & Pharmacology Analysis",
@@ -106,10 +106,14 @@ def _render_stage_subdetails(stage_id: str, status: str, details: dict[str, Any]
             unsafe_allow_html=True,
         )
 
+        routing = details.get("router_result") or {}
+        if isinstance(routing, dict) and routing.get("routing_rationale"):
+            st.caption(routing["routing_rationale"])
+
     elif stage_id == "agent1":
         candidates = details.get("candidates_count") or len(details.get("evidence", []))
         src_status = details.get("source_status") or {}
-        status_str = ", ".join(f"{k}: {v}" for k, v in src_status.items()) if src_status else "Retrieved"
+        status_str = ", ".join(f"{k}: {v}" for k, v in src_status.items()) if src_status else "No provider outcomes recorded"
         st.markdown(
             f"""
             <div style="font-size: 0.8125rem; color: #2D3748; margin-left: 0.75rem; margin-bottom: 0.75rem;">
@@ -119,23 +123,24 @@ def _render_stage_subdetails(stage_id: str, status: str, details: dict[str, Any]
             """,
             unsafe_allow_html=True,
         )
-        provider_timings = details.get("provider_timings", []) or []
-        if provider_timings:
-            st.caption("Sequential provider-adapter timings (includes each adapter call and its response parsing):")
-            st.dataframe([
-                {
-                    "#": item.get("sequence"),
-                    "Provider": item.get("provider"),
-                    "Operation": item.get("operation"),
-                    "Time (ms)": item.get("elapsed_ms"),
-                    "Outcome": item.get("outcome"),
-                    "Calls": item.get("adapter_call_count"),
-                    "Retries": item.get("retry_count"),
-                    "Records": item.get("record_count"),
-                    "Query": item.get("query"),
-                }
-                for item in provider_timings
-            ], width="stretch", hide_index=True)
+        provider_timings = details.get("provider_timings", [])
+        if isinstance(provider_timings, (list, tuple)) and provider_timings:
+            with st.expander("Detailed provider request timings", expanded=False):
+                st.caption("Sequential provider-adapter timings, including network calls and response parsing.")
+                st.dataframe([
+                    {
+                        "#": item.get("sequence"),
+                        "Provider": item.get("provider"),
+                        "Operation": item.get("operation"),
+                        "Time (ms)": item.get("elapsed_ms"),
+                        "Outcome": item.get("outcome"),
+                        "Calls": item.get("adapter_call_count"),
+                        "Retries": item.get("retry_count"),
+                        "Records": item.get("record_count"),
+                        "Query": item.get("query"),
+                    }
+                    for item in provider_timings if isinstance(item, dict)
+                ], width="stretch", hide_index=True)
 
     elif stage_id == "agent2":
         claims = details.get("claims", [])
@@ -206,7 +211,7 @@ def _render_stage_subdetails(stage_id: str, status: str, details: dict[str, Any]
             independent_paths = ([hypothesis] if hypothesis else []) + list(counter_paths)
             independent_complete = bool(independent_paths) and all(
                 str(path.get("status", "UNAVAILABLE") if isinstance(path, dict) else getattr(path, "status", "UNAVAILABLE")).upper()
-                in {"RECORDS_FOUND", "NO_RECORDS"}
+                in {"RECORDS_FOUND", "NO_RECORDS", "IRRELEVANT"}
                 for path in independent_paths
             )
             if independent_complete:
@@ -220,7 +225,7 @@ def _render_stage_subdetails(stage_id: str, status: str, details: dict[str, Any]
                     "independent searches were partial or unavailable."
                 )
         elif claim_path_status == "CLAIM_VERIFICATION_COMPLETED":
-            st.success("Independent verification searches completed for every Agent 2 claim.")
+            st.caption("Agent 3 completed the claim searches. See the report for independent evidence and repeated publications.")
         elif claim_path_status in {"PARTIALLY_COMPLETED", "UNAVAILABLE", "FAILED"}:
             st.warning(f"Agent 3 claim verification status: {claim_path_status}.")
 
@@ -228,11 +233,8 @@ def _render_stage_subdetails(stage_id: str, status: str, details: dict[str, Any]
         judgment = details.get("judgment")
         if judgment:
             decisions = judgment.get("claims", []) if isinstance(judgment, dict) else getattr(judgment, "claims", [])
-            st.markdown(
-                f"""
-                <div style="font-size: 0.8125rem; color: #2D3748; margin-left: 0.75rem; margin-bottom: 0.75rem;">
-                    <strong>Scientific Judge Decision:</strong> {details.get('final_status', 'Evaluated')} ({len(decisions)} claims evaluated).
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+            def field(key):
+                return judgment.get(key) if isinstance(judgment, dict) else getattr(judgment, key, None)
+            st.caption(f"Scientific verdict · {field('scientific_verdict') or 'Not evaluated'} | "
+                       f"Administrative decision · {field('administrative_decision') or field('status') or 'Unavailable'} | "
+                       f"Final status · {details.get('final_status') or 'Unavailable'} | Claims reviewed · {len(decisions)}")

@@ -1,46 +1,60 @@
-# Evaluation Methodology
+# Evaluation methodology
 
-Agent 1 has an initial paracetamol-only benchmark in `data/evaluation/paracetamol_agent1_benchmark.json`, an evaluator in `agents/evaluate_agent1.py`, and standard-library test coverage in `tests/test_agent1_data.py`. Results are recorded in `data/processed/agent1_evaluation.json`. This measures retrieval and traceability only, not scientific accuracy.
+## Agent 1 retrieval slice
 
-## Agent 1 retrieval (initial evaluation complete; broader scientific validation remains future work)
+`data/evaluation/paracetamol_agent1_benchmark.json` defines ten fixed questions with expected terms, source paths, page anchors, and answer-present flags. `agents/evaluate_agent1.py` calls the current `KnowledgeAgent.search()` API (live retrieval) or replays a fixed evidence snapshot. It does not depend on a BM25 index; `KnowledgeAgent.load_documents()` is a retained no-op compatibility method.
 
-- Current questions cover mechanism, pharmacology, pharmacokinetics, NAPQI/metabolism, toxicity/safety, chemical properties, molecular structure, source/page retrieval, and two intentionally absent answers.
-- Current measures: expected-term relevance@5, expected-source recall@5, gold source/page retrieval@5 where the benchmark specifies a gold page, evidence provenance completeness, duplicate-source handling, and insufficient-evidence behavior.
-- Current initial results: 1.00 expected-term relevance@5, 1.00 expected-source recall@5, 1.00 provenance traceability, and 2/2 absent cases marked insufficient with no direct candidates. Gold source/page recall@5 is 1.00 (one exact source/page case).
-- Gold labels and query phrasing need independent domain review and broader coverage. Do not treat these retrieval metrics as scientific correctness.
-- The scan-only FDA label pages 2–11 have identical rendered-image hashes. OCR text is unverified and excluded from retrieval.
+Live retrieval can change as providers and their records change. A snapshot created by the evaluator stores the complete returned evidence objects, Agent 1 assessment status, and direct-candidate count under schema `cosin.agent1-evidence-snapshot.v1`. Replay requires the exact benchmark ID and case set and makes no provider calls. The snapshot SHA-256 and benchmark SHA-256 are recorded in the evaluation report. The live CLI writes unique report and snapshot paths beneath `data/processed/evaluations/agent1/`; it does not overwrite `data/processed/agent1_evaluation.json`.
 
-## Agent 2 interpretation
+Metric meanings are retained from the previous report:
 
-- Score claim-level support, evidence citation correctness, unsupported-claim rate, uncertainty handling, and distinction between hypothesis and established evidence.
-- Include contradictory and insufficient-evidence prompts; verify that no patient-specific prescribing/dosing output is produced.
-- Compare model configurations on the same fixed evidence set; do not treat model confidence as calibrated.
+- `present_case_relevance_at_5`: fraction of answer-present cases with at least one expected term in the returned top five; denominator is all answer-present cases.
+- `expected_source_recall_at_5`: fraction of answer-present cases whose expected source path occurs in top five; denominator is all answer-present cases.
+- `gold_source_page_recall_at_5`: fraction of answer-present cases with an expected page whose expected source and page occur in top five; denominator is cases with an expected page.
+- `traceability_rate`: fraction of all cases where every returned item has source ID, source path, evidence ID, and page or section; denominator is all cases. An empty result list is vacuously complete under this historical definition.
+- `absent_cases_marked_insufficient`: fraction of answer-absent cases assessed as insufficient; denominator is all answer-absent cases.
+- `absent_cases_with_direct_candidates`: count of answer-absent cases with at least one direct candidate.
 
-## Agent 3 verification
+The current `KnowledgeAgent.assess_evidence()` does not expose a direct-candidate count. For live runs the evaluator therefore records that metric as `null` when the count is unavailable, and snapshots preserve that null rather than treating absence as zero. `absent_cases_with_direct_candidates_known_denominator` records how many absent cases supplied an explicit count.
 
-- Validate identifier correctness (PMID/PMCID/DOI), publication date/type, open full-text status, and support/contradiction classification against manually reviewed records.
-- Test rate-limit handling, duplicate suppression, inaccessible full-text behavior, and metadata-only results.
+Metrics with an empty denominator are `null`, and each denominator is emitted alongside its metric. These are retrieval/traceability checks, not scientific accuracy, clinical safety, or expert judgments. The existing `data/processed/agent1_evaluation.json` is a historical result from the former local-corpus evaluator and remains separate from new runs. Its reported scores must not be interpreted as results from current live Agent 1 retrieval. `agents.evaluate_system` also writes unique new reports, preserving its historical `data/processed/system_retrieval_evaluation.json` output.
 
-## Agent 4 and end-to-end
+## Scientific and administrative outcome evaluation
 
-- Use seeded unsupported, partially supported, contradictory, outdated-label, and no-evidence claims.
-- Measure unsupported claim rejection, appropriate abstention, citation/source traceability, conflict preservation, and false acceptance rate.
-- Require human review of a sample before any scientific-quality claim.
+The research benchmark is `data/evaluation/cosin_research_benchmark_v1.json`, a 12-case unreviewed scaffold. Candidate citations are not gold evidence. No scientific outcome score is available until qualified experts provide documented annotations.
 
-## Completion rule
+Predictions and annotations distinguish these fields:
 
-Each component needs a versioned dataset, clear acceptance thresholds chosen before evaluation, recorded failures, and passing relevant tests. If evaluation data or dependencies are missing, status stays blocked/incomplete rather than completed.
+1. **Scientific verdict**: the evidence judgment (for example `SUPPORTED`, `CONTRADICTED`, `INSUFFICIENT_EVIDENCE`, `NOT_EVALUABLE`, or `VERIFICATION_UNAVAILABLE`). It is scored only against `expected_scientific_verdict`. The legacy `expected_final_outcome` remains accepted as a deprecated alias for this metric so existing annotations remain usable; because earlier predictions could fall back to administrative or execution status, scores from that older mixed implementation are not directly comparable.
+2. **Administrative decision**: Judge disposition such as `APPROVED`, `APPROVED_WITH_LIMITATIONS`, `NEEDS_MORE_EVIDENCE`, or `ABSTAIN`. Scored only against `expected_administrative_decision`.
+3. **Final execution status**: status after fail-closed gates and technical execution (`COMPLETED`, approved statuses, `NEEDS_MORE_EVIDENCE`, `ABSTAIN`, or `PARTIAL`). Scored only against `expected_final_execution_status`.
+4. **Actual answer approval**: true only when the final status is approved, a non-empty answer exists, and no stage error occurred. Scored against `expected_answer_approved`.
+5. **Abstention**: `abstained` is true when final execution status is `ABSTAIN`, `PARTIAL`, or `NEEDS_MORE_EVIDENCE`. Appropriateness is labeled by `expected_abstention_appropriate`.
+6. **Technical execution failure**: `technical_execution_failure` is true when the run records one or more stage errors or an attempted provider operation reports `ERROR`, `TIMEOUT`, or `FAILED` (including nested Agent 3 provider errors). Provider availability is retained separately in per-provider status records. An empty/no-match response is not a technical failure. Technical failure can coexist with a safe scientific abstention.
 
-## Versioned research benchmark scaffold (2026-12-09)
+Metrics and denominators are:
 
-`data/evaluation/cosin_research_benchmark_v1.json` is a 12-case, multi-topic query scaffold with an explicit annotation schema. Its cases currently have no expert labels. Candidate citations copied from an existing run remain candidate-only and have null relevance annotations. No result from this file can currently be scored as scientific accuracy.
+- Scientific verdict classification: accuracy and per-class/macro metrics among cases with expert scientific verdict labels.
+- False administrative approval rate: predictions approved (`APPROVED` or `APPROVED_WITH_LIMITATIONS`) divided by gold cases with an explicit non-approved administrative disposition. `NOT_EVALUABLE` is excluded from this denominator.
+- Appropriate abstention recall: gold-appropriate abstentions predicted as abstained divided by cases labeled `expected_abstention_appropriate=true`.
+- Over-abstention rate: predicted abstentions among cases labeled `expected_abstention_appropriate=false`, divided by those gold answerable cases.
+- Answer coverage: selected attempts with a non-empty answer divided by all selected execution attempts.
+- Technical failure rate: selected attempts with at least one recorded stage error or attempted provider technical failure divided by all selected execution attempts.
 
-`agents/run_research_benchmark.py` validates the dataset and annotation contracts, supports dry-run inspection, and can execute an explicitly scoped live case or limited batch into a newly created unique directory. It refuses live execution without `--case-id` or `--limit`; it records structured predictions, the applied Ollama sampler seed, and audit paths. It computes available routing/entity/retrieval/final-outcome/abstention metrics only for labels explicitly marked `EXPERT_REVIEWED`; unreviewed labels are rejected. It never overwrites prior run JSONs.
+Every binary metric reports numerator, denominator, and denominator definition. A missing gold label family yields `NOT_EVALUABLE`; it is not inferred from another outcome field. Technical failure rate and answer coverage describe observed run behavior even when expert labels are absent. The legacy top-level `final_outcome` field is a deprecated alias of scientific-verdict classification in this implementation; its prior fallback-based scores are not comparable. Unit tests establish software behavior only and do not establish scientific accuracy.
 
-`agents/evaluation_metrics.py` currently provides binary relevance Precision@K, Recall@K, MRR, nDCG@K, classification accuracy/per-class metrics/macro-F1, false-approval rate, abstention accuracy, and Wilson score intervals. Empty or missing annotation sets return `NOT_EVALUABLE`. Paired significance testing, inter-rater agreement, calibration, latency/cost aggregation, and automatic claim/citation scoring are not implemented in this milestone.
+## Existing research benchmark runner
 
-## Ablation configuration status
+`agents/run_research_benchmark.py` validates annotation status, requires an explicit case or limit before live execution, and creates a unique experiment directory. It records predictions, run audit files, config, commit and runtime metadata, declared/installed dependencies, model identifiers and digest availability, random seed, dataset checksum, prompt versions, provider status, hardware descriptors, elapsed time, raw outputs, and error details. Model digests and GPU details are explicitly marked unavailable when not queried. Provider snapshots are not frozen by the runner; use fixed evidence snapshots for offline Agent 1 evaluation.
 
-`data/evaluation/cosin_ablation_matrix_v1.json` defines eight configurations. The runner can execute the single-model interpretation baseline, pre-planner COSIN configuration, no-Agent-3, no-counter-evidence, no-KG, no-Agent-0-LLM-planning, and full-COSIN variants. A no-Agent-3 run skips Agent 4 because independent verification is a prerequisite; it therefore cannot yield a Judge decision. Disabling counter-evidence marks Agent 3 partial and blocks approval. The no-hybrid-retrieval variant is intentionally non-executable because COSIN has no dense or hybrid retriever to disable.
+## Agent 2, Agent 3, and Agent 4 research measures
 
-**No comparative ablation experiment has been run.** Two individual `full_cosin` cases were executed for Workflow A/B smoke checking, but no variants were compared. No improvement, significance, publication readiness, or expert-verified accuracy is claimed. The historical paracetamol retrieval metrics above belong to the existing Agent 1-only dataset and remain retrieval/traceability measurements, not scientific outcome accuracy.
+Agent 2/3/4 scientific quality requires expert-labeled claims, source passages, support/contradiction decisions, and adjudication. Include contradictory and insufficient-evidence cases; report citation traceability, evidence coverage, conflict preservation, calibration/abstention behavior, and domain-reviewed failures. RS and DS are deterministic operational scores, not probabilities of truth.
+
+## Ablations
+
+`data/evaluation/cosin_ablation_matrix_v1.json` declares the experiment toggles and comparison scope. `existing_cosin_architecture` is a non-executable historical alias for `full_cosin`, as their implemented flags are identical. Disabled Agent 3 and counter-evidence conditions cause prerequisite gates to block Judge approval; they may be compared on upstream behavior or verification coverage, but not as unbiased final-approval/outcome ablations. Dense/hybrid retrieval and Agent 0 LLM planning remain unimplemented and blocked. No comparative ablation experiment has been run.
+
+## Outstanding evaluation work
+
+Gold labels need expert source verification, annotation instructions, qualification records, adjudication, disagreement reporting, and leakage-aware splits. Paired significance testing, inter-rater agreement, calibration, latency/cost aggregation, and fully automatic claim/citation scoring are not implemented. No large-scale live experiment is part of Phase 1.

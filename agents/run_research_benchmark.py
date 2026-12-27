@@ -9,16 +9,23 @@ from __future__ import annotations
 import argparse
 from dataclasses import asdict, is_dataclass
 import hashlib
+import importlib.metadata
 import json
+import os
+import platform
+import subprocess
 import sys
+import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
 
 from agents.evaluation_metrics import (
-    abstention_metrics,
     classification_metrics,
+    false_administrative_approval_metrics,
+    operational_answer_metrics,
+    operational_outcome_metrics,
     retrieval_metrics,
 )
 from agents.ollama_client import CHEMLLM_MODEL, JUDGE_MODEL
@@ -30,8 +37,11 @@ DEFAULT_ABLATIONS = PROJECT_ROOT / "data" / "evaluation" / "cosin_ablation_matri
 SUPPORTED_DATASET_SCHEMA = "cosin.evaluation-dataset.v1"
 _REVIEWED_OUTCOMES = {
     "SUPPORTED", "PARTIALLY_SUPPORTED", "CONTRADICTED", "MIXED_EVIDENCE",
-    "INSUFFICIENT_EVIDENCE", "NOT_EVALUABLE", "ABSTAIN",
+    "INSUFFICIENT_EVIDENCE", "NOT_EVALUABLE", "ABSTAIN", "VERIFICATION_UNAVAILABLE",
 }
+_ADMIN_DECISIONS = {"APPROVED", "APPROVED_WITH_LIMITATIONS", "NEEDS_MORE_EVIDENCE", "ABSTAIN", "NOT_EVALUABLE"}
+_EXECUTION_STATUSES = {"COMPLETED", "APPROVED", "APPROVED_WITH_LIMITATIONS", "NEEDS_MORE_EVIDENCE", "ABSTAIN", "PARTIAL"}
+_EXECUTION_STATUSES.add("NOT_EVALUABLE")
 _SOURCE_RELEVANCE_LABELS = {
     "RELEVANT", "NOT_RELEVANT", "DIRECT_EVIDENCE", "RELATED_EXPERIMENTAL_EVIDENCE",
     "INDIRECT_EVIDENCE", "BACKGROUND", "IRRELEVANT", "UNCLASSIFIED",
@@ -71,7 +81,9 @@ def validate_benchmark_dataset(dataset: Any, *, source_name: str = "<memory>") -
                 raise BenchmarkFormatError(f"Unreviewed case {case_id} must not claim expert annotation")
             if any(annotation.get(name) is not None for name in (
                 "expected_workflow", "expected_entities", "relevant_evidence_ids",
-                "claim_outcomes", "expected_final_outcome",
+                "claim_outcomes", "expected_final_outcome", "expected_scientific_verdict",
+                "expected_administrative_decision", "expected_final_execution_status",
+                "expected_answer_approved", "expected_abstention_appropriate", "expected_technical_failure",
             )):
                 raise BenchmarkFormatError(f"Unreviewed case {case_id} contains an implicit gold label")
         else:
@@ -100,9 +112,23 @@ def validate_benchmark_dataset(dataset: Any, *, source_name: str = "<memory>") -
             expected_outcome = annotation.get("expected_final_outcome")
             if expected_outcome is not None and expected_outcome not in _REVIEWED_OUTCOMES:
                 raise BenchmarkFormatError(f"Case {case_id} has an invalid expected final outcome")
+            expected_scientific = annotation.get("expected_scientific_verdict")
+            if expected_scientific is not None and expected_scientific not in _REVIEWED_OUTCOMES:
+                raise BenchmarkFormatError(f"Case {case_id} has an invalid expected scientific verdict")
+            expected_admin = annotation.get("expected_administrative_decision")
+            if expected_admin is not None and expected_admin not in _ADMIN_DECISIONS:
+                raise BenchmarkFormatError(f"Case {case_id} has an invalid expected administrative decision")
+            expected_execution = annotation.get("expected_final_execution_status")
+            if expected_execution is not None and expected_execution not in _EXECUTION_STATUSES:
+                raise BenchmarkFormatError(f"Case {case_id} has an invalid expected final execution status")
+            for boolean_label in ("expected_answer_approved", "expected_abstention_appropriate", "expected_technical_failure"):
+                if annotation.get(boolean_label) is not None and not isinstance(annotation[boolean_label], bool):
+                    raise BenchmarkFormatError(f"Case {case_id} has invalid {boolean_label}")
             if all(annotation.get(name) is None for name in (
                 "expected_workflow", "expected_entities", "relevant_evidence_ids",
-                "claim_outcomes", "expected_final_outcome",
+                "claim_outcomes", "expected_final_outcome", "expected_scientific_verdict",
+                "expected_administrative_decision", "expected_final_execution_status",
+                "expected_answer_approved", "expected_abstention_appropriate", "expected_technical_failure",
             )):
                 raise BenchmarkFormatError(f"Reviewed case {case_id} has no gold labels")
         for source in case.get("candidate_sources", []) or []:
@@ -173,6 +199,28 @@ def _prediction(run: Any, case: dict[str, Any]) -> dict[str, Any]:
     judgment = getattr(run, "judgment", None)
     summary = getattr(interpretation, "structured_summary", {}) or {}
     claims = getattr(interpretation, "claims", []) or []
+    question = str(case.get("query") or "")
+    answer = str(run.answer or "")
+    package = _jsonable(getattr(run, "evidence_package", None)) or {}
+    coverage = package.get("coverage") if isinstance(package, dict) else {}
+    requirement_status = coverage.get("requirement_status", {}) if isinstance(coverage, dict) else {}
+    evidence_relevant: bool | None = None
+    if isinstance(requirement_status, dict) and requirement_status:
+        if str(getattr(run, "intent_type", "")).upper() == "COMPOUND_COMPARISON" or "compar" in question.casefold():
+            needed = [requirement_status.get("comparative_evidence"), requirement_status.get("endpoint_relevance")]
+            evidence_relevant = all(value == "MET" for value in needed) if all(value is not None for value in needed) else False
+        elif "molecular formula" in question.casefold() or "chemical formula" in question.casefold():
+            evidence_relevant = bool(getattr(run, "compound_formula", None))
+    answer_metrics = operational_answer_metrics(
+        question=question,
+        answer=answer,
+        compound_formula=getattr(run, "compound_formula", None),
+        evidence_retrieved=bool(getattr(run, "source_records", None)),
+        evidence_relevant=evidence_relevant,
+        technical_failure=bool(getattr(run, "technical_execution_failure", bool(run.stage_errors))),
+        scientific_abstention=bool(getattr(run, "abstained", False)),
+        answer_approved=bool(getattr(run, "actual_answer_approved", False)),
+    )
     return {
         "case_id": case["case_id"],
         "query": case["query"],
@@ -181,8 +229,16 @@ def _prediction(run: Any, case: dict[str, Any]) -> dict[str, Any]:
         "workflow": run.workflow,
         "intent_type": run.intent_type,
         "final_status": run.status,
+        "final_execution_status": getattr(run, "final_execution_status", None) or run.status,
         "scientific_verdict": run.scientific_verdict,
         "administrative_decision": run.administrative_decision,
+        "actual_answer_approved": bool(getattr(run, "actual_answer_approved", False)),
+        "abstained": bool(getattr(run, "abstained", run.status in {"ABSTAIN", "PARTIAL", "NEEDS_MORE_EVIDENCE"})),
+        "technical_execution_failure": bool(getattr(run, "technical_execution_failure", bool(run.stage_errors))),
+        "execution_diagnostics": dict(getattr(run, "execution_diagnostics", {}) or {}),
+        "answer_present": bool(str(run.answer or "").strip()),
+        "answer_metrics": answer_metrics,
+        "answer": str(run.answer or ""),
         "research_query": (run.router_result or {}).get("research_query"),
         "evidence_ids": [
             str(item.get("record_id") or item.get("evidence_id") or "")
@@ -196,7 +252,102 @@ def _prediction(run: Any, case: dict[str, Any]) -> dict[str, Any]:
         "ds": run.decision_score,
         "stage_timings_ms": _jsonable(run.stage_timings_ms),
         "source_status": _jsonable(run.source_status),
+        "provider_timings": _jsonable(run.provider_timings),
+        "stage_errors": _jsonable(run.stage_errors),
+        "stage_error_details": _jsonable(run.stage_error_details),
         "experiment_config": _jsonable(run.experiment_config),
+    }
+
+
+def _reproducibility_metadata(dataset_sha256: str | None, ablation: dict[str, Any]) -> dict[str, Any]:
+    from agents.agent0_router import ROUTER_VERSION
+    from agents.agent1_research_agent import AGENT1_PROMPT_VERSION
+    from agents.chemistry_pharmacology_agent import AGENT2_PROMPT_VERSION
+    from agents.judge_agent import JUDGE_PROMPT_VERSION, RS_METHOD_VERSION
+    from agents.agent1_tools import TOOL_REGISTRY_VERSION
+
+    try:
+        git_commit = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=PROJECT_ROOT, check=True,
+            capture_output=True, text=True, timeout=5,
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        git_commit = None
+    try:
+        git_status = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=all"], cwd=PROJECT_ROOT,
+            check=True, capture_output=True, text=True, timeout=5,
+        ).stdout
+        git_worktree_dirty = bool(git_status.strip())
+    except (OSError, subprocess.SubprocessError):
+        git_worktree_dirty = None
+    source_hasher = hashlib.sha256()
+    source_files: list[Path] = []
+    for source_dir in (PROJECT_ROOT / "agents", PROJECT_ROOT / "tests", PROJECT_ROOT / "data" / "evaluation"):
+        source_files.extend(path for path in source_dir.rglob("*") if path.is_file() and path.suffix in {".py", ".json"})
+    source_files.extend(PROJECT_ROOT / name for name in (
+        "requirements.txt", "README.md", "ARCHITECTURE.md", "EVALUATION_METHODOLOGY.md",
+        "BENCHMARK_RESULTS.md", "ABLATION_RESULTS.md", "REPRODUCIBILITY.md",
+    ) if (PROJECT_ROOT / name).is_file())
+    for path in sorted(source_files):
+        relative = path.relative_to(PROJECT_ROOT).as_posix().encode("utf-8")
+        source_hasher.update(len(relative).to_bytes(4, "big"))
+        source_hasher.update(relative)
+        source_hasher.update(path.read_bytes())
+    requirements: dict[str, Any] = {}
+    req_path = PROJECT_ROOT / "requirements.txt"
+    for line in req_path.read_text(encoding="utf-8").splitlines():
+        package = line.split("#", 1)[0].strip()
+        if not package:
+            continue
+        name, _, pinned = package.partition("==")
+        try:
+            installed = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            installed = None
+        requirements[name] = {"declared": pinned or None, "installed": installed}
+    model_digests: dict[str, str | None] = {CHEMLLM_MODEL: None, JUDGE_MODEL: None}
+    ollama_availability = "UNAVAILABLE"
+    try:
+        from agents.ollama_client import OllamaClient
+        local_models = OllamaClient(timeout=(2.0, 2.0)).list_models()
+        ollama_availability = "AVAILABLE"
+        for item in local_models:
+            name = str(item.get("name") or "")
+            if name in model_digests:
+                digest = item.get("digest")
+                model_digests[name] = str(digest) if digest else None
+    except Exception:
+        # A digest lookup must not turn a completed experiment into a failure.
+        pass
+    return {
+        "git_commit": git_commit,
+        "git_worktree_dirty": git_worktree_dirty,
+        "source_snapshot_sha256": source_hasher.hexdigest(),
+        "python_version": sys.version,
+        "platform": platform.platform(),
+        "hardware": {
+            "machine": platform.machine(), "processor": platform.processor() or None,
+            "logical_cpu_count": os.cpu_count(), "gpu": "NOT_QUERIED",
+        },
+        "dependency_versions": requirements,
+        "dataset_sha256": dataset_sha256,
+        "experiment_configuration": ablation,
+        "random_seeds": {"benchmark": ablation.get("shared_random_seed"), "ollama_sampler": ablation.get("shared_random_seed")},
+        "models": {
+            "agent0": {"identifier": "deterministic (no model)", "digest": None},
+            "agent1": {"identifier": CHEMLLM_MODEL, "digest": model_digests.get(CHEMLLM_MODEL)},
+            "agent2": {"identifier": CHEMLLM_MODEL, "digest": model_digests.get(CHEMLLM_MODEL)},
+            "agent4": {"identifier": JUDGE_MODEL, "digest": model_digests.get(JUDGE_MODEL)},
+            "ollama_tag_digests": model_digests,
+            "digest_status": "RECORDED_WHEN_AVAILABLE",
+        },
+        "prompt_versions": {
+            "router": ROUTER_VERSION, "agent1": AGENT1_PROMPT_VERSION,
+            "agent1_tool_registry": TOOL_REGISTRY_VERSION, "agent2": AGENT2_PROMPT_VERSION,
+            "agent4": JUDGE_PROMPT_VERSION, "agent4_scoring": RS_METHOD_VERSION,
+        },
+        "provider_availability": {"ollama": ollama_availability, "research_providers": "RECORDED_PER_CASE_IN_PREDICTIONS"},
     }
 
 
@@ -209,6 +360,11 @@ def _compute_metrics(cases: list[dict[str, Any]], predictions: list[dict[str, An
         and case.get("annotation", {}).get("expert_annotated") is True
     ]
     if not reviewed:
+        operation = operational_outcome_metrics(
+            expected_abstention=None, predicted_abstention=[],
+            answered=[bool(item.get("answer_present")) for item in predictions],
+            technical_failure=[bool(item.get("technical_execution_failure")) for item in predictions],
+        )
         return {
             "status": "NOT_EVALUABLE",
             "reason": "selected cases contain no expert-reviewed annotations",
@@ -216,7 +372,12 @@ def _compute_metrics(cases: list[dict[str, Any]], predictions: list[dict[str, An
             "agent0_entities": {"status": "NOT_EVALUABLE"},
             "retrieval": {"status": "NOT_EVALUABLE"},
             "final_outcome": {"status": "NOT_EVALUABLE"},
+            "scientific_verdict_classification": {"status": "NOT_EVALUABLE"},
+            "administrative_decision_classification": {"status": "NOT_EVALUABLE"},
+            "final_execution_status_classification": {"status": "NOT_EVALUABLE"},
+            "answer_approval_classification": {"status": "NOT_EVALUABLE"},
             "abstention": {"status": "NOT_EVALUABLE"},
+            **operation,
         }
 
     routing_cases = [case for case in reviewed if case["annotation"].get("expected_workflow") is not None]
@@ -275,23 +436,58 @@ def _compute_metrics(cases: list[dict[str, Any]], predictions: list[dict[str, An
             "macro_ndcg_at_5": sum(float(item["ndcg_at_k"]) for item in evaluable_retrieval) / len(evaluable_retrieval),
         }
 
-    outcome_cases = [case for case in reviewed if case["annotation"].get("expected_final_outcome") is not None]
-    outcomes = {"status": "NOT_EVALUABLE", "reason": "no reviewed final outcome labels"}
-    abstention = {"status": "NOT_EVALUABLE", "reason": "no reviewed final outcome labels"}
-    if outcome_cases:
-        gold = [case["annotation"]["expected_final_outcome"] for case in outcome_cases]
-        predicted: list[str] = []
-        for case in outcome_cases:
-            prediction = by_id[case["case_id"]]
-            decision = prediction.get("scientific_verdict")
-            if decision not in _REVIEWED_OUTCOMES:
-                decision = prediction.get("administrative_decision")
-            if decision not in _REVIEWED_OUTCOMES:
-                status = prediction.get("final_status")
-                decision = "INSUFFICIENT_EVIDENCE" if status == "NEEDS_MORE_EVIDENCE" else status
-            predicted.append(decision if decision in _REVIEWED_OUTCOMES else "NOT_EVALUABLE")
+    scientific_cases = [case for case in reviewed if case["annotation"].get("expected_scientific_verdict", case["annotation"].get("expected_final_outcome")) is not None]
+    outcomes = {"status": "NOT_EVALUABLE", "reason": "no reviewed scientific verdict labels"}
+    abstention = {"status": "NOT_EVALUABLE", "reason": "no explicit expected_abstention_appropriate labels"}
+    if scientific_cases:
+        gold = [case["annotation"].get("expected_scientific_verdict", case["annotation"].get("expected_final_outcome")) for case in scientific_cases]
+        predicted = [by_id[case["case_id"]].get("scientific_verdict") or "NOT_EVALUABLE" for case in scientific_cases]
         outcomes = classification_metrics(gold, predicted, labels=sorted(_REVIEWED_OUTCOMES))
-        abstention = abstention_metrics(gold, predicted)
+
+    admin_cases = [case for case in reviewed if case["annotation"].get("expected_administrative_decision") is not None]
+    admin_metrics: dict[str, Any] = {"status": "NOT_EVALUABLE", "reason": "no reviewed administrative decision labels"}
+    if admin_cases:
+        gold_admin = [case["annotation"]["expected_administrative_decision"] for case in admin_cases]
+        predicted_admin = [by_id[case["case_id"]].get("administrative_decision") or "NOT_EVALUABLE" for case in admin_cases]
+        admin_metrics = {
+            "classification": classification_metrics(gold_admin, predicted_admin, labels=sorted(_ADMIN_DECISIONS)),
+            **false_administrative_approval_metrics(gold_admin, predicted_admin),
+        }
+
+    execution_cases = [case for case in reviewed if case["annotation"].get("expected_final_execution_status") is not None]
+    execution_metrics: dict[str, Any] = {"status": "NOT_EVALUABLE", "reason": "no reviewed final execution status labels"}
+    if execution_cases:
+        execution_metrics = classification_metrics(
+            [case["annotation"]["expected_final_execution_status"] for case in execution_cases],
+            [by_id[case["case_id"]].get("final_execution_status") or "NOT_EVALUABLE" for case in execution_cases],
+            labels=sorted(_EXECUTION_STATUSES),
+        )
+
+    approval_cases = [case for case in reviewed if case["annotation"].get("expected_answer_approved") is not None]
+    answer_approval: dict[str, Any] = {"status": "NOT_EVALUABLE", "reason": "no reviewed answer-approval labels"}
+    if approval_cases:
+        answer_approval = {
+            "status": "EVALUABLE",
+            "n": len(approval_cases),
+            "accuracy": sum(case["annotation"]["expected_answer_approved"] == bool(by_id[case["case_id"]].get("actual_answer_approved")) for case in approval_cases) / len(approval_cases),
+            "denominator_definition": "expert-labeled actual answer approval cases",
+        }
+
+    abstention_cases = [case for case in reviewed if isinstance(case["annotation"].get("expected_abstention_appropriate"), bool)]
+    expected_abstention = [case["annotation"]["expected_abstention_appropriate"] for case in abstention_cases]
+    abstention_predictions = [bool(by_id[case["case_id"]].get("abstained")) for case in abstention_cases]
+    operation = operational_outcome_metrics(
+        expected_abstention=expected_abstention if abstention_cases else None,
+        predicted_abstention=abstention_predictions,
+        answered=[bool(item.get("answer_present")) for item in predictions],
+        technical_failure=[bool(item.get("technical_execution_failure")) for item in predictions],
+    )
+    if not abstention_cases:
+        operation = operational_outcome_metrics(
+            expected_abstention=None, predicted_abstention=[],
+            answered=[bool(item.get("answer_present")) for item in predictions],
+            technical_failure=[bool(item.get("technical_execution_failure")) for item in predictions],
+        )
 
     return {
         "status": "EVALUABLE",
@@ -300,7 +496,12 @@ def _compute_metrics(cases: list[dict[str, Any]], predictions: list[dict[str, An
         "agent0_entities": entity_metrics,
         "retrieval": retrieval_summary,
         "final_outcome": outcomes,
+        "scientific_verdict_classification": outcomes,
+        "administrative_decision_classification": admin_metrics,
+        "final_execution_status_classification": execution_metrics,
+        "answer_approval_classification": answer_approval,
         "abstention": abstention,
+        **operation,
         "scope_note": "Metrics cover only available expert labels; absent annotation types remain NOT_EVALUABLE.",
     }
 
@@ -311,6 +512,8 @@ def run_cases(
     ablation: dict[str, Any],
     *,
     output_root: str | Path = PROJECT_ROOT / "data" / "processed" / "evaluations",
+    dataset_sha256: str | None = None,
+    progress_log: str | Path | None = None,
 ) -> Path:
     """Execute selected cases into a newly created, immutable run directory."""
     root = Path(output_root)
@@ -330,8 +533,28 @@ def run_cases(
         random_seed=ablation.get("shared_random_seed"),
     )
     predictions: list[dict[str, Any]] = []
+    execution_started = time.perf_counter()
     for case in cases:
-        result = orchestrator.run(case["query"])
+        case_started = time.perf_counter()
+        def progress(stage: str, status: str, _details: Any = None) -> None:
+            # Persist only stage/status/time metadata; callback details can contain
+            # evidence text, provider URLs, exception messages, or other sensitive data.
+            row = {
+                "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+                "case_id": case["case_id"],
+                "stage": str(stage),
+                "status": str(status),
+                "elapsed_ms": round((time.perf_counter() - case_started) * 1000),
+            }
+            print(f"[{case['case_id']}] {stage}: {status}", flush=True)
+            if progress_log:
+                path = Path(progress_log)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with path.open("a", encoding="utf-8") as stream:
+                    stream.write(json.dumps(row, ensure_ascii=False) + "\n")
+                    stream.flush()
+        result = (orchestrator.run(case["query"], on_progress=progress)
+                  if progress_log else orchestrator.run(case["query"]))
         predictions.append(_prediction(result, case))
 
     metadata = {
@@ -342,10 +565,12 @@ def run_cases(
         "models": {"agent0": "deterministic (no model)", "agent1": CHEMLLM_MODEL, "agent2": CHEMLLM_MODEL, "agent4": JUDGE_MODEL},
         "created_at": datetime.now(timezone.utc).isoformat(),
         "case_count": len(cases),
-        "metrics_status": "EXPERT_ANNOTATION_METRICS" if any(
+        "execution_time_seconds": round(time.perf_counter() - execution_started, 6),
+        "reproducibility": _reproducibility_metadata(dataset_sha256, ablation),
+        "metrics_status": "EXPERT_ANNOTATION_METRICS_AND_OPERATIONAL_METRICS" if any(
             case.get("annotation", {}).get("annotation_status") == "EXPERT_REVIEWED"
             for case in cases
-        ) else "NOT_COMPUTED_UNEXPERT_ANNOTATED_DATASET",
+        ) else "OPERATIONAL_METRICS_ONLY; GOLD_METRICS_NOT_EVALUABLE",
         "metrics": _compute_metrics(cases, predictions),
         "results_status": "PREDICTIONS_ONLY_NOT_A_BENCHMARK_RESULT",
         "predictions": predictions,
@@ -368,6 +593,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int)
     parser.add_argument("--execute", action="store_true", help="Run live agents/providers and write a unique results directory")
     parser.add_argument("--output-root", default=str(PROJECT_ROOT / "data" / "processed" / "evaluations"))
+    parser.add_argument("--progress-log", help="Append sanitized per-agent progress events to this JSONL file")
     args = parser.parse_args(argv)
     try:
         dataset, checksum = load_benchmark(args.dataset)
@@ -391,9 +617,10 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if not args.case_id and args.limit is None:
             raise BenchmarkFormatError("Live execution requires an explicit --case-id or --limit")
-        destination = run_cases(dataset, cases, ablation, output_root=args.output_root)
+        destination = run_cases(dataset, cases, ablation, output_root=args.output_root,
+                                dataset_sha256=checksum, progress_log=args.progress_log)
         print(f"Predictions written to: {destination}")
-        print("Metrics status: NOT_COMPUTED_UNEXPERT_ANNOTATED_DATASET")
+        print("Metrics status: operational metrics recorded; expert-label metrics NOT_EVALUABLE")
         return 0
     except (OSError, json.JSONDecodeError, BenchmarkFormatError) as exc:
         print(f"Benchmark error: {exc}", file=sys.stderr)

@@ -44,13 +44,13 @@ class ScientificValidationRegressionTests(unittest.TestCase):
                     "rationale": "The cited source reports this result.",
                 } for evidence_id in evidence_ids],
             }],
-            "rs_components": [{
-                "component_id": component, "value": 4, "evidence_ids": ["e1"],
+            "rs_components": {component: {
+                "value": 4, "evidence_ids": ["e1"],
                 "rationale": "Relevant source assessment.", "assessment_status": "ASSESSED",
             } for component in (
                 "objective_endpoint", "compound_identity", "modification_combination", "target_pathway",
                 "model_species_conditions", "measured_outcome", "claim_finding_correspondence",
-            )],
+            )},
             "scientific_audit": [{
                 "audit_item": item, "expected": "Requested scientific detail", "observed": "Source detail",
                 "evidence_ids": [] if item == "modification_or_combination" else ["e1"],

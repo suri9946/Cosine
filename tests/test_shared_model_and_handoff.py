@@ -64,6 +64,24 @@ class SharedRuntime(unittest.TestCase):
         self.assertEqual(len(a.transcript), 2)
         self.assertEqual(b.transcript, [])
 
+    def test_session_records_model_wall_and_ollama_load_inference_durations(self):
+        runtime = ChemLLMRuntime(SerializedOllamaClient(serialize=True))
+        session = runtime.session("agent1_retrieval", "system")
+        response = OllamaChatResponse(
+            model="configured-model", content='{"ok": true}',
+            raw={"total_duration": 12_000_000, "load_duration": 2_000_000,
+                 "prompt_eval_duration": 3_000_000, "eval_duration": 7_000_000},
+        )
+        with patch.object(OllamaClient, "chat", return_value=response):
+            session.generate_json("prompt", {"type": "object"})
+        self.assertEqual(session.calls, 1)
+        self.assertEqual(session.attempts, 1)
+        self.assertEqual(session.call_metrics[0]["ollama_total_ms"], 12)
+        self.assertEqual(session.call_metrics[0]["ollama_load_ms"], 2)
+        self.assertEqual(session.call_metrics[0]["ollama_prompt_eval_ms"], 3)
+        self.assertEqual(session.call_metrics[0]["ollama_eval_ms"], 7)
+        self.assertGreaterEqual(session.call_metrics[0]["wall_ms"], 0)
+
     def test_serialization_can_be_disabled_by_environment(self):
         with patch.dict("os.environ", {"COSIN_SERIALIZE_INFERENCE": "false"}):
             self.assertFalse(SerializedOllamaClient().serialize)
@@ -199,7 +217,7 @@ class GroundedAgent2Summary(unittest.TestCase):
 
     QUESTION = "Adding a fluorine group to aspirin improves anti-inflammatory activity."
     ROUTER = {"intent_type": "CHEMICAL_MODIFICATION", "proposed_modification": "fluorination", "compounds": ["aspirin"]}
-    TEXT = ("Aspirin exerts anti-inflammatory activity by irreversible acetylation of cyclooxygenase enzymes. "
+    TEXT = ("RESULTS: Aspirin exerts anti-inflammatory activity by irreversible acetylation of cyclooxygenase enzymes. "
             "The study enrolled adult volunteers over twelve weeks. Fluoride content of the water supply was recorded.")
 
     def _evidence(self, category="INDIRECT_MECHANISTIC_EVIDENCE", stance="neutral"):

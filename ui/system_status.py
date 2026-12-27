@@ -1,28 +1,18 @@
-"""COSIN Live System Status Diagnostics.
-
-Performs genuine live connectivity tests against all internal and external dependencies:
-1. Local Research Corpus availability & integrity.
-2. Agent 1 retrieval index status.
-3. Ollama server responsiveness.
-4. ChemLLM model availability in Ollama.
-5. Llama Judge model availability in Ollama.
-6. NCBI PubMed E-utilities API connectivity.
-7. Europe PMC REST API connectivity.
-"""
+"""On-demand checks of local files, Ollama tags and two literature endpoints."""
 
 from pathlib import Path
+from datetime import datetime, timezone
+from html import escape
 import time
 from typing import Any
 import requests
 import streamlit as st
 from ui.theme import render_status_pill
+from agents.ollama_client import CHEMLLM_MODEL as CHEM_MODEL, JUDGE_MODEL, OLLAMA_BASE_URL as OLLAMA_HOST
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CORPUS_DIR = PROJECT_ROOT / "data" / "research" / "paracetamol"
-OLLAMA_HOST = "http://localhost:11434"
-CHEM_MODEL = "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M"
-JUDGE_MODEL = "llama3.2:3b"
 
 
 def check_corpus_availability() -> dict[str, Any]:
@@ -30,9 +20,9 @@ def check_corpus_availability() -> dict[str, Any]:
     start = time.perf_counter()
     if not CORPUS_DIR.exists():
         return {
-            "status": "FAILED",
+            "status": "SKIPPED",
             "latency_ms": round((time.perf_counter() - start) * 1000),
-            "message": f"Corpus directory missing: {CORPUS_DIR}",
+            "message": "Optional corpus absent. Live retrieval uses provider records.",
         }
 
     files = list(CORPUS_DIR.glob("**/*"))
@@ -42,7 +32,7 @@ def check_corpus_availability() -> dict[str, Any]:
     return {
         "status": "COMPLETED" if len(data_files) > 0 else "NEEDS_ATTENTION",
         "latency_ms": latency,
-        "message": f"Verified {len(data_files)} corpus files (PDF, SDF, JSON, XML, TXT).",
+        "message": f"Found {len(data_files)} local files. Contents were not validated.",
         "count": len(data_files),
     }
 
@@ -65,8 +55,8 @@ def check_ollama_and_models() -> dict[str, Any]:
         payload = res.json()
         models = [m.get("name", "") for m in payload.get("models", [])]
 
-        has_chem = any(CHEM_MODEL in m for m in models)
-        has_judge = any(JUDGE_MODEL in m for m in models)
+        has_chem = CHEM_MODEL in models
+        has_judge = JUDGE_MODEL in models
 
         return {
             "server_status": "COMPLETED",
@@ -91,7 +81,7 @@ def check_pubmed_connectivity() -> dict[str, Any]:
     start = time.perf_counter()
     url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
     params = {"db": "pubmed", "term": "paracetamol", "retmode": "json", "retmax": 1}
-    headers = {"User-Agent": "COSIN-Scientific-Research-Platform/1.0 (mailto:researcher@local.domain)"}
+    headers = {"User-Agent": "COSIN-Scientific-Research-Platform/1.0"}
 
     try:
         res = requests.get(url, params=params, headers=headers, timeout=4.0)
@@ -125,47 +115,54 @@ def check_europe_pmc_connectivity() -> dict[str, Any]:
 def render_system_status_page() -> None:
     """Render the live diagnostics page."""
     st.markdown("### System Diagnostics & Connectivity")
-    st.caption("Active connectivity probes to local inference engines and external scientific repositories.")
+    st.caption("Checks Ollama model tags and HTTP connectivity to PubMed and Europe PMC. "
+               "This page does not run inference or test PubChem, DailyMed or FDA IID.")
 
     if st.button("Run Live Diagnostics Probe", type="primary"):
-        st.session_state["diag_executed"] = True
-
-    with st.spinner("Probing local models and remote repositories..."):
-        corpus_res = check_corpus_availability()
-        ollama_res = check_ollama_and_models()
-        pubmed_res = check_pubmed_connectivity()
-        epmc_res = check_europe_pmc_connectivity()
-
-    st.markdown("#### Local Services & Hardware Resources")
+        with st.spinner("Checking installed models and literature endpoints..."):
+            st.session_state["diagnostic_snapshot"] = (
+                check_corpus_availability(), check_ollama_and_models(),
+                check_pubmed_connectivity(), check_europe_pmc_connectivity(),
+                datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            )
+    snapshot = st.session_state.get("diagnostic_snapshot")
+    if not snapshot:
+        st.info("No checks have run in this session.")
+        return
+    corpus_res, ollama_res, pubmed_res, epmc_res, checked_at = snapshot
+    st.caption(f"Last checked {checked_at}. Results are retained until you repeat the probe.")
+    st.markdown("#### Local Services and Installed Models")
+    missing = ("Exact model tag absent" if ollama_res["server_status"] == "COMPLETED"
+               else "Model installation could not be checked")
 
     services = [
         {
-            "name": "Local Research Corpus",
-            "desc": "Verified local paracetamol files and structured molecular SDF/JSON data",
+            "name": "Optional local research corpus",
+            "desc": "Paracetamol file inventory",
             "status": corpus_res["status"],
             "latency": f"{corpus_res['latency_ms']} ms",
             "details": corpus_res["message"],
         },
         {
             "name": "Ollama Inference Engine",
-            "desc": f"Local HTTP API server at {OLLAMA_HOST}",
+            "desc": "Configured Ollama tags endpoint",
             "status": ollama_res["server_status"],
             "latency": f"{ollama_res['latency_ms']} ms",
             "details": f"Active with {len(ollama_res.get('installed_models', []))} installed model(s)" if ollama_res["server_status"] == "COMPLETED" else ollama_res.get("error", "Offline"),
         },
         {
             "name": "ChemLLM Model Weights",
-            "desc": f"Exact target: {CHEM_MODEL}",
+            "desc": f"Exact target: {escape(CHEM_MODEL)}",
             "status": ollama_res["chem_model"],
-            "latency": "Local VRAM/RAM",
-            "details": "Ready for evidence-bound chemistry interpretation" if ollama_res["chem_model"] == "COMPLETED" else "Model weight not found in Ollama repository",
+            "latency": "Not measured",
+            "details": "Installed" if ollama_res["chem_model"] == "COMPLETED" else missing,
         },
         {
-            "name": "Scientific Judge Model (Llama 3.2 3B)",
-            "desc": f"Exact target: {JUDGE_MODEL}",
+            "name": "Scientific Judge Model",
+            "desc": f"Exact target: {escape(JUDGE_MODEL)}",
             "status": ollama_res["judge_model"],
-            "latency": "Local VRAM/RAM",
-            "details": "Ready for independent scientific review & safeguard enforcement" if ollama_res["judge_model"] == "COMPLETED" else "Model weight not found in Ollama repository",
+            "latency": "Not measured",
+            "details": "Installed" if ollama_res["judge_model"] == "COMPLETED" else missing,
         },
     ]
 

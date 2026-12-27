@@ -2,7 +2,7 @@
 
 ## COSIN research benchmark v1
 
-**No benchmark metrics are available.** `data/evaluation/cosin_research_benchmark_v1.json` has 12 unreviewed cases and no gold labels. The live runner records predictions and emits `NOT_COMPUTED_UNEXPERT_ANNOTATED_DATASET`; it does not treat missing labels as errors or negative outcomes. It can compute the currently implemented routing/entity/retrieval/final-outcome/abstention metrics only after valid expert annotations are added.
+**No expert-annotated benchmark metrics are available.** `data/evaluation/cosin_research_benchmark_v1.json` has 12 unreviewed cases and no gold labels. The live runner records observed answer coverage and technical-failure rate but leaves gold-dependent metrics `NOT_EVALUABLE`; it does not treat missing labels as errors or negative outcomes. Scientific verdict, administrative decision, final execution status, actual answer approval, abstention, and technical failure remain distinct fields.
 
 ### Live smoke executions (2026-12-09)
 
@@ -12,8 +12,12 @@
 
 ## Existing Agent 1 retrieval result
 
-`EVALUATION_METHODOLOGY.md` records an earlier paracetamol-only corpus evaluation with expected-term/source recall and provenance checks. Those machine-authored checks are retrieval/traceability measurements, not expert judgments of scientific correctness. They are historical and are not results from the new 12-case scaffold.
+`data/processed/agent1_evaluation.json` is an earlier paracetamol-only local-corpus evaluation. Its expected-term/source/page and provenance figures are historical retrieval/traceability checks, not expert judgments of scientific correctness and not results from current live Agent 1 retrieval. The repaired evaluator writes new unique reports and evidence snapshots under `data/processed/evaluations/agent1/`; the historical file is preserved.
+
+## Metric definitions and integrity
+
+The repaired runner never substitutes administrative decision or final execution status for a missing scientific verdict. False administrative approval is conditioned on expert-labeled non-approved administrative decisions. Appropriate abstention recall and over-abstention use the explicit gold appropriateness label. Answer coverage and technical failure rate use all selected execution attempts. Each proportion stores its numerator and denominator. Missing gold fields remain `NOT_EVALUABLE`.
 
 ## Test results
 
-Automated unit tests verify software behavior and contracts. They are not scientific benchmark results. The final test count for the current implementation is recorded in `IMPLEMENTATION_LOG.md` and `COSIN_IMPLEMENTATION_CHECKLIST.md` after the full run.
+Automated unit tests verify software behavior and contracts. They are not scientific benchmark results. The Phase 1 validation report records the actual suite result for this revision.

@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr, model_validator
+from agents.retrieval.trial_focus import trial_focus
 
 from agents.agent0_lexicon import (
     AMBIGUOUS_TERMS,
@@ -46,12 +47,14 @@ from agents.agent0_lexicon import (
 
 WORKFLOW_A = "A"  # Research Assistant (factual/chemical/toxicity lookup; no model call)
 WORKFLOW_B = "B"  # Research Investigation (full multi-agent verification)
-ROUTER_VERSION = "agent0_deterministic_router_v4"
+ROUTER_VERSION = "agent0_deterministic_router_v6"
 RESEARCH_QUERY_SCHEMA = "cosin.research-query.v1"
 
 INTENT_COMPOUND_LOOKUP = "COMPOUND_LOOKUP"
 INTENT_TOXICITY_LOOKUP = "TOXICITY_LOOKUP"
 INTENT_GENERAL_EDUCATION = "GENERAL_EDUCATION"
+INTENT_TARGET_LOOKUP = "TARGET_LOOKUP"
+INTENT_CLASS_LOOKUP = "DRUG_CLASS_LOOKUP"
 INTENT_MECHANISM_QUERY = "MECHANISM_QUERY"
 INTENT_COMPOUND_COMPARISON = "COMPOUND_COMPARISON"
 INTENT_DRUG_COMBINATION = "DRUG_COMBINATION"
@@ -65,6 +68,8 @@ _PURPOSE_BY_INTENT = {
     INTENT_COMPOUND_LOOKUP: "factual_lookup",
     INTENT_TOXICITY_LOOKUP: "toxicity_lookup",
     INTENT_GENERAL_EDUCATION: "factual_lookup",
+    INTENT_TARGET_LOOKUP: "target_interaction_lookup",
+    INTENT_CLASS_LOOKUP: "drug_class_lookup",
     INTENT_MECHANISM_QUERY: "mechanism_investigation",
     INTENT_COMPOUND_COMPARISON: "compound_comparison",
     INTENT_DRUG_COMBINATION: "combination_evaluation",
@@ -272,7 +277,7 @@ _NO_EFFECT_RE = re.compile(
 )
 _QUESTION_START_RE = re.compile(r"^\s*(?:does|do|did|can|could|is|are|will|would|whether|how|why|what|which)\b", re.IGNORECASE)
 _GENERIC_ENDPOINT_RE = re.compile(
-    r"(?:improv\w*|enhanc\w*|increas\w*|decreas\w*|reduc\w*|lower\w*|inhibit\w*|suppress\w*|worsen\w*|impair\w*)\s+"
+    r"\b(?:improv\w*|enhanc\w*|increas\w*|decreas\w*|reduc\w*|lower\w*|inhibit\w*|suppress\w*|worsen\w*|impair\w*|affects?|prevents?|alters?)\s+"
     r"(?:the\s+|its\s+|their\s+|overall\s+)?(?P<obj>[A-Za-z][A-Za-z0-9\- ]{2,50}?)"
     r"(?=\s+(?:in|when|by|via|through|compared|relative|than|with|at|for|and|but|while|after|upon|during|"
     r"using|following|of\s+(?:a|an|the)\b)\b|[.,;?!]|$)",
@@ -918,6 +923,49 @@ def _combination_components(text: str, mentions: list[_Entity], entities: list[_
     return chosen
 
 
+def _lookup_focus(text: str, compound: str) -> tuple[str, ExtractionSpan | None]:
+    """Recognize a bounded descriptive request and retain the user's exact object.
+
+    Never turn a proposed effect, clinical question or comparator into a lookup
+    simply because it mentions a target or a class.
+    """
+    if not compound:
+        return "", None
+    subject = re.escape(compound)
+    term = r"[a-z0-9α-ω][\wα-ω-]*"
+    target = rf"(?P<focus>(?:{term}\s+){{1,4}}(?:receptors?|transporters?|enzymes?|channels?|kinases?|proteins?|pathways?)|{_alt(TARGET_TERMS)})"
+    target_request = (
+        rf"(?:how\s+(?:does|do)\s+{subject}\s+(?:interact\s+with|bind\s+to|act\s+on|affect|modulate|work\s+on)"
+        rf"|what\s+does\s+{subject}\s+do\s+to"
+        rf"|(?:describe|explain)\s+(?:how\s+{subject}\s+(?:interacts\s+with|binds\s+to|acts\s+on|affects)"
+        rf"|(?:the\s+)?interaction\s+between\s+{subject}\s+and))\s+(?:the\s+)?{target}"
+    )
+    match = re.fullmatch(target_request + r"[?.!]*", text, re.I)
+    if match and not re.search(r"\b(?:and|or|with|versus|vs|more|less|increase|reduce|prevent|improve|compared)\b", match["focus"], re.I):
+        field, intent = "biological_target", INTENT_TARGET_LOOKUP
+    else:
+        # Class names are requested concepts, never inferred compound identities.
+        family = rf"(?:{term}\s+){{0,3}}?{term}"
+        member = (rf"(?:is\s+{subject}\s+(?:a\s+member\s+of|part\s+of|classified\s+as|considered)"
+                  rf"|does\s+{subject}\s+(?:belong\s+to|fall\s+under))\s+(?:(?:a|an|the)\s+)?"
+                  rf"(?P<focus>{family})(?:\s+(?:family|class|group)(?:\s+of\s+{term})?)?")
+        match = re.fullmatch(member + r"[?.!]*", text, re.I)
+        if not match:
+            classes = _alt((*DRUG_CLASS_TERMS, "analgesic", "antipyretic", "antidepressant",
+                            "antihistamine", "penicillin", "antiviral", "blood thinner"))
+            match = re.fullmatch(rf"is\s+{subject}\s+(?:an?\s+)?(?P<focus>(?:{term}\s+){{0,2}}(?:{classes}))[?.!]*", text, re.I)
+        if not match:
+            general = (rf"(?:what\s+(?:(?:drug|pharmacological)\s+class|class\s+of\s+drug)\s+is\s+{subject}"
+                       rf"|(?:which|what)\s+(?:drug\s+)?class\s+does\s+{subject}\s+belong\s+to"
+                       rf"|what\s+is\s+the\s+(?:drug\s+)?(?:class|classification)\s+of\s+{subject})")
+            return (INTENT_CLASS_LOOKUP, None) if re.fullmatch(general + r"[?.!]*", text, re.I) else ("", None)
+        if re.search(r"\b(?:and|or|with|safe|effective|for|to|not|without)\b", match["focus"], re.I):
+            return "", None
+        field, intent = "drug_class", INTENT_CLASS_LOOKUP
+    return intent, ExtractionSpan(field=field, text=match["focus"], value=match["focus"].casefold(),
+                                  start=match.start("focus"), end=match.end("focus"))
+
+
 def _routing_features(lowered: str) -> dict[str, bool]:
     return {
         "combination": any(cue in lowered for cue in COMBINATION_CUES),
@@ -941,6 +989,22 @@ def route_query(query: str, confidence_threshold: float | None = None) -> Router
     raw = (query or "").strip()
     lowered = raw.lower()
     entities, unresolved, mentions = _extract_entities(raw)
+    focus_intent, focus_span = _lookup_focus(raw, entities[0].surface) if entities else ("", None)
+    if not focus_span and entities:
+        # Experimental and yes/no questions keep the target even when the
+        # whole question does not qualify as a descriptive lookup.
+        match = re.search(
+            rf"\b{re.escape(entities[0].surface)}\s+(?:interact(?:s)? with|binds? to|acts? on|affects?|modulates?|blocks?|inhibits?)\s+"
+            r"(?:the\s+)?(?P<t>[\w-]+(?:\s+[\w-]+){0,3}?\s+(?:receptors?|transporters?|enzymes?|channels?|kinases?|proteins?|pathways?))\b",
+            raw, re.I)
+        if match and not re.search(r"\b(?:and|or|in|with|compared)\b", match["t"], re.I):
+            focus_span = ExtractionSpan(field="biological_target", text=match["t"], value=match["t"].casefold(),
+                                        start=match.start("t"), end=match.end("t"))
+    # A ligand name inside "dopamine receptors" describes a target. It
+    # should not send a second drug into a combination search.
+    if focus_span and focus_span.field == "biological_target":
+        entities = [e for e in entities if not (focus_span.start <= e.start and e.end <= focus_span.end)]
+        mentions = [e for e in mentions if not (focus_span.start <= e.start and e.end <= focus_span.end)]
     spans: list[ExtractionSpan] = []
     missing: list[str] = []
 
@@ -1030,6 +1094,20 @@ def route_query(query: str, confidence_threshold: float | None = None) -> Router
     spans.extend(target_spans)
     contexts, context_spans = _simple_matches(_CONTEXT_RE, raw, "experimental_context")
     spans.extend(context_spans)
+    trial = trial_focus(raw) if len(entities) == 1 and not proposed_mod else None
+    if trial:
+        # Placebo is the control arm, never a chemical identity to look up.
+        features["comparison"] = True
+        endpoints = [trial.endpoint]
+        spans = [span for span in spans if span.field != "endpoint"]
+        for kind, value in (("trial_name", trial.name), ("control_arm", "placebo"),
+                            ("population", trial.population), ("endpoint", trial.endpoint)):
+            if value:
+                match = re.search(r"\s+".join(map(re.escape, value.split())), raw, re.I)
+                if match:
+                    spans.append(ExtractionSpan(field=kind, value=value, text=match.group(),
+                                                start=match.start(), end=match.end()))
+        contexts = list(dict.fromkeys([*contexts, trial.name, *([trial.population] if trial.population else [])]))
     excipients = _extract_excipients(raw)
 
     for entity in entities:
@@ -1041,7 +1119,7 @@ def route_query(query: str, confidence_threshold: float | None = None) -> Router
     synonyms = {e.surface: verified_synonyms(e.surface) for e in entities if e.verified and verified_synonyms(e.surface)}
     canonical_map = {e.surface: e.canonical for e in entities if e.canonical}
     comparator_names = [e.surface for e in comparators]
-    legacy_comparator = (
+    legacy_comparator = "placebo" if trial else (
         parent_surface if (parent_surface and proposed_mod)
         else (compounds[0] if features["comparison"] and len(compounds) >= 2 else None)
     )
@@ -1052,6 +1130,14 @@ def route_query(query: str, confidence_threshold: float | None = None) -> Router
     )
     matched_effects = endpoints
     requested_outputs = _extract_requested_outputs(lowered, features["comparison"])
+    if len(compounds) != 1:
+        focus_intent = ""
+    if focus_span and focus_span.field == "biological_target" and focus_span.value not in targets:
+        targets.append(focus_span.value)
+        spans.append(focus_span)
+    if focus_span and focus_span.field == "biological_target" and focus_span.value in endpoints:
+        endpoints.remove(focus_span.value)
+        spans[:] = [s for s in spans if s.field != "endpoint" or s.value != focus_span.value]
 
     # Ambiguity note for missing/unspecified fields (never guessed).
     if proposed_mod:
@@ -1067,9 +1153,11 @@ def route_query(query: str, confidence_threshold: float | None = None) -> Router
             missing.remove("pharmacological_endpoint")
         if workflow == WORKFLOW_B and not contexts:
             missing.append("experimental_context")
-        if workflow == WORKFLOW_B and not targets and intent in {INTENT_HYPOTHESIS_TEST, INTENT_CHEMICAL_MODIFICATION, INTENT_MECHANISM_QUERY}:
+        if workflow == WORKFLOW_B and not targets and not trial and intent in {INTENT_HYPOTHESIS_TEST, INTENT_CHEMICAL_MODIFICATION, INTENT_MECHANISM_QUERY}:
             missing.append("biological_target")
         categories: list[str] = []
+        if intent in {INTENT_CLASS_LOOKUP, INTENT_TARGET_LOOKUP}:
+            categories = ["identity", "drug_class" if intent == INTENT_CLASS_LOOKUP else "target_interaction"]
         if workflow == WORKFLOW_B:
             categories = ["baseline"]
             if proposed_mod:
@@ -1080,7 +1168,9 @@ def route_query(query: str, confidence_threshold: float | None = None) -> Router
                 categories += ["direct"]
             if endpoints:
                 categories.append("endpoint")
-            categories += ["mechanism", "contradictory"]
+            if not trial or targets:
+                categories.append("mechanism")
+            categories.append("contradictory")
             if comparator_names and "comparative" not in categories:
                 categories.append("comparative")
         requirements = EvidenceRequirements(
@@ -1088,9 +1178,9 @@ def route_query(query: str, confidence_threshold: float | None = None) -> Router
             categories=list(dict.fromkeys(categories)),
             needs_direct_modification_evidence=bool(proposed_mod),
             needs_endpoint_evidence=list(endpoints),
-            needs_comparator_evidence=bool(comparator_names) or (features["comparison"] and len(compounds) >= 2),
+            needs_comparator_evidence=bool(trial or comparator_names) or (features["comparison"] and len(compounds) >= 2),
             needs_combination_evidence=bool(combo) or (features["combination"] and len(compounds) >= 2),
-            needs_mechanism_context=workflow == WORKFLOW_B,
+            needs_mechanism_context=(workflow == WORKFLOW_B and (not trial or bool(targets))) or intent == INTENT_TARGET_LOOKUP,
             needs_contradictory_search=workflow == WORKFLOW_B,
             needs_excipient_information=intent == INTENT_FORMULATION_CHANGE or bool(excipients),
             needs_regulatory_label=bool(compounds),
@@ -1142,6 +1232,8 @@ def route_query(query: str, confidence_threshold: float | None = None) -> Router
 
     has_combination, has_comparison = features["combination"], features["comparison"]
     has_hypothesis, has_formulation = features["hypothesis"], features["formulation"]
+    if primary and endpoints and re.search(r"\b(?:affects?|prevents?|alters?)\s+", lowered):
+        has_hypothesis = True
     has_mechanism, has_safety = features["mechanism"], features["safety"]
     matches_tox_lookup, matches_lookup = features["tox_lookup"], features["lookup"]
     parent_comp = parent_surface
@@ -1186,6 +1278,25 @@ def route_query(query: str, confidence_threshold: float | None = None) -> Router
             "Chemical-property comparison routed to Workflow A (Research Assistant)."
             if pure_chem_compare else "Experimental/activity compound comparison routed to Workflow B investigation.",
         )
+
+    if trial:
+        return finish(INTENT_HYPOTHESIS_TEST, WORKFLOW_B, 0.90, False, None,
+                      f"Verify the reported {trial.endpoint} comparison against placebo in {trial.name}.")
+
+    descriptive_target = focus_intent == INTENT_TARGET_LOOKUP and bool(
+        re.match(r"(?:describe|explain)\s+(?:the\s+)?interaction\s+between\b", lowered))
+    if (focus_intent and not has_hypothesis and (not has_safety or descriptive_target) and not has_comparison and not has_combination
+            and not contexts and not excipients and entities[0].verified):
+        if focus_intent == INTENT_CLASS_LOOKUP:
+            if focus_span:
+                spans.append(focus_span)
+            unresolved[:] = [u for u in unresolved if not u.reason.startswith("drug class,")]
+            requested_outputs = ["drug classification"]
+            return finish(focus_intent, WORKFLOW_A, 0.90, False, None,
+                          "Requested a documented drug class or family membership.")
+        requested_outputs = ["documented interaction with the named target"]
+        return finish(focus_intent, WORKFLOW_A, 0.90, False, None,
+                      "Requested a description of a named biological target interaction.")
 
     # 5. Factual toxicity/adverse-effect lookup -> Workflow A
     if matches_tox_lookup and primary and not has_hypothesis:

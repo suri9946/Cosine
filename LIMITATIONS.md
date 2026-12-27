@@ -8,4 +8,6 @@
 - Paired significance tests, inter-rater agreement, calibration metrics, cost/resource accounting, and full automatic claim/citation scoring are not implemented.
 - Local Ollama availability and a schema-constrained JSON response do not demonstrate scientific reasoning quality. Models have finite context windows, and invalid model responses can lead to abstention.
 - External provider status can change, and rate limits/network access can affect latency and coverage. Provider failure is not evidence of scientific absence.
+- Agent 1's historical local-corpus retrieval score is not directly comparable to live provider-backed Agent 1 retrieval. Fixed evidence snapshots are available for repeatable offline scoring; scientific outcome labels remain unreviewed.
+- Automated technical failure classification uses recorded stage errors. Provider status and verification unavailability are retained separately and require expert-defined label policy before research-level failure comparisons.
 - The system is an evidence-analysis aid, not clinical advice or a validated medical decision tool.

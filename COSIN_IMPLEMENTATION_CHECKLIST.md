@@ -1,6 +1,6 @@
 # COSIN v3.0 — Implementation Checklist
 
-**Status:** The 78-test architecture baseline, Phase-1 108-test result, second-phase 121-test result, and initial master-directive 143-test result below are historical. Latest full-suite result: **145 tests passed**. Latest live exact-hypothesis audit: `8dc60388538c4e8ca14fd3a81b98750b`; Agent 4 correctly skipped because no valid evidence-linked Agent 2 claims were produced. See the second-phase and master-directive addenda.
+**Status:** The 78-, 108-, 121-, 143-, and 145-test counts and live-run summaries below are historical records. The current Phase 1 validation report supersedes the 145-test count with **295 passing tests** and documents the repaired evaluation/metric behavior. Current Agent 0 execution is deterministic; older planner descriptions below are historical. See `PHASE_1_VALIDATION_REPORT.md` for current scope and limitations.
 
 | Task ID | Component & Summary | Existing Files Affected | Expected Changes | Dependencies | Acceptance Criteria | Test Requirements | Status |
 |---|---|---|---|---|---|---|---|

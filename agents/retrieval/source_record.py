@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -246,6 +247,9 @@ class EvidenceCoverage:
     sufficiency_status: str = "INSUFFICIENT"  # SUFFICIENT | PARTIAL | INSUFFICIENT
     # Deterministic coverage-controller detail (empty for the legacy retrieval path).
     requirement_status: dict[str, str] = field(default_factory=dict)
+    # Per-record scoped assessment for relation-sensitive requirements. Presence
+    # of keywords in a document is not itself evidence that a study reported it.
+    requirement_evidence: list[dict[str, Any]] = field(default_factory=list)
     source_quality: str = "NOT_ASSESSED"
     controller_version: str = ""
 
@@ -387,8 +391,34 @@ def make_source_record(
 ) -> SourceRecord:
     """Create a normalized SourceRecord with UUID, timestamp, and SHA-256 hash."""
     cleaned = " ".join((content or "").split())
+    original_available_text_length = len(cleaned)
+    stored_text = cleaned
     if max_content_chars > 0 and len(cleaned) > max_content_chars:
         cleaned = cleaned[: max_content_chars - 3].rstrip() + "..."
+    heading_pattern = re.compile(
+        r"(?i)(?<![A-Za-z])(?P<label>BACKGROUND|INTRODUCTION|OBJECTIVE|OBJECTIVES|AIM|AIMS|PURPOSE|"
+        r"METHODS?|RESULTS?|FINDINGS?|CONCLUSIONS?|DISCUSSION)\s*:"
+    )
+    def labels(text: str) -> list[str]:
+        text = re.sub(
+            r"(?is)<h[1-6][^>]*>\s*(BACKGROUND|INTRODUCTION|OBJECTIVES?|AIMS?|PURPOSE|METHODS?|RESULTS?|FINDINGS?|CONCLUSIONS?|DISCUSSION)\s*</h[1-6]>\s*",
+            lambda match: match.group(1) + ": ", text,
+        )
+        return list(dict.fromkeys(match.group("label").upper() for match in heading_pattern.finditer(text)))
+    source_labels = labels(stored_text)
+    retained_labels = labels(cleaned)
+    record_metadata = dict(metadata or {})
+    record_metadata.update({
+        "original_available_text_length": original_available_text_length,
+        "stored_text_length": len(cleaned),
+        "source_text_truncated": original_available_text_length > len(cleaned),
+        "source_sections_available": source_labels,
+        "stored_sections_retained": retained_labels,
+        "results_available": any(label in {"RESULT", "RESULTS", "FINDING", "FINDINGS"} for label in source_labels),
+        "conclusions_available": any(label in {"CONCLUSION", "CONCLUSIONS"} for label in source_labels),
+        "results_retained": any(label in {"RESULT", "RESULTS", "FINDING", "FINDINGS"} for label in retained_labels),
+        "conclusions_retained": any(label in {"CONCLUSION", "CONCLUSIONS"} for label in retained_labels),
+    })
     return SourceRecord(
         record_id=str(uuid.uuid4()),
         provider=provider.strip().lower(),
@@ -409,7 +439,7 @@ def make_source_record(
         relevance_category=relevance_category,
         stance=stance,
         experimental_model=experimental_model,
-        metadata=dict(metadata or {}),
+        metadata=record_metadata,
         doi=doi,
         publication_date=publication_date,
         original_source_id=original_source_id,

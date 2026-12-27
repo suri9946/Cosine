@@ -3,6 +3,8 @@ import unittest
 from agents.evaluation_metrics import (
     abstention_metrics,
     classification_metrics,
+    false_administrative_approval_metrics,
+    operational_outcome_metrics,
     retrieval_metrics,
     wilson_interval,
 )
@@ -41,6 +43,25 @@ class EvaluationMetricTests(unittest.TestCase):
         )
         self.assertEqual(result["false_approval_rate"], 0.5)
         self.assertEqual(result["abstention_accuracy"], 1.0)
+
+    def test_false_administrative_approval_has_an_explicit_nonapproval_denominator(self):
+        result = false_administrative_approval_metrics(
+            ["APPROVED", "NEEDS_MORE_EVIDENCE", "ABSTAIN", "NOT_EVALUABLE"],
+            ["APPROVED", "APPROVED_WITH_LIMITATIONS", "ABSTAIN", "APPROVED"],
+        )
+        self.assertEqual(result["false_administrative_approvals"], 1)
+        self.assertEqual(result["gold_non_approved_administrative_cases"], 2)
+        self.assertEqual(result["false_administrative_approval_rate"], 0.5)
+
+    def test_operational_rates_use_all_attempts_and_labeled_abstention_cases(self):
+        result = operational_outcome_metrics(
+            expected_abstention=[True, False], predicted_abstention=[True, True],
+            answered=[True, False, True], technical_failure=[False, True, False],
+        )
+        self.assertEqual(result["appropriate_abstention_recall"]["denominator"], 1)
+        self.assertEqual(result["over_abstention_rate"]["denominator"], 1)
+        self.assertEqual(result["answer_coverage"]["denominator"], 3)
+        self.assertEqual(result["technical_failure_rate"]["denominator"], 3)
 
     def test_wilson_interval_handles_zero_trials(self):
         self.assertIsNone(wilson_interval(0, 0))

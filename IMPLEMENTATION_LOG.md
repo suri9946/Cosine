@@ -1,5 +1,7 @@
 # COSIN implementation log
 
+> Historical implementation entries below retain the state and test counts at the time they were written. For the current evaluation-integrity and reproducibility state, use `PHASE_1_VALIDATION_REPORT.md` (295 tests passed); Agent 0 LLM planning is not active in current code.
+
 ## 2026-12-09 — Master engineering directive
 
 ### Baseline and protections

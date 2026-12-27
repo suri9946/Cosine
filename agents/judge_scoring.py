@@ -12,7 +12,11 @@ from __future__ import annotations
 import re
 from typing import Any, Mapping, Sequence
 
-SCORING_VERSION = "agent4_deterministic_scoring_v1"
+from agents.agent1_coverage import QueryContext, assess_study_evidence, endpoint_terms
+from agents.retrieval.source_record import SourceRecord
+from agents.retrieval.trial_focus import trial_focus
+
+SCORING_VERSION = "agent4_deterministic_scoring_v3"
 
 _CATEGORY_SCORE = {
     "EXACT_DIRECT_EVIDENCE": 100,
@@ -34,7 +38,7 @@ _SPECIES = re.compile(
     r"\b(?:mice|mouse|murine|rats?|rabbits?|dogs?|pigs?|primates?|zebrafish|humans?|patients?|volunteers?|participants?|"
     r"in vitro|cell lines?|cultured cells?|in vivo|trial|cohort)\b", re.I)
 _STUDY_TYPE = re.compile(
-    r"\b(?:randomi[sz]ed|randomised|controlled trial|clinical trial|cohort|case-control|cross-sectional|in vitro|in vivo|"
+    r"\b(?:randomi[sz]ed|randomly (?:assigned|allocated)|controlled trial|clinical trial|cohort|case-control|cross-sectional|in vitro|in vivo|"
     r"animal model|meta-analysis|systematic review|review)\b", re.I)
 _REVIEW = re.compile(r"\b(?:systematic review|meta-analysis|review article|narrative review|editorial)\b", re.I)
 _OUTCOME = re.compile(
@@ -111,6 +115,133 @@ def query_scope(question: str, router_scope: Mapping[str, Any] | None, compound_
         "compounds": compounds, "aliases": aliases, "modification_stems": sorted(stems),
         "modification_requested": modification_requested, "endpoint_tokens": endpoint_tokens,
         "focus_tokens": focus, "targets": [str(t) for t in (scope.get("biological_targets") or [])],
+        "intent_type": str(scope.get("intent_type") or "").upper(),
+        "comparison": str(scope.get("intent_type") or "").upper() == "COMPOUND_COMPARISON" or bool(trial_focus(question)),
+        "open_ended_comparison": (
+            str(scope.get("intent_type") or "").upper() == "COMPOUND_COMPARISON"
+            and not re.search(r"\b(?:better|worse|more effective|less effective|higher|lower|improve\w*|increase\w*|decrease\w*|reduce\w*|outperform\w*)\b", question, re.I)
+        ),
+    }
+
+
+_DIRECTION_WORD = re.compile(
+    r"\b(?P<verb>improve\w*|increase\w*|decrease\w*|reduce\w*|inhibit\w*|enhance\w*|"
+    r"outperform\w*|better|worse|higher|lower|more effective|less effective)\b", re.I,
+)
+
+
+def _source_record(record: Mapping[str, Any]) -> SourceRecord:
+    metadata = record.get("metadata") if isinstance(record.get("metadata"), Mapping) else {}
+    return SourceRecord(
+        record_id=str(record.get("evidence_id") or record.get("record_id") or ""),
+        provider=str(record.get("provider") or "").casefold(),
+        source_url=str(record.get("source_url") or ""),
+        title=_title(record), content=_text(record),
+        pmid=record.get("pmid"), pmc_id=record.get("pmc_id") or record.get("pmcid"), doi=record.get("doi"),
+        compound_name=str(record.get("compound_name") or ""),
+        evidence_directness=str(record.get("evidence_directness") or "unknown"),
+        relevance_category=str(record.get("relevance_category") or ""),
+        stance=str(record.get("stance") or "neutral"),
+        experimental_model=str(record.get("experimental_model") or ""),
+        metadata=dict(metadata),
+        document_location=str(record.get("document_location") or record.get("section") or ""),
+        species=str(record.get("species") or ""), study_type=str(record.get("study_type") or ""),
+    )
+
+
+def evidence_eligibility(
+    *, question: str, claim: Mapping[str, Any], record: Mapping[str, Any],
+    router_scope: Mapping[str, Any] | None = None, compound_name: str = "",
+) -> dict[str, Any]:
+    """Conservatively determine whether one record can decide the requested relation.
+
+    Indirect and comparator-mismatched records remain visible as contextual
+    evidence but cannot establish support or contradiction for a comparison.
+    """
+    scope = query_scope(question, router_scope, compound_name)
+    raw_scope = router_scope or {}
+    research_query = raw_scope.get("research_query") if isinstance(raw_scope, Mapping) else None
+    if not isinstance(research_query, Mapping):
+        research_query = {
+            "requested_compounds": scope["compounds"],
+            "intent_type": scope["intent_type"],
+            "endpoints": list(raw_scope.get("endpoints") or ([raw_scope.get("pharmacological_endpoint")] if raw_scope.get("pharmacological_endpoint") else [])),
+            "comparator_compounds": list(raw_scope.get("comparator_compounds") or []),
+            "evidence_requirements": {"needs_comparator_evidence": scope["comparison"]},
+        }
+    context = QueryContext.from_research_query(
+        question, research_query,
+    )
+    source = _source_record(record)
+    assessment = assess_study_evidence(source, context)
+    finding = str(assessment.get("evidence_sentence") or "")
+    requested_hits = {
+        entity: any(_present(alias, finding or source.title + " " + source.content)
+                    for alias in aliases)
+        for entity, aliases in scope["aliases"].items()
+    }
+    all_requested_entities = bool(requested_hits) and all(requested_hits.values())
+    endpoint_hits = bool(finding) and (
+        not context.endpoints or any(
+            term in finding.casefold()
+            for endpoint in context.endpoints
+            for term in endpoint_terms(endpoint)[0]
+        )
+    )
+    claim_context = str(claim.get("experimental_context") or "").strip().casefold()
+    record_context = " ".join((source.experimental_model, source.species)).strip().casefold()
+    context_aligned = None
+    if claim_context and claim_context not in {"not specified", "unknown", "n/a"} and record_context:
+        claim_words = set(re.findall(r"[a-z0-9]+", claim_context))
+        record_words = set(re.findall(r"[a-z0-9]+", record_context))
+        context_aligned = bool(claim_words & record_words)
+    section = assessment.get("section")
+    section_is_finding = section == "RESULTS_OR_CONCLUSION"
+    directness_aligned = source.evidence_directness.casefold() in {"direct", "direct_experimental"}
+    comparison_direct = assessment.get("classification") == "DIRECT_COMPARATIVE_FINDING"
+    if context.comparison:
+        direct_eligible = (
+            comparison_direct and all_requested_entities and endpoint_hits
+            and section_is_finding and directness_aligned and context_aligned is not False
+        )
+    else:
+        direct_eligible = (
+            source.relevance_category in _RELEVANT
+            and (not context.compounds or any(requested_hits.values()))
+            and (context_aligned is not False)
+        )
+    question_directions = [match.group(0).casefold() for match in _DIRECTION_WORD.finditer(question)]
+    open_comparison = bool(scope["open_ended_comparison"])
+    sentence = finding or source.content
+    explicit_negation = False
+    if question_directions and not open_comparison:
+        for direction in question_directions:
+            escaped = re.escape(direction)
+            if re.search(rf"\b(?:did not|does not|do not|not|failed to|without)\s+(?:significantly\s+)?{escaped}\b", sentence, re.I):
+                explicit_negation = True
+            if direction in {"better", "worse", "higher", "lower", "more effective", "less effective"} and re.search(
+                r"\bno significant difference\b", sentence, re.I,
+            ):
+                explicit_negation = True
+    same_source_claim = bool(claim.get("text")) and str(claim.get("text")).strip().casefold() in source.content.casefold()
+    contradiction_eligible = direct_eligible and bool(question_directions) and explicit_negation and not same_source_claim
+    return {
+        "evidence_id": source.record_id,
+        "status": "DIRECT_ELIGIBLE" if direct_eligible else "CONTEXT_ONLY_OR_UNASSESSED",
+        "requested_entities_present": requested_hits,
+        "all_requested_entities_present": all_requested_entities,
+        "reported_endpoint_aligned": endpoint_hits,
+        "experimental_context_aligned": context_aligned,
+        "evidence_directness": source.evidence_directness,
+        "directness_aligned": directness_aligned,
+        "study_section": section,
+        "study_classification": assessment.get("classification"),
+        "reported_finding": finding,
+        "open_ended_comparison": open_comparison,
+        "directional_proposition": question_directions,
+        "explicit_opposition_found": explicit_negation,
+        "same_source_claim": same_source_claim,
+        "contradiction_eligible": contradiction_eligible,
     }
 
 
@@ -154,14 +285,33 @@ def score_claims(
             ok = recorded[eid] if eid in recorded else _ground(claim_text, rec)[0]
             if ok:
                 grounded.append((eid, rec))
-        relevant = [(e, r) for e, r in grounded if str(r.get("relevance_category")) in _RELEVANT]
+        eligibility = {eid: evidence_eligibility(
+            question=question, claim=claim, record=rec, router_scope=router_scope,
+            compound_name=compound_name,
+        ) for eid, rec in grounded}
+        relevant = [(e, r) for e, r in grounded if eligibility[e]["status"] == "DIRECT_ELIGIBLE"]
         supporting = [(e, r) for e, r in relevant if r.get("stance") == "supporting"]
-        contradicting = [(e, r) for e, r in relevant if r.get("stance") == "contradicting"]
+        contradicting = [(e, r) for e, r in relevant if eligibility[e]["contradiction_eligible"]]
         a3 = a3_by_id.get(claim_id)
         a3_status = str(_f(a3, "status", "UNAVAILABLE")).upper() if a3 is not None else "UNAVAILABLE"
-        a3_records = list(_f(a3, "records", []) or []) if a3 is not None else []
-        a3_sup = len(_f(a3, "supporting_records", []) or []) if a3 is not None else 0
-        a3_con = len(_f(a3, "contradicting_records", []) or []) if a3 is not None else 0
+        # A second index may return the same study under a different local ID.
+        # Count it as a search hit, never as independent evidence.
+        def independent_records(field):
+            return [r for r in (_f(a3, field, []) or [])
+                    if not _f(r, "rediscovered_agent1_source", False)
+                    and (_f(r, "evidence_id", "") or _f(r, "record_id", "")) not in cited_ids]
+        a3_records = independent_records("records")
+        a3_eligible = [(_f(r, "evidence_id", ""), r) for r in a3_records if isinstance(r, Mapping)]
+        a3_eligibility = {str(eid): evidence_eligibility(
+            question=question, claim=claim, record=record, router_scope=router_scope,
+            compound_name=compound_name,
+        ) for eid, record in a3_eligible}
+        if scope["comparison"]:
+            a3_sup = sum(1 for eid, record in a3_eligible if a3_eligibility[str(eid)]["status"] == "DIRECT_ELIGIBLE" and record.get("stance") == "supporting")
+            a3_con = sum(1 for eid, record in a3_eligible if a3_eligibility[str(eid)]["contradiction_eligible"])
+        else:
+            a3_sup = len(independent_records("supporting_records"))
+            a3_con = len(independent_records("contradicting_records"))
 
         # ---- scientific outcome (same vocabulary and conflict rules as the model-reviewed path) ----
         if a3 is None or (not a3_records and a3_status in _UNAVAILABLE):
@@ -171,7 +321,7 @@ def score_claims(
         elif a3_status == "IRRELEVANT":
             outcome = "NOT_EVALUABLE"
         elif not relevant:
-            outcome = "NEUTRAL"
+            outcome = "INSUFFICIENT_EVIDENCE" if scope["comparison"] else "NEUTRAL"
         elif not a3_records:
             outcome = "INSUFFICIENT_EVIDENCE"
         elif contradicting and not supporting:
@@ -189,9 +339,9 @@ def score_claims(
         for eid, rec in cited:
             if eid not in grounded_ids:
                 relation, why = "UNRELATED", "The claim wording is not found in this record's text."
-            elif str(rec.get("relevance_category")) in _RELEVANT and rec.get("stance") == "supporting":
+            elif eligibility.get(eid, {}).get("status") == "DIRECT_ELIGIBLE" and rec.get("stance") == "supporting":
                 relation, why = "RELEVANT_SUPPORTING", "Direct/closely related record whose text contains the claim and supports it."
-            elif str(rec.get("relevance_category")) in _RELEVANT and rec.get("stance") == "contradicting":
+            elif eligibility.get(eid, {}).get("contradiction_eligible"):
                 relation, why = "RELEVANT_CONTRADICTORY", "Direct/closely related record whose text contains the claim and contradicts it."
             else:
                 relation, why = "RELEVANT_NEUTRAL", "Record contains the claim but is indirect or neutral to the hypothesis."
@@ -250,7 +400,9 @@ def score_claims(
             "claim_id": claim_id, "outcome": outcome, "evs": evs, "evs_components": evs_parts,
             "evs_cap": cap, "ars": ars, "ars_components": ars_parts,
             "ars_cap": 50 if modification_missing else None,
-            "relations": relations, "cited_ids": cited_ids, "grounded_ids": sorted(grounded_ids),
+            "relations": relations, "evidence_eligibility": eligibility,
+            "agent3_evidence_eligibility": a3_eligibility,
+            "cited_ids": cited_ids, "grounded_ids": sorted(grounded_ids),
             "agent3": {"status": a3_status, "records": len(a3_records), "supporting": a3_sup, "contradicting": a3_con},
         }
     evs_values = [c["evs"] for c in out_claims.values()]

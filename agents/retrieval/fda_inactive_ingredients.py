@@ -14,7 +14,9 @@ from agents.retrieval.source_record import SourceRecord, make_source_record
 
 logger = logging.getLogger(__name__)
 
-FDA_IID_URL = "https://www.fda.gov/media/72916/download"
+# Current FDA Inactive Ingredients Database download link, verified from the
+# official FDA download page on 2026-12-26. Recheck quarterly when FDA updates IID.
+FDA_IID_URL = "https://www.fda.gov/media/195788/download?attachment="
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CACHE_PATH = PROJECT_ROOT / "data" / "processed" / "fda_inactive_ingredients.csv"
 DEFAULT_TIMEOUT = (10, 30)
@@ -36,7 +38,7 @@ def ensure_iid_dataset(cache_path: Path = CACHE_PATH) -> Path | None:
         cache_path.write_bytes(resp.content)
         return cache_path
     except Exception as exc:
-        logger.warning("Failed to download FDA Inactive Ingredients dataset: %s", exc)
+        logger.warning("Failed to download FDA Inactive Ingredients dataset: %s", type(exc).__name__)
         return None
 
 
@@ -49,8 +51,29 @@ def _load_iid_rows(path_str: str) -> list[dict[str, str]]:
         with path.open("r", encoding="utf-8-sig", errors="replace", newline="") as handle:
             return list(csv.DictReader(handle))
     except Exception as exc:
-        logger.warning("Failed to parse FDA IID CSV %s: %s", path, exc)
+        logger.warning("Failed to parse FDA IID CSV %s: %s", path.name, type(exc).__name__)
         return []
+
+
+def _normalize_iid_row(row: dict[str, str]) -> dict[str, str]:
+    """Normalize FDA's published headers and older cached header variants."""
+    ingredient = (
+        row.get("INGREDIENT_NAME") or row.get("Ingredient Name")
+        or row.get("Inactive Ingredient") or ""
+    ).strip()
+    route = (row.get("ROUTE") or row.get("Route") or "").strip()
+    dosage = (row.get("DOSAGE_FORM") or row.get("Dosage Form") or "").strip()
+    potency = (
+        row.get("POTENCY_AMOUNT") or row.get("Maximum Potency per Unit Dose")
+        or row.get("Potency Amount") or ""
+    ).strip()
+    unit = (row.get("POTENCY_UNIT") or row.get("Potency Unit") or "").strip()
+    return {
+        "ingredient": ingredient,
+        "route": route,
+        "dosage_form": dosage,
+        "max_potency": f"{potency} {unit}".strip(),
+    }
 
 
 def search_inactive_ingredients(query_terms: list[str], limit: int = 8) -> dict[str, Any]:
@@ -70,19 +93,13 @@ def search_inactive_ingredients(query_terms: list[str], limit: int = 8) -> dict[
     rows = _load_iid_rows(str(path))
     matches: list[dict[str, str]] = []
     for row in rows:
-        ingredient = (row.get("INGREDIENT_NAME") or row.get("Ingredient Name") or "").strip()
-        route = (row.get("ROUTE") or row.get("Route") or "").strip()
-        dosage = (row.get("DOSAGE_FORM") or row.get("Dosage Form") or "").strip()
-        potency = (row.get("POTENCY_AMOUNT") or row.get("Maximum Potency per Unit Dose") or "").strip()
-        unit = (row.get("POTENCY_UNIT") or "").strip()
+        normalized = _normalize_iid_row(row)
+        ingredient = normalized["ingredient"]
+        route = normalized["route"]
+        dosage = normalized["dosage_form"]
         haystack = f"{ingredient} {route} {dosage}".lower()
         if any(term in haystack for term in terms):
-            matches.append({
-                "ingredient": ingredient,
-                "route": route,
-                "dosage_form": dosage,
-                "max_potency": f"{potency} {unit}".strip(),
-            })
+            matches.append(normalized)
             if len(matches) >= limit:
                 break
 

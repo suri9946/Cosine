@@ -16,8 +16,10 @@ from typing import Any, Iterable, Mapping, Sequence
 
 from agents.agent0_lexicon import MODIFICATIONS, verified_synonyms
 from agents.retrieval.source_record import EvidenceCoverage, SourceRecord, StudyCompoundLink
+from agents.retrieval.question_focus import mentions_target
+from agents.retrieval.trial_focus import TrialFocus, trial_focus
 
-CONTROLLER_VERSION = "agent1_python_coverage_v1"
+CONTROLLER_VERSION = "agent1_python_coverage_v5"
 
 CATEGORY_ORDER = (  # strongest first
     "EXACT_DIRECT_EVIDENCE",
@@ -74,8 +76,12 @@ class QueryContext:
     combination: bool = False
     comparison: bool = False
     needs_excipient: bool = False
+    excipients: tuple[str, ...] = ()
+    needs_label: bool = False
     needs_contradictory_search: bool = True
     allow_comparator_context: bool = False
+    experimental_context: tuple[str, ...] = ()
+    trial: TrialFocus | None = None
 
     @classmethod
     def from_research_query(cls, question: str, rq: Mapping[str, Any] | None) -> "QueryContext":
@@ -94,8 +100,10 @@ class QueryContext:
         modification = rq.get("modification") or None
         requirements = rq.get("evidence_requirements") or {}
         comparison_intent = str(rq.get("intent_type") or "") == "COMPOUND_COMPARISON"
+        trial = trial_focus(question) if len(compounds) == 1 and not modification else None
         return cls(
             question=question,
+            trial=trial,
             compounds=compounds,
             aliases=aliases,
             parent=rq.get("parent_compound"),
@@ -103,10 +111,14 @@ class QueryContext:
             modification_group=(modification or {}).get("group") if modification else None,
             endpoints=tuple(str(e) for e in (rq.get("endpoints") or [])),
             targets=tuple(str(t) for t in (rq.get("biological_targets") or [])),
+            experimental_context=tuple(rq.get("experimental_context") or ()),
             comparators=tuple(str(c) for c in (rq.get("comparator_compounds") or [])),
             combination=bool(requirements.get("needs_combination_evidence")),
-            comparison=bool(requirements.get("needs_comparator_evidence")) or comparison_intent,
+            comparison=bool(trial or requirements.get("needs_comparator_evidence")) or comparison_intent,
             needs_excipient=bool(requirements.get("needs_excipient_information")),
+            excipients=tuple(rq.get("excipients") or ()),
+            needs_label=bool(requirements.get("needs_toxicity_context") or re.search(
+                r"\b(?:labell?ing|labels?|warnings?|indications?|contraindications?)\b", question, re.I)),
             needs_contradictory_search=bool(requirements.get("needs_contradictory_search", True)),
             allow_comparator_context=bool(modification) or comparison_intent
             or bool(rq.get("comparator_compounds")) or str(rq.get("intent_type") or "") == "HYPOTHESIS_TEST",
@@ -154,6 +166,8 @@ def _modification_pattern(ctx: QueryContext) -> re.Pattern[str] | None:
 
 def endpoint_terms(endpoint: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
     key = endpoint.casefold()
+    if key in {"major hemorrhage", "major haemorrhage", "major bleeding"}:
+        return (("major hemorrhage", "major haemorrhage", "major bleeding"), ())
     if key in _ENDPOINT_SYNONYMS:
         return _ENDPOINT_SYNONYMS[key]
     return ((key,), ())
@@ -195,11 +209,125 @@ def _grounded(record: SourceRecord, ctx: QueryContext, window: int = 160) -> boo
     return False
 
 
+_ABSTRACT_HEADING = re.compile(
+    r"(?i)(?<![A-Za-z])(?P<label>BACKGROUND|INTRODUCTION|OBJECTIVE|OBJECTIVES|AIM|AIMS|PURPOSE|METHODS?|"
+    r"RESULTS?|FINDINGS?|CONCLUSIONS?|DISCUSSION)\s*:\s*"
+)
+_FINDING_LABELS = {"RESULT", "RESULTS", "FINDING", "FINDINGS", "CONCLUSION", "CONCLUSIONS"}
+_OBJECTIVE_LABELS = {"OBJECTIVE", "OBJECTIVES", "AIM", "AIMS", "PURPOSE"}
+_BACKGROUND_LABELS = {"BACKGROUND", "INTRODUCTION", "DISCUSSION"}
+_COMPARISON_CUE = re.compile(r"\b(?:compare\w*|versus|vs\.?|both|between|differ\w*|relative to)\b", re.I)
+
+
+def assess_study_evidence(record: SourceRecord, ctx: QueryContext) -> dict[str, Any]:
+    """Classify study-level evidence using labelled findings, not document co-mentions.
+
+    A comparison is direct only when one explicitly reported result sentence
+    relates every requested compound to a requested endpoint and contains a
+    comparative relation cue. Objectives/background are never findings.
+    Unlabelled or ambiguous abstracts remain unassessed for this purpose.
+    """
+    text = record.content or ""
+    if ctx.trial:
+        finding = ctx.trial.finding(record.title, text, tuple(ctx.all_requested_names()))
+        cited = record.pmid or record.pmc_id or record.doi
+        if finding and cited and record.metadata.get("abstract_available") is not False:
+            return {"classification": "DIRECT_COMPARATIVE_FINDING", "section": "RESULTS_OR_CONCLUSION",
+                    "evidence_sentence": finding}
+        return {"classification": "UNASSESSED", "section": None, "evidence_sentence": None}
+    # Europe PMC may serialize structured abstracts with HTML headings while
+    # PubMed commonly uses ``RESULTS:``. Normalize heading markup without
+    # changing or inventing any abstract content.
+    text = re.sub(
+        r"(?is)<h[1-6][^>]*>\s*(BACKGROUND|INTRODUCTION|OBJECTIVES?|AIMS?|PURPOSE|METHODS?|RESULTS?|FINDINGS?|CONCLUSIONS?|DISCUSSION)\s*</h[1-6]>\s*",
+        lambda match: match.group(1) + ": ", text,
+    )
+    headings = list(_ABSTRACT_HEADING.finditer(text))
+    if not headings:
+        return {"classification": "UNASSESSED", "section": None, "evidence_sentence": None}
+    sections: list[tuple[str, str]] = []
+    for index, match in enumerate(headings):
+        start = match.end()
+        end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
+        sections.append((match.group("label").upper(), text[start:end].strip()))
+    finding_text = " ".join(body for label, body in sections if label in _FINDING_LABELS)
+    objective_text = " ".join(body for label, body in sections if label in _OBJECTIVE_LABELS)
+    background_text = " ".join(body for label, body in sections if label in _BACKGROUND_LABELS)
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", finding_text) if s.strip()]
+    requested_names = [ctx.aliases.get(compound, (compound.casefold(),)) for compound in ctx.compounds]
+    endpoints = list(ctx.endpoints)
+    for sentence in sentences:
+        low = sentence.casefold()
+        compound_hits = [bool(_any_present(low, aliases)) for aliases in requested_names]
+        endpoint_hits = not endpoints or any(_covers_endpoint(low, endpoint) for endpoint in endpoints)
+        if ctx.comparison and len(requested_names) > 1:
+            if all(compound_hits) and endpoint_hits and _COMPARISON_CUE.search(sentence):
+                return {"classification": "DIRECT_COMPARATIVE_FINDING", "section": "RESULTS_OR_CONCLUSION",
+                        "evidence_sentence": sentence[:500]}
+            if any(compound_hits) and endpoint_hits:
+                return {"classification": "INDIVIDUAL_COMPOUND_FINDING", "section": "RESULTS_OR_CONCLUSION",
+                        "evidence_sentence": sentence[:500]}
+        elif any(compound_hits) and endpoint_hits:
+            return {"classification": "INDIVIDUAL_COMPOUND_FINDING", "section": "RESULTS_OR_CONCLUSION",
+                    "evidence_sentence": sentence[:500]}
+    all_text = f"{record.title} {text}".casefold()
+    mentions_compound = _any_present(all_text, ctx.all_requested_names()) if ctx.compounds else False
+    if objective_text and mentions_compound:
+        return {"classification": "STUDY_OBJECTIVE", "section": "OBJECTIVE", "evidence_sentence": objective_text[:500]}
+    if background_text and mentions_compound:
+        return {"classification": "BACKGROUND_INFORMATION", "section": "BACKGROUND", "evidence_sentence": background_text[:500]}
+    if finding_text and not mentions_compound:
+        return {"classification": "UNRELATED_EVIDENCE", "section": "RESULTS_OR_CONCLUSION", "evidence_sentence": None}
+    return {"classification": "UNASSESSED", "section": "RESULTS_OR_CONCLUSION" if finding_text else None,
+            "evidence_sentence": None}
+
+
+def mechanism_question(question: str) -> bool:
+    return bool(re.search(r"\bmechanisms?\b|\bhow (?:does|do) .{1,80}?\b(?:work|act)\b", question, re.I))
+
+
+def mechanism_sentences(text: str, names: Iterable[str], targets: Sequence[str] = ()) -> list[str]:
+    """Find complete candidate statements. This is topical screening, not entailment."""
+    names = {name.casefold() for name in names if name}
+    headings = list(_ABSTRACT_HEADING.finditer(text))
+    passages = [text] if not headings else [
+        text[h.end():headings[i + 1].start() if i + 1 < len(headings) else len(text)]
+        for i, h in enumerate(headings) if h.group("label").upper() in _FINDING_LABELS
+    ]
+    result = []
+    for passage in passages:
+        for sentence in re.split(r"(?<=[.!?])\s+", passage.strip()):
+            low = sentence.casefold()
+            if not low.endswith(".") or low.endswith("...") or not _any_present(low, names) or not mentions_target(low, targets):
+                continue
+            if re.search(r"\b(?:aims?|objective|purpose|designed to|to investigate|to determine|whether)\b", low):
+                continue
+            action = re.search(
+                r"\b(?:inhibit\w*|block\w*|bind\w*|agonis\w*|antagonis\w*|activat\w*|modulat\w*|"
+                r"acetylat\w*|suppress\w*|reduc\w*|increas\w*|decreas\w*|interact\w*|mediated)\b", low)
+            target = re.search(
+                r"\b(?:receptors?|enzymes?|channels?|transporters?|kinases?|pathways?|synthesis|signall?ing|"
+                r"reuptake|phosphorylation|expression|proteins?|biosynthesis|[a-z]{2,8}-?\d+[a-z]?)\b", low)
+            if action and (target or targets or any(term in low for term in _DEFAULT_MECHANISM_TERMS)):
+                result.append(sentence.strip())
+    return result
+
+
 def classify_record(record: SourceRecord, ctx: QueryContext) -> str:
     """Deterministic 5-level relevance category for one record against the user's query."""
     text = f"{record.title} {record.content}".casefold()
     literature = record.provider in LITERATURE_PROVIDERS
     comparator_context = bool(record.metadata.get("comparator_context"))
+
+    if literature and ctx.comparison:
+        study = assess_study_evidence(record, ctx)
+        if study["classification"] == "DIRECT_COMPARATIVE_FINDING":
+            return "EXACT_DIRECT_EVIDENCE"
+        if study["classification"] == "INDIVIDUAL_COMPOUND_FINDING":
+            return "CLOSELY_RELATED_EXPERIMENTAL_EVIDENCE"
+        if study["classification"] in {"STUDY_OBJECTIVE", "BACKGROUND_INFORMATION"} and _mentions_mechanism(text, ctx):
+            return "INDIRECT_MECHANISTIC_EVIDENCE"
+        return "COMPOUND_MENTION_ONLY" if _any_present(text, ctx.all_requested_names()) else "IRRELEVANT_EVIDENCE"
 
     if record.provider in IDENTITY_PROVIDERS:
         if comparator_context:
@@ -217,6 +345,8 @@ def classify_record(record: SourceRecord, ctx: QueryContext) -> str:
     unrelated_control = any(marker in text for marker in _UNRELATED_CONTROL_MARKERS)
     mechanism = _mentions_mechanism(text, ctx)
     grounded = literature and _grounded(record, ctx)
+    if literature and ctx.targets and not mentions_target(record.content, ctx.targets):
+        return "COMPOUND_MENTION_ONLY" if has_any_comp else "IRRELEVANT_EVIDENCE"
 
     mod_pattern = _modification_pattern(ctx)
     if mod_pattern is not None:
@@ -259,6 +389,13 @@ def classify_record(record: SourceRecord, ctx: QueryContext) -> str:
             return "INDIRECT_MECHANISTIC_EVIDENCE"
         return "COMPOUND_MENTION_ONLY" if has_any_comp else "IRRELEVANT_EVIDENCE"
 
+    if literature and (mechanism_question(ctx.question) or ctx.targets):
+        if not has_any_comp or unrelated_control:
+            return "IRRELEVANT_EVIDENCE"
+        if not mechanism_sentences(record.content, ctx.all_requested_names(), ctx.targets):
+            return "COMPOUND_MENTION_ONLY"
+        if not _ABSTRACT_HEADING.search(record.content):
+            return "INDIRECT_MECHANISTIC_EVIDENCE"
     if literature and has_any_comp and has_endpoint and has_experiment and not unrelated_control:
         return "EXACT_DIRECT_EVIDENCE"
     if has_any_comp and (mechanism or has_endpoint) and grounded and not unrelated_control:
@@ -311,21 +448,22 @@ def evaluate_coverage(
     gaps: list[str] = []
     actionable: list[str] = []
 
-    covered, missing = [], []
+    covered_compounds: list[str] = []
+    missing_compounds: list[str] = []
     for compound in ctx.compounds:
         bundle = identity.get(compound, {}) or {}
         found = bool((bundle.get("pubchem") or {}).get("found")) or (bundle.get("dailymed") or {}).get("label_status") == "AVAILABLE"
         if found:
-            covered.append(compound)
+            covered_compounds.append(compound)
         elif any(_any_present(f"{r.title} {r.content}".casefold(), ctx.aliases.get(compound, (compound.casefold(),)))
                  for r in literature):
-            covered.append(compound)
+            covered_compounds.append(compound)
         else:
-            missing.append(compound)
+            missing_compounds.append(compound)
             gaps.append(f"Identity of requested compound '{compound}' is not verified by PubChem, DailyMed or relevant literature.")
             actionable.append("baseline")
     status["compound_identity"] = "NOT_APPLICABLE" if not ctx.compounds else (
-        "MET" if not missing else "PARTIAL" if covered else "NOT_MET")
+        "MET" if not missing_compounds else "PARTIAL" if covered_compounds else "NOT_MET")
 
     exact = [r for r in records if r.relevance_category == "EXACT_DIRECT_EVIDENCE"]
     closely = [r for r in records if r.relevance_category == "CLOSELY_RELATED_EXPERIMENTAL_EVIDENCE"]
@@ -343,9 +481,22 @@ def evaluate_coverage(
     else:
         status["modification_relevance"] = "NOT_APPLICABLE"
 
+    study_assessments = [
+        {"evidence_id": r.record_id, "provider": r.provider, **assess_study_evidence(r, ctx)}
+        for r in records if r.provider in LITERATURE_PROVIDERS
+    ]
+    comparative = [item for item in study_assessments if item["classification"] == "DIRECT_COMPARATIVE_FINDING"]
+    if ctx.trial:
+        # A model demotion may restrict use of a candidate but never promote a record.
+        exact_ids = {r.record_id for r in exact}
+        comparative = [item for item in comparative if item["evidence_id"] in exact_ids]
     endpoints_covered: list[str] = []
     for endpoint in ctx.endpoints:
-        if any(_covers_endpoint(f"{r.title} {r.content}".casefold(), endpoint) for r in literature):
+        if ctx.comparison:
+            endpoint_covered = bool(comparative)
+        else:
+            endpoint_covered = any(_covers_endpoint(f"{r.title} {r.content}".casefold(), endpoint) for r in literature)
+        if endpoint_covered:
             endpoints_covered.append(endpoint)
         else:
             gaps.append(f"Requested endpoint '{endpoint}' is not covered by a relevant study.")
@@ -353,16 +504,22 @@ def evaluate_coverage(
     status["endpoint_relevance"] = "NOT_APPLICABLE" if not ctx.endpoints else (
         "MET" if len(endpoints_covered) == len(ctx.endpoints) else "PARTIAL" if endpoints_covered else "NOT_MET")
 
-    status["direct_experimental_evidence"] = "MET" if exact else "NOT_MET"
-    if not exact:
+    direct_met = bool(comparative) if ctx.comparison else bool(exact)
+    status["direct_experimental_evidence"] = "MET" if direct_met else "NOT_MET"
+    if not direct_met:
         gaps.append("No EXACT_DIRECT_EVIDENCE record: only related, indirect or mention-only evidence is available.")
         actionable.append("direct")
     status["indirect_supporting_evidence"] = "MET" if (closely or any(
         r.relevance_category == "INDIRECT_MECHANISTIC_EVIDENCE" and r.provider in LITERATURE_PROVIDERS for r in records)) else "NOT_MET"
 
-    mech_hit = any(_mentions_mechanism(f"{r.title} {r.content}".casefold(), ctx) for r in literature)
-    status["mechanistic_context"] = "MET" if mech_hit else "NOT_MET"
-    if not mech_hit:
+    mech_hit = (any(mechanism_sentences(r.content, ctx.all_requested_names(), ctx.targets) for r in literature)
+                if mechanism_question(ctx.question) or ctx.targets else
+                any(_mentions_mechanism(f"{r.title} {r.content}".casefold(), ctx) for r in literature))
+    if ctx.trial and not ctx.targets and not mechanism_question(ctx.question):
+        status["mechanistic_context"] = "NOT_APPLICABLE"
+    else:
+        status["mechanistic_context"] = "MET" if mech_hit else "NOT_MET"
+    if status["mechanistic_context"] == "NOT_MET":
         gaps.append("No relevant literature supplies mechanistic context.")
         actionable.append("mechanism")
 
@@ -378,17 +535,16 @@ def evaluate_coverage(
             status["contradictory_evidence_search"] = "MET"
         else:
             status["contradictory_evidence_search"] = "NOT_MET"
-            gaps.append("No contradictory-evidence search has been performed.")
+            gaps.append("No contradictory-evidence search completed successfully.")
             actionable.append("contradictory")
     else:
         status["contradictory_evidence_search"] = "NOT_APPLICABLE"
 
     if ctx.comparison or ctx.comparators:
-        both = [r for r in relevant if all(
-            _any_present(f"{r.title} {r.content}".casefold(), ctx.aliases.get(c, (c.casefold(),))) for c in ctx.compounds)]
-        status["comparative_evidence"] = "MET" if both else "NOT_MET"
-        if not both:
-            gaps.append("No relevant study evaluates the compared compounds together.")
+        status["comparative_evidence"] = "MET" if comparative else "NOT_MET"
+        if not comparative:
+            gaps.append(f"No eligible {ctx.trial.name} result compared {ctx.trial.endpoint} with placebo."
+                        if ctx.trial else "No labelled reported finding relates all compared compounds to the requested endpoint in one comparative statement.")
             actionable.append("comparative")
     else:
         status["comparative_evidence"] = "NOT_APPLICABLE"
@@ -411,6 +567,10 @@ def evaluate_coverage(
         status["compound_identity"], status["direct_experimental_evidence"], status["endpoint_relevance"],
         status["modification_relevance"], status["source_quality"],
     ]
+    if ctx.comparison:
+        required.append(status["comparative_evidence"])
+    if mechanism_question(ctx.question) or ctx.targets:
+        required.append(status["mechanistic_context"])
     needs = [s for s in required if s != "NOT_APPLICABLE"]
     contradictory_ok = status["contradictory_evidence_search"] in {"MET", "NOT_APPLICABLE"}
     if all(s == "MET" for s in needs) and contradictory_ok:
@@ -421,9 +581,9 @@ def evaluate_coverage(
         sufficiency = "INSUFFICIENT"
 
     coverage = EvidenceCoverage(
-        compounds_covered=covered,
-        compounds_missing=missing,
-        direct_evidence_found=bool(exact),
+        compounds_covered=covered_compounds,
+        compounds_missing=missing_compounds,
+        direct_evidence_found=direct_met,
         endpoints_covered=endpoints_covered,
         experimental_models_present=any(bool(r.experimental_model) for r in relevant),
         supporting_count=supporting,
@@ -432,6 +592,7 @@ def evaluate_coverage(
         missing_information=list(dict.fromkeys(gaps)),
         sufficiency_status=sufficiency,
         requirement_status=status,
+        requirement_evidence=study_assessments,
         source_quality=source_quality,
         controller_version=CONTROLLER_VERSION,
     )

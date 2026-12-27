@@ -10,6 +10,7 @@ from urllib.parse import quote
 import requests
 
 from agents.retrieval.source_record import SourceRecord, make_source_record
+from agents.provider_errors import provider_exception_details
 
 logger = logging.getLogger(__name__)
 
@@ -84,9 +85,10 @@ def get_drug_label(drug_name: str, pagesize: int = 3) -> dict[str, Any]:
             "source_url": None,
             "sections": {},
             "message": "DailyMed search timed out.",
+            "error_details": provider_exception_details(exc),
         }
     except Exception as exc:
-        logger.warning("DailyMed search failed for '%s': %s", name, exc)
+        logger.warning("DailyMed search failed for '%s': %s", name, type(exc).__name__)
         return {
             "label_status": "ERROR",
             "drug_name": name,
@@ -95,6 +97,7 @@ def get_drug_label(drug_name: str, pagesize: int = 3) -> dict[str, Any]:
             "source_url": None,
             "sections": {},
             "message": f"DailyMed request failed: {type(exc).__name__}",
+            "error_details": provider_exception_details(exc),
         }
 
     items = payload.get("data")
@@ -157,7 +160,7 @@ def get_drug_label(drug_name: str, pagesize: int = 3) -> dict[str, Any]:
                             if target in sec_title and target not in sections:
                                 sections[target] = sec_text[:1000]
         except Exception as exc:
-            logger.warning("DailyMed SPL detail fetch failed for setid=%s: %s", setid, exc)
+            logger.warning("DailyMed SPL detail fetch failed for setid=%s: %s", setid, type(exc).__name__)
 
     return {
         "label_status": "AVAILABLE",

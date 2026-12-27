@@ -35,6 +35,19 @@ class SourceRecordTests(unittest.TestCase):
         self.assertEqual(restored.source_identifiers["pmid"], "123")
         self.assertEqual(restored.text, "Measured endpoint passage.")
 
+    def test_source_text_integrity_metadata_records_original_and_retained_sections(self):
+        rec = make_source_record(
+            provider="PubMed", source_url="https://pubmed.example/2", title="A study",
+            content="<h4>Results</h4>" + ("Aspirin reduced inflammation. " * 80)
+                    + "<h4>Conclusions</h4>Finding retained.",
+            compound_name="aspirin", max_content_chars=120,
+        )
+        metadata = rec.metadata
+        self.assertGreater(metadata["original_available_text_length"], metadata["stored_text_length"])
+        self.assertTrue(metadata["source_text_truncated"])
+        self.assertEqual(metadata["source_sections_available"], ["RESULTS", "CONCLUSIONS"])
+        self.assertEqual(metadata["stored_sections_retained"], ["RESULTS"])
+
 
 if __name__ == "__main__":
     unittest.main()

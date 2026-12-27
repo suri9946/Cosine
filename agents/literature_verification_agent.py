@@ -14,8 +14,11 @@ import requests
 from dotenv import load_dotenv
 
 from agents.ollama_client import PROJECT_ROOT
+from agents.agent1_coverage import mechanism_question
 from agents.contracts import Agent3Input
 from agents.retrieval.source_record import make_run_scoped_evidence_id
+from agents.retrieval.trial_focus import SENTENCE_BREAK, trial_focus, abstract_headings
+from agents.provider_errors import provider_exception_details
 
 
 load_dotenv(PROJECT_ROOT / ".env", override=False)
@@ -72,6 +75,8 @@ class ClaimVerification:
     relevant_records: list[dict[str, Any]] = ()  # type: ignore[assignment]
     run_id: str = ""
     evidence_ids: list[str] = field(default_factory=list)
+    provider_error_details: dict[str, dict[str, Any]] = field(default_factory=dict)
+    provider_checks: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -89,6 +94,8 @@ class SearchPathResult:
     run_id: str = ""
     evidence_ids: list[str] = field(default_factory=list)
     rejected_records: list[dict[str, Any]] = field(default_factory=list)
+    provider_error_details: dict[str, dict[str, Any]] = field(default_factory=dict)
+    provider_checks: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -106,12 +113,102 @@ class LiteratureVerificationResult:
     agent2_failure: str | None = None
     # Deterministic check of the Agent 1 records that Agent 2 cited (same evidence, re-read from the frozen package).
     agent1_evidence_checks: list[dict[str, Any]] = field(default_factory=list)
+    verification_metrics: dict[str, Any] = field(default_factory=dict)
+
+
+def verification_metrics(
+    expected_claim_ids: Sequence[str],
+    claim_searches: Sequence[ClaimVerification],
+    paths: Sequence[SearchPathResult],
+) -> dict[str, Any]:
+    """Separate processing/accounting from completed searches and retrieved evidence."""
+    expected = list(dict.fromkeys(str(cid) for cid in expected_claim_ids if str(cid)))
+    expected_set = set(expected)
+    by_id = {item.claim_id: item for item in claim_searches}
+    processed_ids = expected_set & set(by_id)
+    complete_statuses = {"RECORDS_FOUND", "NO_RECORDS", "IRRELEVANT"}
+    completed_ids = {
+        cid for cid in expected_set if cid in by_id
+        and by_id[cid].status in complete_statuses and by_id[cid].attempt_count > 0
+        and not by_id[cid].provider_errors
+    }
+    candidate_ids = {cid for cid in expected_set if cid in by_id and bool(by_id[cid].records)}
+    supporting_ids = {cid for cid in candidate_ids if by_id[cid].supporting_records}
+    contradictory_ids = {cid for cid in candidate_ids if by_id[cid].contradicting_records}
+    insufficient_ids = {
+        cid for cid in completed_ids
+        if not by_id[cid].supporting_records and not by_id[cid].contradicting_records
+    }
+    unassessed_ids = expected_set - completed_ids - insufficient_ids - supporting_ids - contradictory_ids
+
+    provider_rows = [check for path in paths for check in path.provider_checks]
+    provider_summary: dict[str, dict[str, int]] = {}
+    for check in provider_rows:
+        provider = str(check.get("provider") or "unknown")
+        counts = provider_summary.setdefault(provider, {"available": 0, "available_empty": 0, "failed": 0})
+        state = check.get("status")
+        if state == "AVAILABLE":
+            counts["available"] += 1
+        elif state == "AVAILABLE_EMPTY":
+            counts["available_empty"] += 1
+        else:
+            counts["failed"] += 1
+
+    denominator = len(expected)
+    def metric(count: int, label: str) -> dict[str, Any]:
+        return {
+            "numerator": count, "denominator": denominator,
+            "value": count / denominator if denominator else None,
+            "status": "EVALUABLE" if denominator else "NOT_EVALUABLE",
+            "denominator_definition": label,
+        }
+
+    return {
+        "expected_claim_count": denominator,
+        "claim_processing_coverage": metric(
+            len(processed_ids), "unique expected claim IDs with an Agent 3 claim-search path object"
+        ),
+        "claim_search_completion": metric(
+            len(completed_ids), "unique expected claim IDs whose search path completed without provider errors"
+        ),
+        "claims_with_retrieved_candidate_records": metric(
+            len(candidate_ids), "unique expected claim IDs with at least one retained candidate record"
+        ),
+        "claims_with_supporting_evidence": metric(
+            len(supporting_ids), "unique expected claim IDs with at least one candidate labelled supporting"
+        ),
+        "claims_with_contradictory_evidence": metric(
+            len(contradictory_ids), "unique expected claim IDs with at least one candidate labelled contradictory"
+        ),
+        "claims_with_insufficient_evidence": metric(
+            len(insufficient_ids), "completed claim paths with no supporting or contradictory candidate"
+        ),
+        "claims_remaining_unassessed": metric(
+            len(unassessed_ids), "expected claim IDs not resolved by completed evidence classification"
+        ),
+        "provider_attempts": len(provider_rows),
+        "provider_status_counts": provider_summary,
+        "legacy_verified_claims_alias": {
+            "value": len(processed_ids), "meaning": "claim paths processed/accounted for; not scientific verification"
+        },
+    }
 
 
 _PACKAGE_RECORD_FIELDS = (
     "direct_studies", "individual_compound_studies", "related_studies", "kg_guided_studies",
     "supporting_findings", "contradicting_findings", "neutral_findings",
 )
+
+
+def _publication_keys(record: Any) -> set[tuple[str, str]]:
+    """External identifiers survive run-specific evidence UUID assignment."""
+    keys = set()
+    for field in ("pmid", "doi", "pmcid", "pmc_id"):
+        raw = record.get(field) if isinstance(record, Mapping) else getattr(record, field, None)
+        value = str(raw or "").strip().casefold()
+        if value and value not in {"unknown", "n/a", "none"}:
+            keys.add((field.replace("_", ""), value.removeprefix("https://doi.org/")))
+    return keys
 
 
 def verify_agent1_evidence(package: Any, claims: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
@@ -198,6 +295,9 @@ class LiteratureVerificationAgent:
         attempt: int = 1,
     ) -> str:
         comp = (compound_name or "").strip().lower()
+        trial = trial_focus(text)
+        if trial and comp:
+            return trial.search(comp)
         aliases: list[str] = [comp] if comp else []
         for alias in compound_aliases:
             a = str(alias).strip()
@@ -261,6 +361,9 @@ class LiteratureVerificationAgent:
 
     @staticmethod
     def _counter_query(text: str, compound_name: str, compound_aliases: Sequence[str]) -> str:
+        trial = trial_focus(text)
+        if trial and compound_name:
+            return trial.search(compound_name) + ' AND ("no difference" OR "no significant" OR "no increase" OR "no reduction" OR "did not")'
         aliases = list(dict.fromkeys([compound_name, *compound_aliases]))
         aliases = [str(value).strip() for value in aliases if str(value).strip()][:3]
         drug_expr = "(" + " OR ".join(f'"{value}"' for value in aliases) + ")" if aliases else ""
@@ -326,18 +429,33 @@ class LiteratureVerificationAgent:
         found: dict[tuple[str, str], LiteratureRecord] = {}
         provider_provenance: dict[tuple[str, str], set[str]] = {}
         errors: dict[str, str] = {}
+        error_details: dict[str, dict[str, Any]] = {}
+        provider_checks: list[dict[str, Any]] = []
         searches = (("PubMed", self._search_pubmed), ("Europe PMC", self._search_europe_pmc))
         for submitted_query in planned_queries:
             history.append(submitted_query)
             for provider, search in searches:
                 try:
-                    for record in search(submitted_query):
+                    provider_records = list(search(submitted_query))
+                    provider_checks.append({
+                        "provider": provider,
+                        "status": "AVAILABLE" if provider_records else "AVAILABLE_EMPTY",
+                        "record_count": len(provider_records),
+                    })
+                    for record in provider_records:
                         key = self._record_key(record)
-                        found.setdefault(key, record)
+                        if key not in found or (not found[key].abstract and record.abstract):
+                            found[key] = record
                         provider_provenance.setdefault(key, set()).add(provider)
                 except Exception as exc:
-                    # Store only exception classes; request URLs can contain credentials.
+                    detail = provider_exception_details(exc)
                     errors[provider] = type(exc).__name__
+                    error_details[provider] = detail
+                    provider_checks.append({
+                        "provider": provider, "status": "FAILED",
+                        "failure_category": detail["category"],
+                        "exception_chain": detail["exception_chain"],
+                    })
             if stop_after_first_hit and found:
                 break
         records = self._scope_records(list(found.values()), run_id=run_id, path_type=path_type, claim_id=claim_id)
@@ -365,15 +483,24 @@ class LiteratureVerificationAgent:
             claim_id=claim_id,
             run_id=run_id,
             evidence_ids=[str(item["evidence_id"]) for item in records],
+            provider_error_details=error_details,
+            provider_checks=provider_checks,
         )
 
     @staticmethod
-    def _classify_record_stance(record_dict: dict[str, Any]) -> str:
-        text = f"{record_dict.get('title', '')} {record_dict.get('abstract', '')}".lower()
-        if any(t in text for t in ("no significant difference", "failed to", "did not improve", "ineffective", "contradict", "no effect")):
-            return "contradicting"
-        if any(t in text for t in ("improved", "enhanced", "inhibited", "reduced", "significant", "effective", "synergistic")):
-            return "supporting"
+    def _classify_record_stance(record_dict: dict[str, Any], claim: str = "") -> str:
+        """Conservative candidate tags. Never infer direction from an isolated keyword."""
+        target = " ".join(claim.casefold().split()).rstrip(".")
+        if len(target.split()) < 4:
+            return "neutral"
+        sentences = SENTENCE_BREAK.split(abstract_headings(str(record_dict.get("abstract") or "")))
+        for sentence in sentences:
+            text = re.sub(r"^(?:results?|findings?|conclusions?):\s*", "", sentence.strip(), flags=re.I)
+            text = " ".join(text.casefold().split()).rstrip(".")
+            if text == target:
+                return "supporting"
+            if text.replace(" did not ", " ") == target or target.replace(" did not ", " ") == text:
+                return "contradicting"
         return "neutral"
 
     @staticmethod
@@ -382,6 +509,9 @@ class LiteratureVerificationAgent:
             return True
         question = original_hypothesis.casefold()
         claim = claim_text.casefold()
+        trial = trial_focus(original_hypothesis)
+        if trial and compound_name:
+            return trial.relevant_claim(claim_text, [compound_name])
         if "fluor" in question:
             if not re.search(r"\bfluor\w*\b|\btrifluoromethyl\w*\b|\bcf3\b", claim):
                 return False
@@ -397,6 +527,8 @@ class LiteratureVerificationAgent:
             if compound_name and not re.search(rf"(?<![a-z0-9]){re.escape(compound_name.casefold())}(?![a-z0-9])", claim):
                 return False
             return True
+        # A search candidate may only mention the compound. Grade direction
+        # separately against the exact claim, after collecting the candidates.
         hyp_tokens = {w for w in re.findall(r"[a-z0-9]{3,}", f"{original_hypothesis} {compound_name}".lower()) if w not in _STOP}
         claim_tokens = {w for w in re.findall(r"[a-z0-9]{3,}", claim) if w not in _STOP}
         overlap = hyp_tokens & claim_tokens
@@ -410,12 +542,27 @@ class LiteratureVerificationAgent:
         """Keep only candidate papers that meet the hypothesis-specific topic anchors."""
         kept: list[dict[str, Any]] = []
         rejected = list(path.rejected_records)
+        trial = trial_focus(hypothesis) if compound_name else None
         for raw in path.records:
             record = dict(raw)
+            if trial:
+                sentence = trial.finding(str(record.get("title") or ""), str(record.get("abstract") or ""), [compound_name])
+                if sentence and _publication_keys(record):
+                    record["relevance_category"] = "TRIAL_COMPARISON_CANDIDATE"
+                    record["evidence_directness"] = "direct_experimental"
+                    record["experimental_model"] = "Randomized trial"
+                    record["study_type"] = "Randomized placebo comparison"
+                    record["comparison_passage"] = sentence
+                    kept.append(record)
+                else:
+                    record["relevance_category"] = "NO_MATCHING_TRIAL_RESULT"
+                    rejected.append(record)
+                continue
             text = f"{record.get('title', '')} {record.get('abstract', '')}"
             if cls._is_claim_relevant(text, hypothesis, compound_name):
                 record["relevance_category"] = (
                     "CLOSELY_RELATED_EXPERIMENTAL_EVIDENCE" if "fluor" in hypothesis.casefold()
+                    else "MECHANISM_SEARCH_CANDIDATE" if mechanism_question(hypothesis)
                     else "DIRECTLY_RELEVANT"
                 )
                 kept.append(record)
@@ -424,6 +571,8 @@ class LiteratureVerificationAgent:
                 rejected.append(record)
         if kept:
             status = "PARTIAL" if path.status == "PARTIAL" else "RECORDS_FOUND"
+        elif path.provider_errors:
+            status = path.status
         elif path.records:
             status = "IRRELEVANT"
         else:
@@ -502,11 +651,14 @@ class LiteratureVerificationAgent:
             if not isinstance(item, dict):
                 continue
             authors = item.get("authors", [])
+            identifiers = {str(a.get("idtype") or "").lower(): str(a.get("value") or "")
+                           for a in item.get("articleids") or [] if isinstance(a, dict)}
             records.append(LiteratureRecord(
                 provider="PubMed", title=str(item.get("title", "")).strip(),
                 authors=[str(a.get("name", "")) for a in authors if isinstance(a, dict) and a.get("name")],
                 year=str(item.get("pubdate", ""))[:4], journal=str(item.get("fulljournalname", item.get("source", ""))),
-                doi="", pmid=str(pmid), pmcid="", abstract=abstracts.get(str(pmid), ""),
+                doi=identifiers.get("doi", ""), pmid=str(pmid), pmcid=identifiers.get("pmc", ""),
+                abstract=abstracts.get(str(pmid), ""),
                 source_url=f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/", open_access=None, license=None,
                 source_id=f"pmid:{pmid}",
             ))
@@ -527,11 +679,13 @@ class LiteratureVerificationAgent:
             records.append(LiteratureRecord(
                 provider="Europe PMC", title=str(item.get("title", "")).strip(),
                 authors=[a.strip() for a in authors_text.split(",") if a.strip()],
-                year=str(item.get("pubYear", "")), journal=str(item.get("journalTitle", "")),
-                doi=str(item.get("doi", "")), pmid=str(item.get("pmid", "")),
-                pmcid=str(item.get("pmcid", "")), abstract=str(item.get("abstractText", "")),
+                year=str(item.get("pubYear") or ""), journal=str(item.get("journalTitle") or
+                    ((item.get("journalInfo") or {}).get("journal") or {}).get("title") or ""),
+                doi=str(item.get("doi") or ""), pmid=str(item.get("pmid") or ""),
+                pmcid=str(item.get("pmcid") or ""), abstract=abstract_headings(str(item.get("abstractText") or "")),
                 source_url=(f"https://europepmc.org/article/MED/{item['pmid']}" if item.get("pmid")
-                            else f"https://europepmc.org/article/PMC/{item['pmcid']}" if item.get("pmcid") else ""),
+                            else f"https://europepmc.org/article/PMC/{item['pmcid']}" if item.get("pmcid")
+                            else f"https://doi.org/{item['doi']}" if item.get("doi") else ""),
                 open_access=(str(is_oa).upper() in {"Y", "TRUE", "1"} if is_oa is not None else None),
                 license=str(item.get("license", "")) or None,
                 source_id=(f"pmid:{item['pmid']}" if item.get("pmid") else
@@ -573,6 +727,7 @@ class LiteratureVerificationAgent:
         attempts_limit = max_attempts or int(os.getenv("MAX_VERIFICATION_ATTEMPTS", "5"))
         attempts_limit = max(1, min(attempts_limit, 5))
         claim_items = list(claims or ())
+        trial = trial_focus(original_hypothesis) if compound_name else None
 
         hypothesis_query = self._query(
             original_hypothesis, compound_name=compound_name,
@@ -585,6 +740,11 @@ class LiteratureVerificationAgent:
 
         claim_results: list[ClaimVerification] = []
         counter_paths: list[SearchPathResult] = []
+        initial_sources = {}
+        if isinstance(claims_input, Agent3Input):
+            for group in _PACKAGE_RECORD_FIELDS:
+                for source in getattr(handoff.evidence_package, group, ()) or ():
+                    initial_sources[source.record_id] = _publication_keys(source)
         for index, claim in enumerate(claim_items, start=1):
             claim_id = str(claim.get("claim_id") or f"claim-{index}")
             claim_text = claim.get("text")
@@ -615,13 +775,20 @@ class LiteratureVerificationAgent:
                 continue
 
             query_history: list[str] = []
-            for attempt in range(1, attempts_limit + 1):
-                query = self._query(
-                    claim_text, compound_name=compound_name,
-                    compound_aliases=compound_aliases, attempt=attempt,
-                )
-                if query not in query_history:
-                    query_history.append(query)
+            if trial:
+                # The quoted result often omits the trial acronym. Preserve
+                # the original scope rather than searching its first words.
+                query_history.append(hypothesis_query + ' AND ("randomly assigned" OR "randomized" OR "randomised")')
+                if attempts_limit > 1:
+                    query_history.append(hypothesis_query)
+            else:
+                for attempt in range(1, attempts_limit + 1):
+                    query = self._query(
+                        claim_text, compound_name=compound_name,
+                        compound_aliases=compound_aliases, attempt=attempt,
+                    )
+                    if query not in query_history:
+                        query_history.append(query)
             claim_path = self._run_search_path(
                 path_type="CLAIM",
                 query=query_history[0] if query_history else "",
@@ -633,9 +800,15 @@ class LiteratureVerificationAgent:
             claim_path = self._filter_search_path(claim_path, original_hypothesis, compound_name)
             records = claim_path.records
             relevant_records = records
-            supporting = [record for record in records if self._classify_record_stance(record) == "supporting"]
-            contradicting = [record for record in records if self._classify_record_stance(record) == "contradicting"]
-            neutral = [record for record in records if self._classify_record_stance(record) == "neutral"]
+            supporting, contradicting, neutral = [], [], []
+            groups = {"supporting": supporting, "contradicting": contradicting, "neutral": neutral}
+            cited_keys = set()
+            for cited_id in claim.get("evidence_ids") or []:
+                cited_keys.update(initial_sources.get(cited_id, ()))
+            for record in records:
+                repeated = bool(cited_keys & _publication_keys(record))
+                record["rediscovered_agent1_source"] = repeated
+                groups["neutral" if repeated else self._classify_record_stance(record, claim_text)].append(record)
             claim_results.append(ClaimVerification(
                 claim_id=claim_id,
                 status=claim_path.status,
@@ -651,12 +824,16 @@ class LiteratureVerificationAgent:
                 relevant_records=relevant_records,
                 run_id=run_id,
                 evidence_ids=[str(record.get("evidence_id", "")) for record in records if record.get("evidence_id")],
+                provider_error_details=claim_path.provider_error_details,
+                provider_checks=claim_path.provider_checks,
             ))
 
             if self.counter_evidence_enabled:
                 counter_query = self._counter_query(
-                    claim_text, compound_name, compound_aliases,
+                    original_hypothesis if trial else claim_text, compound_name, compound_aliases,
                 )
+                if trial:
+                    counter_query = hypothesis_query + ' AND ("no difference" OR "not significantly" OR "similar rates" OR "did not differ")'
                 counter_paths.append(self._filter_search_path(self._run_search_path(
                     path_type="COUNTER_EVIDENCE",
                     query=counter_query,
@@ -727,6 +904,11 @@ class LiteratureVerificationAgent:
             claim_path_status=claim_path_status,
             agent2_failure=agent2_failure,
             agent1_evidence_checks=agent1_checks,
+            verification_metrics=verification_metrics(
+                [str(item.get("claim_id") or "") for item in claim_items],
+                claim_results,
+                [hypothesis_path, *claim_results, *counter_paths],
+            ),
         )
 
     def close(self) -> None:

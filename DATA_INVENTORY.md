@@ -51,6 +51,8 @@ Any further source acquisition should be targeted to the category gaps and follo
 - Three PubMed citations in the chemical-modification case are candidate records from the preserved historical live run `8dc60388538c4e8ca14fd3a81b98750b`. They are marked candidate-only with no relevance annotation. They are not gold sources and do not establish support or contradiction.
 - `data/evaluation/cosin_ablation_matrix_v1.json` defines the runnable and blocked experiment configurations. No outputs or scientific scores were added by defining the matrix.
 - `agents.run_research_benchmark` writes live output to a new timestamped/unique directory under `data/processed/evaluations/`; it does not replace the existing retrieval evaluation files or historical run records.
+- `agents.evaluate_agent1` supports provider-backed runs and fixed JSON evidence snapshots for offline replay. New artifacts are unique under `data/processed/evaluations/agent1/`; the historical `data/processed/agent1_evaluation.json` is preserved.
+- `agents.evaluate_system` also writes unique new reports under `data/processed/evaluations/system/`, preserving `data/processed/system_retrieval_evaluation.json` as its historical artifact.
 
 
 ## System evaluation artifacts (not research sources)

@@ -102,7 +102,9 @@ class ChemLLMSession:
     system_prompt: str
     transcript: list[dict[str, str]] = field(default_factory=list)  # audit only; never shared
     calls: int = 0
+    attempts: int = 0
     total_ms: int = 0
+    call_metrics: list[dict[str, Any]] = field(default_factory=list)
 
     def generate_json(
         self,
@@ -118,14 +120,44 @@ class ChemLLMSession:
             {"role": "user", "content": user_content},
         ]
         started = time.perf_counter()
-        response = self.runtime.client.chat(
-            self.runtime.model, messages, temperature=temperature, max_tokens=max_tokens,
-            num_ctx=num_ctx or self.runtime.num_ctx, format=dict(schema),
-        )
+        self.attempts += 1
+        # Send the action union as self-contained alternatives. An object
+        # grammar built only from the shared properties allowed empty arguments.
+        output_format = dict(schema)
+        if "action" in schema.get("properties", {}) and schema.get("oneOf"):
+            output_format = {"oneOf": schema["oneOf"]}
+        try:
+            response = self.runtime.client.chat(
+                self.runtime.model, messages, temperature=temperature, max_tokens=max_tokens,
+                num_ctx=num_ctx or self.runtime.num_ctx, format=output_format,
+            )
+        except Exception as exc:
+            wall_ms = round((time.perf_counter() - started) * 1000)
+            self.call_metrics.append({"wall_ms": wall_ms, "error_class": type(exc).__name__})
+            raise
+        wall_ms = round((time.perf_counter() - started) * 1000)
         self.calls += 1
-        self.total_ms += round((time.perf_counter() - started) * 1000)
+        self.total_ms += wall_ms
+        raw = response.raw if isinstance(response.raw, dict) else {}
+
+        def duration_ms(name: str) -> int | None:
+            value = raw.get(name)
+            return round(value / 1_000_000) if isinstance(value, (int, float)) and value >= 0 else None
+
+        self.call_metrics.append({
+            "wall_ms": wall_ms,
+            "done_reason": raw.get("done_reason"),
+            "output_tokens": raw.get("eval_count"),
+            "response_chars": len(response.content or ""),
+            "ollama_total_ms": duration_ms("total_duration"),
+            "ollama_load_ms": duration_ms("load_duration"),
+            "ollama_prompt_eval_ms": duration_ms("prompt_eval_duration"),
+            "ollama_eval_ms": duration_ms("eval_duration"),
+        })
         self.transcript.append({"role": "user", "content": user_content[:4000]})
         self.transcript.append({"role": "assistant", "content": response.content[:4000]})
+        if raw.get("done") is False or raw.get("done_reason") in {"length", "max_tokens"}:
+            raise ModelOutputInvalid("model output was truncated", raw_content=response.content[:1000])
         return parse_json_object(response.content)
 
 

@@ -31,9 +31,13 @@ def render_knowledge_graph_panel(run: Any) -> None:
     graph_data = _val(run, "graph_data") or {}
     nodes = graph_data.get("nodes") or []
     edges = graph_data.get("edges") or []
+    package = _val(run, "evidence_package")
+    if package is not None:
+        edges = [e for e in (_val(package, "graph_edges") or []) if isinstance(e, dict)]
+        nodes = {e.get(key) for e in edges for key in ("subject", "object")}
 
     if not nodes or not edges:
-        st.info("No Knowledge Graph relationships were generated for this run.")
+        st.info("No graph relationships were recorded in this run’s evidence package.")
         return
 
     c1, c2, c3 = st.columns(3)

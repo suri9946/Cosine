@@ -1,5 +1,7 @@
 # COSIN: Complete Project Blueprint & Scientific Reference Manual
 
+> **Current-state note (2026-12-19):** This document is a historical project blueprint, not an authoritative description of every implemented component. Its proposed Hybrid/BM25/reciprocal-rank-fusion retrieval and Agent 0 planning sections include capabilities that are not part of the current execution path. For implemented behavior, use `ARCHITECTURE.md` and `PHASE_1_VALIDATION_REPORT.md`. Dense/hybrid retrieval and Agent 0 LLM planning are not implemented; no scientific benchmark result is inferred from this blueprint.
+
 > **Platform**: COSIN (Co-Scientist INvestigation Platform)  
 > **Domain**: Evidence-Bound Computational Pharmacology, Drug Discovery & Hypothesis Verification  
 > **Benchmark Compound**: Paracetamol (Acetaminophen | PubChem CID: 1983 | SMILES: `CC(=O)Nc1ccc(O)cc1`)  

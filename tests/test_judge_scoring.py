@@ -54,6 +54,17 @@ class ScoreClaimsTests(unittest.TestCase):
         self.assertGreaterEqual(claim["ars"], 80)
         self.assertEqual(claim["relations"][0]["relation"], "RELEVANT_SUPPORTING")
 
+    def test_rediscovered_paper_is_not_a_second_source_in_fallback_scoring(self):
+        direct = rec("Example", SENT_SUPPORT, "EXACT_DIRECT_EVIDENCE", "supporting")
+        search = a3_claim("c1")
+        search.records[0]["rediscovered_agent1_source"] = True
+        search.supporting_records = search.records
+        result = self.score([{"claim_id": "c1", "text": SENT_SUPPORT, "evidence_ids": [direct.record_id]}],
+                            [direct], [search])
+        claim = result["claims"]["c1"]
+        self.assertEqual(claim["agent3"]["supporting"], 0)
+        self.assertEqual(claim["outcome"], "INSUFFICIENT_EVIDENCE")
+
     def test_background_only_claim_is_neutral_with_modification_cap_on_ars(self):
         background = rec("Aspirin mechanism", SENT_BACKGROUND, "INDIRECT_MECHANISTIC_EVIDENCE")
         result = self.score([{"claim_id": "c1", "text": SENT_BACKGROUND, "evidence_ids": [background.record_id]}],
@@ -66,13 +77,48 @@ class ScoreClaimsTests(unittest.TestCase):
         modification = next(c for c in result["rs_components"] if c["component_id"] == "modification_combination")
         self.assertLessEqual(modification["value"], 1)
 
-    def test_contradicting_evidence_caps_evs_and_gives_contradicted(self):
+    def test_contradiction_label_without_opposing_source_text_is_not_contradiction(self):
         direct = rec("Fluoroaspirin trial", SENT_SUPPORT, "EXACT_DIRECT_EVIDENCE", "contradicting")
         result = self.score([{"claim_id": "c1", "text": SENT_SUPPORT, "evidence_ids": [direct.record_id]}],
                             [direct], [a3_claim("c1", con=1)])
         claim = result["claims"]["c1"]
-        self.assertEqual(claim["outcome"], "CONTRADICTED")
-        self.assertLessEqual(claim["evs"], 25)
+        self.assertNotEqual(claim["outcome"], "CONTRADICTED")
+        self.assertFalse(claim["evidence_eligibility"][direct.record_id]["contradiction_eligible"])
+
+    def test_open_comparison_does_not_treat_any_source_as_contradictory(self):
+        question = "Compare aspirin and triflusal for anti-inflammatory activity."
+        router = {"compounds": ["aspirin", "triflusal"], "intent_type": "COMPOUND_COMPARISON",
+                  "endpoints": ["anti-inflammatory activity"]}
+        source = rec("Aspirin study", "RESULTS: Aspirin reduced inflammatory markers in mice.",
+                     "EXACT_DIRECT_EVIDENCE", "contradicting")
+        result = score_claims(
+            question=question,
+            claims=[{"claim_id": "c1", "text": "Aspirin reduced inflammatory markers in mice.", "evidence_ids": [source.record_id]}],
+            registry=registry_of(source), agent3_claims=[a3_claim("c1", records=1, con=1)],
+            agent3_status="CLAIM_VERIFICATION_COMPLETED", router_scope=router,
+        )
+        claim = result["claims"]["c1"]
+        self.assertEqual(claim["outcome"], "INSUFFICIENT_EVIDENCE")
+        self.assertTrue(claim["evidence_eligibility"][source.record_id]["open_ended_comparison"])
+        self.assertFalse(claim["evidence_eligibility"][source.record_id]["all_requested_entities_present"])
+        self.assertFalse(claim["evidence_eligibility"][source.record_id]["contradiction_eligible"])
+
+    def test_comparison_requires_finding_with_both_requested_entities_and_endpoint(self):
+        question = "Compare aspirin and triflusal for anti-inflammatory activity."
+        router = {"compounds": ["aspirin", "triflusal"], "intent_type": "COMPOUND_COMPARISON",
+                  "endpoints": ["anti-inflammatory activity"]}
+        source = rec("Comparison", "RESULTS: Aspirin and triflusal had no significant difference in anti-inflammatory activity.",
+                     "EXACT_DIRECT_EVIDENCE", "neutral")
+        registry = registry_of(source)
+        registry[source.record_id]["evidence_directness"] = "direct"
+        result = score_claims(
+            question=question,
+            claims=[{"claim_id": "c1", "text": source.content, "evidence_ids": [source.record_id]}],
+            registry=registry, agent3_claims=[a3_claim("c1", records=1)],
+            agent3_status="CLAIM_VERIFICATION_COMPLETED", router_scope=router,
+        )
+        self.assertEqual(result["claims"]["c1"]["evidence_eligibility"][source.record_id]["status"], "DIRECT_ELIGIBLE")
+        self.assertFalse(result["claims"]["c1"]["evidence_eligibility"][source.record_id]["contradiction_eligible"])
 
     def test_mixed_when_agent1_supports_and_agent3_contradicts_only(self):
         direct = rec("Fluoroaspirin trial", SENT_SUPPORT, "EXACT_DIRECT_EVIDENCE", "supporting")

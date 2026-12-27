@@ -13,6 +13,7 @@ from urllib.parse import quote
 import requests
 
 from agents.retrieval.source_record import SourceRecord, ToxicityContext, make_source_record
+from agents.provider_errors import provider_exception_details
 
 logger = logging.getLogger(__name__)
 
@@ -72,6 +73,23 @@ def _extract_pug_view_strings(node: Any, collected: list[str], limit: int = 6) -
     elif isinstance(node, list):
         for item in node:
             _extract_pug_view_strings(item, collected, limit)
+
+
+def _classification_entries(node: Any) -> list[str]:
+    """Retain labeled ATC hierarchy entries, separate from general notes."""
+    entries: list[str] = []
+    def visit(value: Any) -> None:
+        if isinstance(value, list):
+            for child in value:
+                visit(child)
+        elif isinstance(value, dict):
+            if re.search(r"\bATC\b|anatomical therapeutic chemical", str(value.get("TOCHeading", "")), re.I):
+                _extract_pug_view_strings(value, entries, limit=80)
+            else:
+                for key in ("Record", "Section"):
+                    visit(value.get(key))
+    visit(node)
+    return [entry for entry in entries if re.match(r"^[A-Z]\d{2}[A-Z]{0,2}(?:\d{2})?\s*[-–:]\s*\S", entry)]
 
 
 @lru_cache(maxsize=int(os.getenv("PUBCHEM_CACHE_SIZE", "128")))
@@ -177,6 +195,7 @@ def _lookup_compound_cached(normalized_name: str) -> dict[str, Any]:
         "hbond_acceptor_count": props.get("HBondAcceptorCount"),
         "synonyms": synonyms,
         "pharmacology_notes": pharm_notes,
+        "atc_classification": _classification_entries(pharm_payload),
         "safety_notes": safety_notes,
         "structure_png_b64": png_b64,
     }
@@ -189,13 +208,16 @@ def lookup_compound(compound_name: str) -> dict[str, Any]:
         return dict(_lookup_compound_cached(normalized))
     except requests.Timeout as exc:
         logger.warning("PubChem request timed out: %s", type(exc).__name__)
-        return {"found": False, "status": "TIMEOUT", "compound_name": normalized, "error": "PubChem request timed out"}
+        return {"found": False, "status": "TIMEOUT", "compound_name": normalized,
+                "error": "PubChem request timed out", "error_details": provider_exception_details(exc)}
     except requests.RequestException as exc:
         logger.warning("PubChem request failed: %s", type(exc).__name__)
-        return {"found": False, "status": "ERROR", "compound_name": normalized, "error": "PubChem request failed"}
+        return {"found": False, "status": "ERROR", "compound_name": normalized,
+                "error": "PubChem request failed", "error_details": provider_exception_details(exc)}
     except (ValueError, TypeError) as exc:
         logger.warning("PubChem response was invalid: %s", type(exc).__name__)
-        return {"found": False, "status": "ERROR", "compound_name": normalized, "error": "PubChem returned an invalid response"}
+        return {"found": False, "status": "ERROR", "compound_name": normalized,
+                "error": "PubChem returned an invalid response", "error_details": provider_exception_details(exc)}
 
 
 def pubchem_to_source_records(compound_data: dict[str, Any]) -> list[SourceRecord]:

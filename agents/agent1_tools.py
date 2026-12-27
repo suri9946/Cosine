@@ -28,12 +28,14 @@ import requests
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from agents.agent1_coverage import (
+    LITERATURE_PROVIDERS,
     QueryContext,
     apply_model_verdict,
     classify_record,
     evaluate_coverage,
 )
 from agents.knowledge_graph import KnowledgeGraphEngine
+from agents.provider_errors import provider_exception_details
 from agents.retrieval.source_record import (
     GraphEdge,
     SourceRecord,
@@ -41,7 +43,7 @@ from agents.retrieval.source_record import (
     make_source_record,
 )
 
-TOOL_REGISTRY_VERSION = "agent1_tools_v1"
+TOOL_REGISTRY_VERSION = "agent1_tools_v2"
 # provider that a provider-backed tool talks to (used to attribute failures that raise before a result exists)
 _TOOL_PROVIDER = {
     "pubmed_search": "pubmed", "pubmed_fetch_abstracts": "pubmed",
@@ -55,6 +57,11 @@ _PURPOSE_TIER = {
     "baseline": "individual_compound", "mechanism": "related_work", "endpoint": "related_work",
     "comparative": "related_work",
 }
+_CIRCUIT_CONNECTION_ERRORS = frozenset({
+    "connectionerror", "proxyerror", "newconnectionerror", "namelookuperror",
+    "name resolution error", "gaierror", "connecttimeout",
+})
+_CIRCUIT_FAILURE_THRESHOLD = 2
 Purpose = Literal["direct", "baseline", "modification", "mechanism", "endpoint", "contradictory", "comparative"]
 _STOP = frozenset("the and for with that this from what does how are was were into about using of in on to a an or not".split())
 
@@ -261,6 +268,7 @@ class ToolOutcome:
     cache_hit: bool = False
     elapsed_ms: int = 0
     error: str | None = None
+    error_details: dict[str, Any] = field(default_factory=dict)
     started_at: str = ""
     round_index: int = 0
     initiated_by: str = "model"
@@ -277,6 +285,7 @@ class ToolOutcome:
             "provider_status": self.provider_status, "record_ids": list(self.record_ids),
             "new_record_ids": list(self.new_record_ids), "cache_hit": self.cache_hit,
             "elapsed_ms": self.elapsed_ms, "error": self.error, "message": self.message,
+            "error_details": self.error_details,
             "started_at": self.started_at, "initiated_by": self.initiated_by,
         }
 
@@ -296,6 +305,7 @@ class _Handled:
     payload: dict[str, Any] = field(default_factory=dict)
     message: str = ""
     error: str | None = None
+    error_details: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -413,6 +423,8 @@ class ToolRuntime:
         self.comparator_identity: dict[str, dict[str, Any]] = {}
         self.source_status: dict[str, str] = {}
         self.adapter_errors: dict[str, str] = {}
+        self.provider_circuit_status: dict[str, str] = {}
+        self._provider_connection_failures: dict[str, int] = {}
         self.graph_edges: dict[tuple[str, str, str, str], GraphEdge] = {}
         self.model_verdicts: dict[str, dict[str, Any]] = {}
         self.provider_requests = 0
@@ -420,6 +432,7 @@ class ToolRuntime:
         self.duplicate_attempts = 0
         self.comparator_lookups = 0
         self.searches_done: set[str] = set()
+        self.on_activity: Callable[[str], None] | None = None
         self.duplicates_dropped: list[dict[str, str]] = []
         self.registry = self._build_registry()
 
@@ -486,6 +499,16 @@ class ToolRuntime:
         """The model loop stops here: resource budgets or too many duplicate attempts."""
         return self.hard_exhausted() or self.duplicate_attempts >= self.budgets.max_duplicate_attempts
 
+    def retryable_connection_failure(self, outcome: ToolOutcome) -> bool:
+        """The existing one-shot fallback retry is limited to connection failures."""
+        provider = outcome.provider
+        return bool(
+            outcome.status in {"ERROR", "TIMEOUT"}
+            and str(outcome.error or "").casefold() in _CIRCUIT_CONNECTION_ERRORS
+            and provider
+            and self.provider_circuit_status.get(provider) != "OPEN"
+        )
+
     # -- execution -------------------------------------------------------------------
     def execute(self, name: str, raw_arguments: Any, *, round_index: int = 0, initiated_by: str = "model",
                 run_id: str | None = None) -> ToolOutcome:
@@ -494,11 +517,12 @@ class ToolRuntime:
         safe_args = raw_arguments if isinstance(raw_arguments, dict) else {}
 
         def finish(status: str, message: str, *, spec: ToolSpec | None = None, error: str | None = None,
-                   args: dict[str, Any] | None = None, **extra: Any) -> ToolOutcome:
+                   args: dict[str, Any] | None = None, error_details: dict[str, Any] | None = None,
+                   **extra: Any) -> ToolOutcome:
             outcome = ToolOutcome(
                 sequence=sequence, tool=name, status=status, arguments=json.loads(json.dumps(args if args is not None else safe_args, default=str)),
                 message=message, error=error, started_at=started_at, round_index=round_index,
-                initiated_by=initiated_by, run_id=self.run_id, **extra,
+                initiated_by=initiated_by, run_id=self.run_id, error_details=error_details or {}, **extra,
             )
             self.history.append(outcome)
             return outcome
@@ -542,29 +566,47 @@ class ToolRuntime:
                 provider=duplicate_of.provider, provider_status=duplicate_of.provider_status,
             )
 
+        provider = _TOOL_PROVIDER.get(name, "") if spec.uses_provider else ""
+        if provider and self.provider_circuit_status.get(provider) == "OPEN":
+            return finish(
+                "CIRCUIT_OPEN",
+                f"{provider} circuit is open after repeated connection failures; no request was sent. A new research run starts a fresh provider probe.",
+                args=normalized_args, provider=provider, provider_status="CIRCUIT_OPEN", error="CIRCUIT_OPEN",
+            )
+
         if self.time_remaining() <= 0 or self.tool_calls_executed >= self.budgets.max_tool_calls or (
                 spec.uses_provider and self.provider_requests >= self.budgets.max_provider_requests):
             return finish("BUDGET_EXHAUSTED", "Tool-call, provider-request or time budget is exhausted.",
                           error="BUDGET_EXHAUSTED", args=normalized_args)
 
         self.tool_calls_executed += 1
+        if self.on_activity:
+            self.on_activity(name)
         if spec.uses_provider:
             self.provider_requests += 1
         began = time.perf_counter()
         try:
             handled = self._run_with_timeout(spec, args, sequence)
-        except (FutureTimeout, requests.Timeout):
+        except requests.ConnectTimeout as exc:
+            handled = _Handled("TIMEOUT", provider=_TOOL_PROVIDER.get(name, ""), provider_status="TIMEOUT",
+                               error=type(exc).__name__, message=f"{name} could not connect before timeout.",
+                               error_details=provider_exception_details(exc))
+        except (FutureTimeout, requests.Timeout) as exc:
             handled = _Handled("TIMEOUT", provider=_TOOL_PROVIDER.get(name, ""), provider_status="TIMEOUT", error="TIMEOUT",
-                               message=f"{name} timed out (limit {self.budgets.provider_timeout_seconds:.0f}s).")
+                               message=f"{name} timed out (limit {self.budgets.provider_timeout_seconds:.0f}s).",
+                               error_details=provider_exception_details(exc))
         except Exception as exc:  # provider failure is recorded, never raised into the loop
             handled = _Handled("ERROR", provider=_TOOL_PROVIDER.get(name, ""), provider_status="ERROR",
-                               error=type(exc).__name__, message=f"{name} failed: {type(exc).__name__}.")
+                               error=type(exc).__name__, message=f"{name} failed: {type(exc).__name__}.",
+                               error_details=provider_exception_details(exc))
         elapsed = round((time.perf_counter() - began) * 1000)
 
         new_ids: list[str] = []
         all_ids: list[str] = []
         for record in handled.records:
             record_id, is_new = self._register(record, tool=name, sequence=sequence, args=normalized_args)
+            if not record_id:
+                continue
             all_ids.append(record_id)
             if is_new:
                 new_ids.append(record_id)
@@ -572,6 +614,7 @@ class ToolRuntime:
             self.kg.ingest_source_records([self.records[i] for i in new_ids], list(self.ctx.compounds))
         if handled.provider:
             self._note_provider(handled.provider, handled.provider_status or handled.status, handled.error)
+            self._observe_provider_connection(handled.provider, handled.status, handled.error)
         purpose = normalized_args.get("purpose")
         if purpose and handled.status in {"OK", "EMPTY"}:
             self.searches_done.add(str(purpose))
@@ -580,13 +623,38 @@ class ToolRuntime:
             status, handled.message, args=normalized_args, provider=handled.provider,
             provider_status=handled.provider_status or status, new_record_ids=tuple(new_ids),
             record_ids=tuple(dict.fromkeys(all_ids)), payload=self._bounded_payload(handled.payload),
-            elapsed_ms=elapsed, error=handled.error,
+            elapsed_ms=elapsed, error=handled.error, error_details=handled.error_details,
         )
         if status in {"OK", "EMPTY"}:
             self._cache[cache_key] = outcome
             if "query" in normalized_args:
                 self._signatures.setdefault(name, []).append((_signature(str(normalized_args["query"])), outcome.sequence))
         return outcome
+
+    def _observe_provider_connection(self, provider: str, status: str, error: str | None) -> None:
+        """Open this run's provider circuit only after repeated connection-level failures.
+
+        HTTP/auth/rate-limit/format errors are deliberately excluded. A success or
+        any response from the provider resets the consecutive connection-failure
+        count. Network errors are never entered into the successful-result cache.
+        """
+        error_name = str(error or "").casefold()
+        if status in {"OK", "EMPTY"}:
+            self._provider_connection_failures[provider] = 0
+            self.provider_circuit_status[provider] = "CLOSED"
+            return
+        if status in {"ERROR", "TIMEOUT"} and error_name in _CIRCUIT_CONNECTION_ERRORS:
+            failures = self._provider_connection_failures.get(provider, 0) + 1
+            self._provider_connection_failures[provider] = failures
+            self.provider_circuit_status[provider] = (
+                "OPEN" if failures >= _CIRCUIT_FAILURE_THRESHOLD else "CLOSED"
+            )
+            return
+        # An HTTP response that is unauthorized, rate-limited, malformed, or
+        # otherwise rejected demonstrates connectivity and should not trip the
+        # connection circuit.
+        self._provider_connection_failures[provider] = 0
+        self.provider_circuit_status[provider] = "CLOSED"
 
     def _run_with_timeout(self, spec: ToolSpec, args: Any, sequence: int) -> _Handled:
         if not spec.uses_provider:
@@ -627,6 +695,12 @@ class ToolRuntime:
         return None
 
     def _policy(self, spec: ToolSpec, args: Any) -> str | None:
+        if (self.ctx.trial and isinstance(args, _LiteratureQuery)
+                and not self.ctx.trial.matches(args.query, self.ctx.compounds)):
+            return "TRIAL_SCOPE_MISSING: retain the trial name, requested compound, endpoint and placebo arm."
+        if (self.ctx.trial and isinstance(args, _LiteratureQuery) and args.purpose == "contradictory"
+                and not re.search(r"\b(?:no|not|without|null|failed|unchanged)\b", args.query, re.I)):
+            return "TRIAL_SCOPE_MISSING: a counter-search must include terms for opposing findings."
         if spec.name == "fda_iid_lookup" and not self.ctx.needs_excipient:
             return "TOOL_NOT_JUSTIFIED: excipient/formulation information was not requested by the research question."
         role = getattr(args, "role", None)
@@ -677,7 +751,8 @@ class ToolRuntime:
                 self.duplicates_dropped.append({"kept": existing, "dropped_title": record.title[:80], "key": key})
                 return existing, False
         if len(self.records) >= self.budgets.max_records:
-            return next(iter(self.records)), False
+            # A dropped record cannot be attributed to an unrelated earlier call.
+            return "", False
         record = replace(
             record, run_id=self.run_id, retrieval_agent="agent1",
             evidence_tier=_PURPOSE_TIER.get(str(args.get("purpose") or ""), record.evidence_tier),
@@ -686,6 +761,9 @@ class ToolRuntime:
                       "retrieval_purpose": args.get("purpose") or ""},
         )
         record = replace(record, relevance_category=classify_record(record, self.ctx))
+        if self.ctx.trial and record.relevance_category == "EXACT_DIRECT_EVIDENCE":
+            record = replace(record, evidence_directness="direct_experimental",
+                             study_type="Randomized placebo comparison", experimental_model="Randomized trial")
         self.records[record.record_id] = record
         for key in self._keys(record):
             self._record_keys[key] = record.record_id
@@ -696,6 +774,8 @@ class ToolRuntime:
         for record_id, record in list(self.records.items()):
             verdict = (self.model_verdicts.get(record_id) or {}).get("relevance")
             category = apply_model_verdict(classify_record(record, self.ctx), verdict, record)
+            if self.ctx.trial and category != "EXACT_DIRECT_EVIDENCE" and record.provider in LITERATURE_PROVIDERS:
+                record = replace(record, evidence_directness="unknown")
             self.records[record_id] = replace(record, relevance_category=category)
 
     def _note_provider(self, provider: str, status: str, error: str | None) -> None:
@@ -721,12 +801,16 @@ class ToolRuntime:
         for rec in list(found)[:limit]:
             body = rec.abstract or f"{rec.title} ({rec.journal}, {rec.year})."
             stance, model, directness = KnowledgeAgent._classify_stance_and_model(body, provider)
+            if self.ctx.trial:
+                # Abstract-wide cue words can describe an entirely different outcome.
+                stance, directness = "neutral", "unknown"
             records.append(make_source_record(
                 provider=provider, source_url=rec.source_url, title=rec.title, content=body,
                 compound_name=self._owner_of(f"{rec.title} {body}"), pmid=rec.pmid or None, pmc_id=rec.pmcid or None,
                 doi=rec.doi or None, evidence_tier=_PURPOSE_TIER.get(getattr(args, "purpose", "direct"), "direct_hypothesis"),
                 evidence_directness=directness, stance=stance, experimental_model=model,
                 publication_date=rec.year or None, original_source_id=getattr(rec, "source_id", "") or "",
+                max_content_chars=12000,
                 run_id=self.run_id,
                 metadata={"authors": list(rec.authors[:5]), "year": rec.year, "journal": rec.journal,
                           "abstract_available": bool((rec.abstract or "").strip())},
@@ -822,7 +906,10 @@ class ToolRuntime:
                    "molecular_formula": data.get("molecular_formula"), "synonyms": list(data.get("synonyms") or [])[:8],
                    "role": args.role}
         return _Handled(status, provider="pubchem", provider_status=provider_status, records=records, payload=payload,
-                        message=f"PubChem identity: {provider_status}.", error=data.get("error") if status in {"ERROR", "TIMEOUT"} else None)
+                        message=f"PubChem identity: {provider_status}.",
+                        error=(next(iter(data.get("error_details", {}).get("exception_chain", [])), data.get("error"))
+                               if status in {"ERROR", "TIMEOUT"} else None),
+                        error_details=dict(data.get("error_details") or {}))
 
     def _pubchem_properties(self, args: PubChemPropertiesArgs, sequence: int) -> _Handled:
         data, records = self._identity(args.compound, args.role)
@@ -830,7 +917,9 @@ class ToolRuntime:
         keys = ("molecular_formula", "molecular_weight", "canonical_smiles", "inchikey", "xlogp", "tpsa", "cid")
         return _Handled(status, provider="pubchem", provider_status=provider_status, records=records,
                         payload={k: data.get(k) for k in keys}, message=f"PubChem properties: {provider_status}.",
-                        error=data.get("error") if status in {"ERROR", "TIMEOUT"} else None)
+                        error=(next(iter(data.get("error_details", {}).get("exception_chain", [])), data.get("error"))
+                               if status in {"ERROR", "TIMEOUT"} else None),
+                        error_details=dict(data.get("error_details") or {}))
 
     def _dailymed(self, args: DailyMedArgs, sequence: int) -> _Handled:
         from agents.retrieval.dailymed_connector import dailymed_to_source_records
@@ -851,7 +940,9 @@ class ToolRuntime:
                         payload={"label_status": label_status, "title": str(data.get("title") or "")[:160],
                                  "sections": sorted(sections)[:8], "role": args.role},
                         message=f"DailyMed label: {label_status}.",
-                        error=str(data.get("message") or "")[:120] if status in {"ERROR", "TIMEOUT"} else None)
+                        error=(next(iter(data.get("error_details", {}).get("exception_chain", [])), label_status)
+                               if status in {"ERROR", "TIMEOUT"} else None),
+                        error_details=dict(data.get("error_details") or {}))
 
     def _fda_iid(self, args: FdaIidArgs, sequence: int) -> _Handled:
         from agents.retrieval.fda_inactive_ingredients import fda_iid_to_source_records

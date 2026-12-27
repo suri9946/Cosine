@@ -9,7 +9,7 @@
 
 ## Contents and labels
 
-The current scaffold has 12 drug-related questions across factual lookup, toxicity, comparisons, combinations, mechanistic questions, chemical modification, formulation, safety, ambiguity, and insufficient-evidence requests. All cases are `UNREVIEWED`; expected workflow/entities, relevant evidence IDs, claim outcomes, and final outcomes are null. The `target_outcome_strata` section documents unpopulated targets; it does not label any case.
+The current scaffold has 12 drug-related questions across factual lookup, toxicity, comparisons, combinations, mechanistic questions, chemical modification, formulation, safety, ambiguity, and insufficient-evidence requests. All cases are `UNREVIEWED`; expected workflow/entities, relevant evidence IDs, claim outcomes, scientific verdict, administrative decision, final execution status, answer approval, abstention appropriateness, and technical failure labels are null. The `target_outcome_strata` section documents unpopulated targets; it does not label any case.
 
 Three citations in one case were copied as **candidate-only** sources from a preserved historical run. Their relevance annotations are null. They are not gold evidence or a support/contradiction label.
 

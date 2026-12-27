@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import re
 import time
+from copy import deepcopy
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Any, Mapping
@@ -33,6 +34,8 @@ from agents.agent1_coverage import (
     MODEL_VERDICT_TO_CATEGORY,
     RELEVANT_CATEGORIES,
     QueryContext,
+    evaluate_coverage,
+    mechanism_question,
     build_study_links,
 )
 from agents.agent1_tools import (
@@ -44,6 +47,9 @@ from agents.agent1_tools import (
     ToolRuntime,
 )
 from agents.knowledge_agent import KnowledgeAgent, RetrievalResult
+from agents.agent0_lexicon import SURFACE_TO_CANONICAL
+from agents.retrieval.question_focus import search_group, target_group
+from agents.retrieval.trial_focus import trial_focus
 from agents.knowledge_graph import KnowledgeGraphEngine
 from agents.literature_verification_agent import LiteratureVerificationAgent
 from agents.model_runtime import ChemLLMRuntime, ModelOutputInvalid, OllamaError
@@ -55,7 +61,8 @@ from agents.retrieval.source_record import (
     freeze_package,
 )
 
-AGENT1_PROMPT_VERSION = "agent1_tool_research_v1"
+AGENT1_PROMPT_VERSION = "agent1_tool_research_v6"
+_COUNTER_TERMS = ' AND ("no effect" OR "did not" OR "no significant")'
 
 AGENT1_SYSTEM_PROMPT = (
     "You are COSIN Agent 1, a scientific retrieval strategist. You never answer the research question and "
@@ -86,7 +93,9 @@ _PLAN_SCHEMA = {
 }
 
 _ARG_PROPERTIES = {
-    "query": {"type": "string"}, "max_results": {"type": "integer"}, "purpose": {"type": "string", "enum": list(PURPOSES)},
+    "query": {"type": "string", "minLength": 3, "maxLength": 300},
+    "max_results": {"type": "integer", "minimum": 1, "maximum": 10},
+    "purpose": {"type": "string", "enum": list(PURPOSES)},
     "pmids": {"type": "array", "items": {"type": "string"}}, "pmid": {"type": "string"}, "pmcid": {"type": "string"},
     "include_full_text": {"type": "boolean"}, "compound": {"type": "string"},
     "role": {"type": "string", "enum": ["requested", "comparator_context"]}, "justification": {"type": "string"},
@@ -96,25 +105,35 @@ _ARG_PROPERTIES = {
 }
 
 
-def _action_schema(tool_names: list[str]) -> dict[str, Any]:
-    """Step 1: choose a tool (or finish). Arguments are requested separately against that tool's own schema."""
+def _action_schema(registry: Mapping[str, Any]) -> dict[str, Any]:
+    """One structured response for action selection and arguments; runtime validates per-tool fields."""
+    tool_names = sorted(registry)
     return {
         "type": "object",
         "properties": {
             "action": {"type": "string", "enum": ["call_tool", "finish"]},
             "tool": {"type": "string", "enum": tool_names},
+            "arguments": {"type": "object", "properties": _ARG_PROPERTIES, "additionalProperties": False},
             "reason": {"type": "string"},
         },
-        "required": ["action", "tool", "reason"],
+        "required": ["action", "reason"],
+        "oneOf": [
+            *[{"type": "object", "additionalProperties": False,
+               "properties": {"action": {"enum": ["call_tool"]}, "tool": {"enum": [name]},
+                              "arguments": _arguments_schema(registry[name].args_model), "reason": {"type": "string"}},
+               "required": ["action", "tool", "arguments", "reason"]} for name in tool_names],
+            {"type": "object", "additionalProperties": False, "required": ["action", "reason"],
+             "properties": {"action": {"enum": ["finish"]}, "reason": {"type": "string"}}},
+        ],
     }
 
 
 def _arguments_schema(model: Any) -> dict[str, Any]:
-    """Step 2: a JSON schema containing only the chosen tool's own parameters."""
+    """Narrow the call to the argument model registered for this tool."""
     fields = model.model_fields
     properties = {name: _ARG_PROPERTIES[name] for name in fields if name in _ARG_PROPERTIES}
     required = [name for name, f in fields.items() if f.is_required() and name in properties]
-    return {"type": "object", "properties": properties, "required": required}
+    return {"type": "object", "properties": properties, "required": required, "additionalProperties": False}
 
 
 _ASSESS_SCHEMA = {
@@ -146,6 +165,10 @@ class _ModelLog:
     calls: int = 0
     failures: list[dict[str, str]] = field(default_factory=list)
     invalid_actions: int = 0
+    schema_validation_failures: int = 0
+    valid_model_actions: int = 0
+    invalid_model_actions: int = 0
+    duplicate_actions: int = 0
     plan_source: str = "NOT_RUN"
     assessment_batches: int = 0
     assessments_accepted: int = 0
@@ -153,6 +176,7 @@ class _ModelLog:
     promotions_ignored: int = 0
     recommended_searches: list[str] = field(default_factory=list)
     stop_reason: str = ""
+    model_call_metrics: list[dict[str, Any]] = field(default_factory=list)
 
     def fail(self, stage: str, exc: Exception) -> None:
         self.failures.append({"stage": stage, "error": type(exc).__name__, "message": str(exc)[:200]})
@@ -178,6 +202,7 @@ class ToolUsingResearchAgent:
         clock: Any = None,
     ) -> None:
         self._clock = clock
+        self.on_activity = None
         self.llm = llm
         self._literature_agent = literature_agent
         self._connectors = connectors
@@ -219,6 +244,10 @@ class ToolUsingResearchAgent:
         if rq.get("endpoints"):
             lines.append(f"Endpoint(s): {', '.join(rq['endpoints'])}; hypothesis direction: {hypothesis.get('direction')}"
                          + (" (negated)" if hypothesis.get("negated") else ""))
+        trial = trial_focus(question)
+        if trial and len(compounds) == 1:
+            lines.append(f"Find original randomized trial results. Keep this search scope: {trial.search(compounds[0])}. "
+                         "Do not substitute reviews or secondary analyses for the requested comparison.")
         if rq.get("comparator_compounds"):
             lines.append(f"Comparator(s) named by the user: {', '.join(rq['comparator_compounds'])}")
         if rq.get("biological_targets"):
@@ -240,7 +269,10 @@ class ToolUsingResearchAgent:
 
     # ------------------------------------------------------------------ planning
     def _plan(self, session: Any, runtime: ToolRuntime, brief: str, log: _ModelLog) -> dict[str, Any]:
-        catalog = "\n".join(f"- {t['name']}: {t['use']}" for t in runtime.catalog())
+        catalog = "\n".join(
+            f"- {spec.name}: {spec.description} Parameters: {spec.signature}"
+            for spec in runtime.registry.values()
+        )
         prompt = (
             f"{brief}\n\nApproved tools:\n{catalog}\n\n"
             "Write a prioritized retrieval plan. For each evidence need give its category "
@@ -249,36 +281,67 @@ class ToolUsingResearchAgent:
             "Keep each 'why' under 12 words. At most 4 needs, most important first."
         )
         log.calls += 1
-        data = session.generate_json(prompt, _PLAN_SCHEMA, max_tokens=1000)
+        if self.on_activity:
+            self.on_activity("planning searches")
+        schema = _PLAN_SCHEMA
+        if runtime.ctx.trial:
+            # Let the model prioritize a bounded set built from this question.
+            # A drug name or trial acronym alone is not an executable search.
+            schema = deepcopy(_PLAN_SCHEMA)
+            needs_schema = schema["properties"]["evidence_needs"]
+            needs_schema.update(minItems=1, maxItems=4)
+            fields = needs_schema["items"]["properties"]
+            fields["first_query"]["enum"] = self._trial_queries(runtime.ctx)
+            fields["preferred_tool"]["enum"] = ["pubmed_search", "europepmc_search"]
+            prompt += "\nChoose from the following scoped literature searches:\n" + "\n".join(fields["first_query"]["enum"])
+        data = session.generate_json(prompt, schema, max_tokens=1000)
         needs = []
-        for item in (data.get("evidence_needs") or [])[:7]:
+        plan_items = data.get("evidence_needs")
+        if not isinstance(plan_items, list):
+            raise ModelOutputInvalid("plan evidence_needs was not an array")
+        for item in plan_items[:7]:
             if not isinstance(item, dict):
                 continue
             category = str(item.get("category") or "")
             tool = str(item.get("preferred_tool") or "")
-            first_query = _clip(item.get("first_query"), 200)
+            first_query = _clip(item.get("first_query"), 300 if runtime.ctx.trial else 200)
             if category not in PURPOSES or tool not in runtime.registry:
                 continue
-            if first_query in runtime.registry or any(n["first_query"].casefold() == first_query.casefold() for n in needs):
+            trial = runtime.ctx.trial
+            if trial and tool in {"pubmed_search", "europepmc_search"} and not trial.matches(first_query, runtime.ctx.compounds):
+                continue
+            if not first_query or first_query in runtime.registry or any(n["first_query"].casefold() == first_query.casefold() for n in needs):
                 continue  # a tool name or a repeat is not a query
             needs.append({"category": category, "why": _clip(item.get("why"), 200),
-                          "first_query": _clip(item.get("first_query"), 200), "preferred_tool": tool})
+                          "first_query": first_query, "preferred_tool": tool})
         if not needs:
             raise ModelOutputInvalid("plan contained no valid evidence needs")
-        return {"objective": _clip(data.get("objective"), 300), "evidence_needs": needs, "source": "chemllm"}
+        plan = {"objective": _clip(data.get("objective"), 300), "evidence_needs": needs, "source": "chemllm"}
+        if runtime.ctx.trial:
+            plan["query_choices"] = self._trial_queries(runtime.ctx)
+        return plan
 
     @staticmethod
-    def _deterministic_plan(ctx: QueryContext) -> dict[str, Any]:
-        needs = [{"category": "baseline", "why": "verify requested compound identity and baseline literature",
-                  "first_query": ctx.compounds[0] if ctx.compounds else ctx.question[:80], "preferred_tool": "pubchem_identity_lookup"}]
-        if ctx.modification:
-            needs.append({"category": "modification", "why": "direct evidence on the proposed modification",
-                          "first_query": f"{ctx.parent or ''} {ctx.modification}".strip(), "preferred_tool": "pubmed_search"})
-        if ctx.endpoints:
-            needs.append({"category": "endpoint", "why": "evidence for the requested endpoint",
-                          "first_query": " ".join(ctx.endpoints[:1]), "preferred_tool": "europepmc_search"})
-        needs.append({"category": "contradictory", "why": "look for contradictory findings",
-                      "first_query": f"{ctx.compounds[0] if ctx.compounds else ''} no effect", "preferred_tool": "pubmed_search"})
+    def _trial_queries(ctx: QueryContext) -> list[str]:
+        query = ctx.trial.search(ctx.compounds[0])
+        choices = [query, query + ' AND ("randomly assigned" OR "randomly allocated")',
+                   query + _COUNTER_TERMS]
+        return [choice for choice in choices if len(choice) <= 300]
+
+    @classmethod
+    def _deterministic_plan(cls, ctx: QueryContext) -> dict[str, Any]:
+        needs = [{"category": "baseline", "why": "verify requested compound identity",
+                  "first_query": compound, "preferred_tool": "pubchem_identity_lookup"}
+                 for compound in ctx.compounds[:2]]
+        components, purpose = cls._search_components(ctx)
+        query = " AND ".join(components)
+        if query:
+            for tool in ("pubmed_search", "europepmc_search"):
+                needs.append({"category": purpose, "why": "search for the requested relationship",
+                              "first_query": query, "preferred_tool": tool})
+            if ctx.needs_contradictory_search:
+                needs.append({"category": "contradictory", "why": "look for contradictory findings",
+                              "first_query": query + _COUNTER_TERMS, "preferred_tool": "pubmed_search"})
         return {"objective": "deterministic fallback plan", "evidence_needs": needs, "source": "deterministic_fallback"}
 
     # ------------------------------------------------------------------ the tool loop
@@ -288,6 +351,7 @@ class ToolUsingResearchAgent:
         parts = [
             brief,
             f"Plan needs: {needs}",
+            "Tool parameters:\n" + "\n".join(f"{s.name}: {s.signature}" for s in runtime.registry.values()),
             f"Round {round_index} of {self.budgets.max_rounds}. Budget left: {runtime.budget_state()}.",
             "Tool calls so far:\n" + self._history_lines(runtime),
         ]
@@ -301,8 +365,11 @@ class ToolUsingResearchAgent:
             parts.append(f"Feedback on your previous action: {feedback}")
         parts.append(
             "Choose the next action: call exactly one approved tool with valid arguments, or finish if no further "
-            "search would help. Do not repeat earlier queries. Reply with JSON: "
-            '{"action":"call_tool"|"finish","tool":"<name>","arguments":{...},"reason":"..."}.'
+            "search would help. Do not repeat earlier queries. Return tool arguments in this same response; do not ask "
+            "for a second argument-generation step. Use only the selected tool's parameters. For finish, omit tool and arguments. "
+            'For literature searches include arguments.query with a real search string and arguments.purpose. '
+            'For identity lookups include arguments.compound with the requested compound name. '
+            'Include a short reason for the action.'
         )
         return "\n\n".join(parts)
 
@@ -321,10 +388,18 @@ class ToolUsingResearchAgent:
     def _run_round(self, session: Any, runtime: ToolRuntime, brief: str, plan: dict[str, Any], round_index: int,
                    gaps: list[str], log: _ModelLog) -> tuple[int, bool]:
         """Returns (executed tool calls this round, model_unusable)."""
-        schema = _action_schema(sorted(runtime.registry))
+        schema = _action_schema(runtime.registry)
+        if runtime.ctx.trial:
+            for branch in schema["oneOf"]:
+                args = branch["properties"].get("arguments", {}).get("properties", {})
+                if "query" in args:
+                    args["query"] = {**args["query"], "enum": self._trial_queries(runtime.ctx)}
         feedback, executed, invalid_streak, model_failures = "", 0, 0, 0
         outcomes: list[ToolOutcome] = []
         for _step in range(self.budgets.max_steps_per_round):
+            if log.invalid_actions >= self.budgets.max_invalid_actions:
+                log.stop_reason = log.stop_reason or "run_invalid_action_budget"
+                return executed, True
             if runtime.exhausted():
                 log.stop_reason = log.stop_reason or "budget_exhausted"
                 break
@@ -335,19 +410,15 @@ class ToolUsingResearchAgent:
                                          self._recent_digests(runtime, outcomes), log.recommended_searches)
             try:
                 log.calls += 1
-                action = session.generate_json(prompt, schema, max_tokens=160)
-                if action.get("action") == "call_tool":
-                    spec = runtime.registry.get(str(action.get("tool") or ""))
-                    if spec is not None:
-                        log.calls += 1
-                        action["arguments"] = session.generate_json(
-                            f"{brief}\n\nYou chose the tool '{spec.name}' ({spec.description}). Parameters: {spec.signature}.\n"
-                            f"Reason: {_clip(action.get('reason'), 200)}\nTool calls so far:\n{self._history_lines(runtime, 6)}\n"
-                            + (f"Gaps to search for: {'; '.join(gaps[:3])}\n" if gaps else "")
-                            + "Give ONLY the arguments for this tool as a JSON object. Use a new, focused query that was not used before.",
-                            _arguments_schema(spec.args_model), max_tokens=220)
+                if self.on_activity:
+                    self.on_activity("selecting a retrieval tool")
+                action = session.generate_json(prompt, schema, max_tokens=320)
             except (OllamaError, ModelOutputInvalid, ValueError) as exc:
+                log.schema_validation_failures += 1
                 log.fail("action", exc)
+                if runtime.ctx.trial and isinstance(exc, ModelOutputInvalid):
+                    log.stop_reason = "invalid_trial_search_action"
+                    return executed, True
                 model_failures += 1
                 feedback = "Your last reply was unusable; answer with one valid JSON object."
                 if type(exc).__name__ in _MODEL_UNAVAILABLE or model_failures >= 2:
@@ -355,19 +426,34 @@ class ToolUsingResearchAgent:
                 continue
             model_failures = 0
             if action.get("action") == "finish":
+                log.valid_model_actions += 1
                 log.stop_reason = "model_finished"
                 break
             outcome = runtime.execute(str(action.get("tool") or ""), action.get("arguments") or {}, round_index=round_index)
             outcomes.append(outcome)
-            if outcome.status in {"REJECTED", "DUPLICATE_SUPPRESSED", "BUDGET_EXHAUSTED"}:
+            if outcome.status in {"REJECTED", "DUPLICATE_SUPPRESSED", "BUDGET_EXHAUSTED", "CIRCUIT_OPEN"}:
                 log.invalid_actions += 1
+                if outcome.status == "DUPLICATE_SUPPRESSED":
+                    log.duplicate_actions += 1
+                if outcome.status in {"REJECTED", "DUPLICATE_SUPPRESSED"}:
+                    log.invalid_model_actions += 1
                 invalid_streak += 1
                 feedback = f"{outcome.status}: {outcome.message}"
+                if outcome.error == "TRIAL_SCOPE_MISSING":
+                    log.stop_reason = "trial_scope_missing"
+                    return executed, True
+                if (outcome.error == "INVALID_ARGUMENTS" and outcome.tool in {"pubmed_search", "europepmc_search"}
+                        and not outcome.arguments.get("query")):
+                    # Do not send the same failed action three times. A validated
+                    # plan can still be used by the audited controller below.
+                    log.stop_reason = "missing_literature_query"
+                    return executed, True
                 if invalid_streak >= self.budgets.max_invalid_actions:
                     log.stop_reason = "too_many_invalid_actions"
                     break
                 continue
             invalid_streak = 0
+            log.valid_model_actions += 1
             executed += 1
             feedback = f"{outcome.tool} -> {outcome.status}: {outcome.message[:200]}"
             if outcome.new_record_ids:
@@ -384,8 +470,15 @@ class ToolUsingResearchAgent:
                 break
             batch = pending[start:start + size]
             ids = {r.record_id for r in batch}
+            def excerpt(record: SourceRecord) -> str:
+                if runtime.ctx.trial:
+                    finding = runtime.ctx.trial.finding(record.title, record.content, runtime.ctx.compounds)
+                    if finding:
+                        return finding
+                return _clip(record.content, 650)
+
             listing = "\n\n".join(
-                f"record_id: {r.record_id}\nprovider: {r.provider}\ntitle: {_clip(r.title, 160)}\ntext: {_clip(r.content, 650)}"
+                f"record_id: {r.record_id}\nprovider: {r.provider}\ntitle: {_clip(r.title, 160)}\ntext: {excerpt(r)}"
                 for r in batch)
             prompt = (
                 f"{brief}\n\nAssess ONLY these retrieved records against the research question. For each give its record_id exactly "
@@ -397,12 +490,17 @@ class ToolUsingResearchAgent:
             try:
                 log.calls += 1
                 log.assessment_batches += 1
+                if self.on_activity:
+                    self.on_activity("screening retrieved records")
                 data = session.generate_json(prompt, _ASSESS_SCHEMA, max_tokens=900)
             except (OllamaError, ModelOutputInvalid, ValueError) as exc:
                 log.fail("assessment", exc)
+                log.schema_validation_failures += 1
                 if type(exc).__name__ in _MODEL_UNAVAILABLE:
                     return False
-                continue
+                # Deterministic relevance and coverage remain available; do not
+                # spend another large model call after malformed structured output.
+                return False
             for item in data.get("assessments") or []:
                 record_id = str(item.get("record_id") or "") if isinstance(item, dict) else ""
                 relevance = str(item.get("relevance") or "") if isinstance(item, dict) else ""
@@ -423,32 +521,121 @@ class ToolUsingResearchAgent:
         return True
 
     # ------------------------------------------------------------------ deterministic fallback / safety net
-    def _fallback_calls(self, runtime: ToolRuntime, initiated_by: str = "deterministic_fallback") -> int:
+    @staticmethod
+    def _planned_search(ctx: QueryContext, plan: Mapping[str, Any]) -> tuple[str, dict[str, str]] | None:
+        """Recover one scoped model search, never execute arbitrary plan instructions."""
+        if plan.get("source") != "chemllm" or not ctx.compounds:
+            return None
+        for need in plan.get("evidence_needs", []):
+            tool, query = need["preferred_tool"], need["first_query"]
+            if tool not in {"pubmed_search", "europepmc_search"} or need["category"] == "contradictory":
+                continue
+            if not re.fullmatch(r'[\w ()",.\-]{3,200}', query) or query.count('"') % 2 or query.count("(") != query.count(")"):
+                continue
+            words = set(re.findall(r"[\w-]+", query.casefold()))
+            if not all(any(re.search(rf"(?<!\w){re.escape(alias)}(?!\w)", query, re.I)
+                           for alias in ctx.aliases.get(c, (c,))) for c in ctx.compounds):
+                continue
+            if any(word in SURFACE_TO_CANONICAL and word not in ctx.all_requested_names()
+                   and word not in ctx.question.casefold() for word in words):
+                continue
+            focus = ctx.targets or ctx.endpoints
+            if ctx.trial and not ctx.trial.matches(query, ctx.compounds):
+                continue
+            if focus and not any(term.rstrip("s").casefold() in query.casefold() for term in focus):
+                continue
+            if not (words - {"and", "or", "not"} - ctx.all_requested_names()):
+                continue
+            return tool, {"query": query, "purpose": need["category"]}
+        return None
+
+    @staticmethod
+    def _search_components(ctx: QueryContext) -> tuple[list[str], str]:
+        """Use the same question-specific terms in the plan and provider calls."""
+        if ctx.trial:
+            return [ctx.trial.search(ctx.compounds[0])], "comparative"
+        parent = ctx.parent or (ctx.compounds[0] if ctx.compounds else "")
+        endpoint = ctx.endpoints[0] if ctx.endpoints else ""
+        # Keep the compound and the requested relation together in *both*
+        # primary searches. A counter-search must never be the only search.
+        components = [search_group([c]) for c in ctx.compounds[:3]]
+        purpose = "comparative" if len(components) > 1 else "direct"
+        if ctx.modification:
+            mod_terms = '("fluorination" OR "fluorinated" OR "fluoro" OR "fluorine")' if "fluor" in ctx.modification.casefold() \
+                else f'("{ctx.modification}")'
+            components.append(mod_terms)
+            purpose = "modification"
+        if ctx.targets:
+            components.extend(target_group(term) for term in ctx.targets[:2])
+            if not ctx.modification:
+                purpose = "mechanism"
+        if endpoint and endpoint not in ctx.targets:
+            components.append(search_group([endpoint]))
+        if ctx.excipients:
+            components.append(search_group(ctx.excipients[:2]))
+        if len(components) == 1 and parent:
+            if mechanism_question(ctx.question):
+                components.append(search_group(["mechanism of action", "molecular mechanism", "pharmacodynamics"]))
+                purpose = "mechanism"
+            else:
+                # Retain topic words even for a novel outcome missing from the lexicon.
+                words = re.findall(r"\b[a-z][a-z0-9-]{2,}\b", ctx.question.casefold())
+                ignored = ctx.all_requested_names() | {"what", "does", "has", "with", "the", "for", "and", "how",
+                          "can", "could", "affect", "effects", "effect", "would", "drug", "why", "did", "are"}
+                components.extend(search_group([w]) for w in list(dict.fromkeys(w for w in words if w not in ignored))[:3])
+        if ctx.experimental_context:
+            context = search_group(ctx.experimental_context[:2])
+            if context not in components:
+                components.append(context)
+        # Leave room for the negative terms within the 300-character tool
+        # limit. Reduce optional qualifiers as whole phrases, never cut a quote.
+        while len(components) > max(1, len(ctx.compounds)) and len(" AND ".join(components)) > 300 - len(_COUNTER_TERMS):
+            components.pop()
+        return components, purpose
+
+    def _fallback_calls(self, runtime: ToolRuntime, initiated_by: str = "deterministic_fallback",
+                        *, plan: Mapping[str, Any] | None = None) -> int:
         ctx = runtime.ctx
         calls: list[tuple[str, dict[str, Any]]] = []
         for compound in ctx.compounds[:2]:
             calls.append(("pubchem_identity_lookup", {"compound": compound, "role": "requested"}))
         parent = ctx.parent or (ctx.compounds[0] if ctx.compounds else "")
         endpoint = ctx.endpoints[0] if ctx.endpoints else ""
-        if ctx.modification:
-            mod_terms = '("fluorination" OR "fluorinated" OR "fluoro" OR "fluorine")' if "fluor" in ctx.modification.casefold() \
-                else f'("{ctx.modification}")'
-            base = f'"{parent}" AND {mod_terms}' if parent else mod_terms
-            calls.append(("pubmed_search", {"query": base + (f' AND "{endpoint}"' if endpoint else ""), "purpose": "modification"}))
-            calls.append(("europepmc_search", {"query": base, "purpose": "modification"}))
-        if parent and endpoint:
+        planned = self._planned_search(ctx, plan or {})
+        if planned:
+            calls.append(planned)
+        components, purpose = self._search_components(ctx)
+        query = " AND ".join(components)
+        primary_query = ""
+        if query:
+            for tool in ("pubmed_search", "europepmc_search"):
+                calls.append((tool, {"query": query, "purpose": purpose}))
+        if ctx.trial:
+            primary_query = query + ' AND ("randomly assigned" OR "randomly allocated")'
+            if len(primary_query) <= 300:
+                calls.append(("pubmed_search", {"query": primary_query, "purpose": "direct"}))
+        if ctx.needs_excipient or ctx.needs_label:
+            for compound in ctx.compounds[:2]:
+                calls.append(("dailymed_label", {"compound": compound, "role": "requested"}))
+        if ctx.needs_excipient and ctx.excipients:
+            calls.append(("fda_iid_lookup", {"terms": list(ctx.excipients[:5])}))
+        if query and ctx.needs_contradictory_search:
+            calls.append(("pubmed_search", {"query": query + _COUNTER_TERMS,
+                                            "purpose": "contradictory"}))
+        if parent and endpoint and (ctx.modification or len(ctx.compounds) > 1):
             calls.append(("pubmed_search", {"query": f'"{parent}" AND "{endpoint}"', "purpose": "baseline"}))
-        if parent:
-            calls.append(("pubmed_search", {"query": f'"{parent}" AND ("no effect" OR "did not" OR "no significant")', "purpose": "contradictory"}))
-        if len(ctx.compounds) >= 2:
-            a, b = ctx.compounds[:2]
-            calls.append(("pubmed_search", {"query": f'"{a}" AND "{b}"', "purpose": "comparative"}))
+        if ctx.modification and len(ctx.compounds) == 1 and endpoint and len(components) > 2:
+            calls.append(("europepmc_search", {"query": " AND ".join(components[:2]), "purpose": "modification"}))
         executed = 0
         for tool, arguments in calls:
             if runtime.hard_exhausted():
                 break
+            if (ctx.trial and arguments.get("purpose") == "direct" and arguments.get("query") == primary_query
+                    and any(r.relevance_category == "EXACT_DIRECT_EVIDENCE" for r in runtime.records.values())):
+                continue
             outcome = runtime.execute(tool, arguments, initiated_by=initiated_by)
-            if outcome.status in {"TIMEOUT", "ERROR"} and not runtime.hard_exhausted():
+            if runtime.retryable_connection_failure(outcome) and not runtime.hard_exhausted():
+                time.sleep(0.25)  # one bounded backoff before the existing transient retry
                 outcome = runtime.execute(tool, arguments, initiated_by=initiated_by)  # one retry of a transient provider failure
             executed += int(outcome.executed)
         return executed
@@ -485,7 +672,6 @@ class ToolUsingResearchAgent:
         run_id = runtime.run_id
         runtime.reclassify()
         records = runtime.final_records()
-        report = runtime.coverage_report()
         ranked_all = self._rank(records, ctx)
         kept = [r for r in ranked_all if r.relevance_category != "IRRELEVANT_EVIDENCE"]
         irrelevant_count = len(ranked_all) - len(kept)
@@ -494,6 +680,15 @@ class ToolUsingResearchAgent:
         # mention-only records are background: their keyword-derived stance is discarded.
         ranked = [r if r.relevance_category in {"EXACT_DIRECT_EVIDENCE", "CLOSELY_RELATED_EXPERIMENTAL_EVIDENCE"}
                   or r.stance == "neutral" else replace(r, stance="neutral") for r in ranked]
+        # Search purpose describes the query, not what a paper established.
+        ranked = [replace(r, evidence_tier="direct_hypothesis")
+                  if r.relevance_category == "EXACT_DIRECT_EVIDENCE" else
+                  replace(r, evidence_tier="related_work") if r.evidence_tier == "direct_hypothesis" else r
+                  for r in ranked]
+        report = evaluate_coverage(
+            ranked, ctx, identity=runtime.identity, searches_done=runtime.searches_done,
+            graph_fallback_triggered=runtime.coverage_report().coverage.graph_fallback_triggered,
+        )
 
         compounds_map: dict[str, dict[str, Any]] = {}
         toxicity: list[ToxicityContext] = []
@@ -549,7 +744,18 @@ class ToolUsingResearchAgent:
             agent1_model={
                 "configured_model": self.llm.model, "prompt_template_version": AGENT1_PROMPT_VERSION,
                 "tool_registry_version": TOOL_REGISTRY_VERSION, "plan_source": log.plan_source,
+                "plan_succeeded": bool(plan),
+                "action_loop_succeeded": log.valid_model_actions > 0,
+                "successful_model_tool_action_count": log.valid_model_actions,
+                "successful_provider_tool_action_count": sum(1 for item in history if item.get("status") in {"SUCCESS", "OK"}),
+                "deterministic_fallback_action_count": sum(1 for item in history if item.get("initiated_by") == "deterministic_fallback" and item.get("status") in {"SUCCESS", "OK"}),
+                "invalid_action_reasons": [str(item.get("error") or item.get("message") or item.get("status"))
+                                           for item in history if item.get("status") in {"REJECTED", "DUPLICATE_SUPPRESSED"}],
                 "model_calls": log.calls, "model_failures": log.failures, "invalid_actions": log.invalid_actions,
+                "valid_model_actions": log.valid_model_actions,
+                "invalid_model_actions": log.invalid_model_actions,
+                "schema_validation_failures": log.schema_validation_failures,
+                "duplicate_actions": log.duplicate_actions,
                 "assessment_batches": log.assessment_batches, "assessments_accepted": log.assessments_accepted,
                 "assessments_rejected": log.assessments_rejected, "stop_reason": log.stop_reason,
                 "model_recommended_searches": list(log.recommended_searches),
@@ -557,7 +763,21 @@ class ToolUsingResearchAgent:
                 "budgets": {k: getattr(self.budgets, k) for k in self.budgets.__dataclass_fields__},
                 "budget_used": {"tool_calls": runtime.tool_calls_executed, "provider_requests": runtime.provider_requests,
                                 "duplicates_suppressed": runtime.duplicate_attempts, "elapsed_ms": elapsed_ms},
+                "provider_circuit_status": dict(runtime.provider_circuit_status),
+                "model_call_metrics": list(log.model_call_metrics),
+                "model_api_wall_ms": sum(int(x.get("wall_ms") or 0) for x in log.model_call_metrics),
+                "ollama_reported_total_ms": sum(int(x.get("ollama_total_ms") or 0) for x in log.model_call_metrics),
+                "ollama_reported_load_ms": sum(int(x.get("ollama_load_ms") or 0) for x in log.model_call_metrics),
+                "ollama_reported_prompt_eval_ms": sum(int(x.get("ollama_prompt_eval_ms") or 0) for x in log.model_call_metrics),
+                "ollama_reported_eval_ms": sum(int(x.get("ollama_eval_ms") or 0) for x in log.model_call_metrics),
+                "provider_network_elapsed_ms": sum(o.elapsed_ms for o in runtime.history if o.executed and o.provider),
+                "estimated_orchestration_overhead_ms": max(0, elapsed_ms
+                    - sum(int(x.get("wall_ms") or 0) for x in log.model_call_metrics)
+                    - sum(o.elapsed_ms for o in runtime.history if o.executed and o.provider)),
                 "sufficiency_decided_by": "python_coverage_controller",
+                "model_generated_tool_actions": sum(1 for o in runtime.history if o.initiated_by == "model"),
+                "deterministic_tool_actions": sum(1 for o in runtime.history if o.initiated_by != "model"),
+                "fallback_used": any(o.initiated_by != "model" for o in runtime.history),
             },
             contradictions=list(report.contradictions),
             missing_evidence=list(report.gaps),
@@ -587,6 +807,7 @@ class ToolUsingResearchAgent:
             enable_kg=self.enable_kg,
             **({"clock": self._clock} if self._clock is not None else {}),
         )
+        runtime.on_activity = self.on_activity
         session = self.llm.session("agent1_retrieval", AGENT1_SYSTEM_PROMPT)
         log = _ModelLog(model=self.llm.model)
         brief = self._brief(question, research_query)
@@ -624,17 +845,21 @@ class ToolUsingResearchAgent:
         if not model_calls_executed:
             mode = "DETERMINISTIC_FALLBACK"
             log.stop_reason = log.stop_reason or "model_selected_no_tool_calls"
-            self._fallback_calls(runtime)
+            self._fallback_calls(runtime, plan=plan)
             runtime.reclassify()
-        elif runtime.coverage_report().coverage.sufficiency_status != "SUFFICIENT" and not runtime.hard_exhausted():
+        elif (runtime.coverage_report().coverage.sufficiency_status != "SUFFICIENT"
+              or not {"pubmed", "europepmc"}.issubset(runtime.source_status)) and not runtime.hard_exhausted():
             # The model stalled or stopped with required evidence categories still uncovered. Python runs the
             # standard searches for those gaps; every such call is labelled as controller-initiated.
-            if self._fallback_calls(runtime, initiated_by="coverage_controller"):
+            if self._fallback_calls(runtime, initiated_by="coverage_controller", plan=plan):
                 mode = "CHEMLLM_TOOL_LOOP_PYTHON_GAP_FILL"
                 log.stop_reason = (log.stop_reason + "; " if log.stop_reason else "") + "python_gap_fill"
             runtime.reclassify()
         self._identity_safety_net(runtime)
+        if self.on_activity:
+            self.on_activity("ranking and checking coverage")
         runtime.reclassify()
         elapsed_ms = round((time.perf_counter() - started) * 1000)
+        log.model_call_metrics = list(getattr(session, "call_metrics", []))
         return self._build_result(question, research_query, ctx, runtime, plan, log, mode,
                                   top_k or self.top_k, elapsed_ms, workflow, intent_type, router_extraction)

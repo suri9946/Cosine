@@ -30,17 +30,10 @@ from ui.sources import render_sources_page
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 
-@st.cache_resource(show_spinner="Initializing COSIN Scientific Knowledge Index...")
-def get_system_orchestrator(top_k: int = 5):
-    """Instantiate orchestrator and load the local research corpus once."""
-    from agents.orchestrator import ResearchOrchestrator
-    orchestrator = ResearchOrchestrator(top_k=top_k)
-    orchestrator.retriever.load_documents()
-    return orchestrator
-
-
 def init_session_state() -> None:
     """Initialize application session state keys."""
+    if st.session_state.pop("open_history", False):
+        st.session_state["nav_page"] = "New Research"
     if "stage_states" not in st.session_state:
         st.session_state["stage_states"] = {
             "agent0": {"status": "WAITING", "timing_ms": 0, "details": {}},
@@ -93,6 +86,8 @@ def render_sidebar() -> str:
 
         nav_options = [
             "New Research",
+            "Saved Experiment Replay",
+            "Results Dashboard",
             "Research History",
             "Scientific Sources",
             "System Status",
@@ -102,14 +97,17 @@ def render_sidebar() -> str:
         choice = st.radio(
             "Navigation",
             options=nav_options,
-            index=nav_options.index(st.session_state["nav_page"]) if st.session_state["nav_page"] in nav_options else 0,
+            key="nav_page",
             label_visibility="collapsed",
         )
-        st.session_state["nav_page"] = choice
 
         st.divider()
 
-        run = st.session_state.get("current_run")
+        if choice not in {"Saved Experiment Replay", "Scientific Sources"}:
+            st.session_state.pop("replay_run", None)
+        run = st.session_state.get("replay_run") or st.session_state.get("current_run")
+        if choice == "Saved Experiment Replay":
+            run = None
         if run:
             comp = _run_attr(run, "compound_name") or "Unresolved"
             cid = _run_attr(run, "compound_cid") or "N/A"
@@ -154,8 +152,10 @@ def render_settings_page() -> None:
     col1, col2 = st.columns(2)
     with col1:
         st.markdown("#### Retrieval & Model Configuration")
-        top_k = st.slider("Top-K Evidence Candidates (Agent 1)", min_value=3, max_value=10, value=5, step=1)
-        st.caption("Number of high-relevance chunks retrieved by dense + BM25 reciprocal-rank fusion.")
+        st.session_state["retrieval_limit"] = st.slider(
+            "Top-K Evidence Candidates (Agent 1)", min_value=3, max_value=10,
+            value=st.session_state.get("retrieval_limit", 5), step=1)
+        st.caption("Maximum records retained for the next investigation, ranked by relevance category, provider and query overlap.")
 
         st.text_input("Chemistry Model Target", value="ChemLLM-7B-Chat-GGUF:Q4_K_M", disabled=True)
         st.text_input("Quality Review Model Target", value="llama3.2:3b", disabled=True)
@@ -255,6 +255,7 @@ def render_new_research_page() -> None:
             return
 
         st.session_state["is_running"] = True
+        st.session_state["current_run"] = None
         reset_stage_states()
 
         tracker_placeholder.empty()
@@ -262,8 +263,11 @@ def render_new_research_page() -> None:
             render_progress_tracker(st.session_state["stage_states"])
 
         try:
-            with st.status("🔬 Executing Four Scientific Stages...", expanded=True) as status_box:
-                st.write("Initializing scientific knowledge index...")
+            with st.status("Starting research…", expanded=True) as status_box:
+                clock = st.empty()
+                def show_elapsed(stage, elapsed, stage_elapsed, remaining):
+                    clock.info(f"{stage.title()} · {stage_elapsed:.0f} s in this stage · "
+                               f"{elapsed:.0f} s total · up to {remaining:.0f} s before timeout")
 
                 # Define real-time progress callback
                 def on_stage_progress(stage: str, status: str, details: Any = None):
@@ -281,7 +285,7 @@ def render_new_research_page() -> None:
                             st.write(f"🧭 **Stage 0 Complete:** Routed to Workflow **{wf}** (Compound: `{comp or 'unspecified'}`).")
                     elif stage == "agent1":
                         if status == "running":
-                            st.write("🔍 **Stage 1 (Retrieval Orchestrator):** Querying PubChem, DailyMed, PubMed & Europe PMC...")
+                            st.write("🔍 **Stage 1 (Retrieval Orchestrator)** Selecting sources and retrieving records…")
                         elif status == "completed":
                             cnt = details.get("candidates_count", 0) if details else 0
                             t_ms = details.get("timing_ms", 0) if details else 0
@@ -317,19 +321,29 @@ def render_new_research_page() -> None:
                     with tracker_placeholder.container():
                         render_progress_tracker(st.session_state["stage_states"])
 
-                orchestrator = get_system_orchestrator()
-                run_result = orchestrator.run(question.strip(), on_progress=on_stage_progress)
+                from ui.execution import run_interactive
+                run_result = run_interactive(question.strip(), on_stage_progress, show_elapsed,
+                                             top_k=st.session_state.get("retrieval_limit", 5))
+                clock.empty()
                 st.session_state["current_run"] = run_result
+                failed = run_result.get("technical_execution_failure")
                 status_box.update(
-                    label=f"✅ Research Analysis Complete — Final Verdict: {run_result.status}",
-                    state="complete",
-                    expanded=False,
+                    label=f"Execution status — {run_result['status']}",
+                    state="error" if failed else "complete",
+                    expanded=bool(failed),
                 )
 
         except Exception as exc:
-            st.error(f"Research execution encountered an unhandled exception: {type(exc).__name__}: {str(exc)}")
+            for state in st.session_state["stage_states"].values():
+                if state["status"].lower() == "running":
+                    state.update(status="failed", details={"error": type(exc).__name__})
+            st.error(f"Research stopped ({type(exc).__name__}). No new answer was approved.")
         finally:
             st.session_state["is_running"] = False
+            if not st.session_state.get("current_run"):
+                for state in st.session_state["stage_states"].values():
+                    if state["status"].lower() == "running":
+                        state.update(status="failed", details={"error": "Execution interrupted"})
 
         # Render final results
         tracker_placeholder.empty()
@@ -358,7 +372,30 @@ def render_new_research_page() -> None:
 def on_select_historical_run(run_data: dict[str, Any]) -> None:
     """Callback to switch view and inspect a historical run."""
     st.session_state["current_run"] = run_data
-    st.session_state["nav_page"] = "New Research"
+    reset_stage_states()
+    states = st.session_state["stage_states"]
+    for state in states.values():
+        state["status"] = "NOT_RECORDED"
+    for item in run_data.get("execution_path") or []:
+        if not isinstance(item, dict) or item.get("stage") not in states:
+            continue
+        stage = item["stage"]
+        details = {k: v for k, v in {"message": item.get("reason"), "error": item.get("error")}.items() if v}
+        if stage == "agent0":
+            details.update({key: run_data.get(key) for key in ("workflow", "compound_name", "intent_type", "router_result")})
+        elif stage == "agent1":
+            details.update(evidence=run_data.get("evidence") or [], source_status=run_data.get("source_status"),
+                           provider_timings=run_data.get("provider_timings") or [])
+        elif stage == "agent2":
+            details.update(claims=(run_data.get("interpretation") or {}).get("claims") or [])
+        elif stage == "agent3":
+            details.update(verification=run_data.get("verification") or {})
+        elif stage == "agent4":
+            details.update(final_status=run_data.get("status"), judgment=run_data.get("judgment") or {})
+        states[stage].update(status=item.get("status") or "NOT_RECORDED",
+                             timing_ms=(run_data.get("stage_timings_ms") or {}).get(stage, 0),
+                             details=details)
+    st.session_state["open_history"] = True
     st.rerun()
 
 
@@ -369,10 +406,16 @@ def main() -> None:
 
     if nav_page == "New Research":
         render_new_research_page()
+    elif nav_page == "Saved Experiment Replay":
+        from ui.saved_replay import render_saved_replay
+        render_saved_replay()
+    elif nav_page == "Results Dashboard":
+        from ui.results_dashboard import render_results_dashboard
+        render_results_dashboard()
     elif nav_page == "Research History":
         render_research_history_page(on_select_run=on_select_historical_run)
     elif nav_page == "Scientific Sources":
-        render_sources_page(st.session_state.get("current_run"))
+        render_sources_page(st.session_state.get("replay_run") or st.session_state.get("current_run"))
     elif nav_page == "System Status":
         render_system_status_page()
     elif nav_page == "Settings":

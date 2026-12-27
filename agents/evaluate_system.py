@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -12,14 +13,15 @@ from agents.knowledge_agent import KnowledgeAgent
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "data" / "evaluation" / "paracetamol_system_cases.json"
-OUTPUT = ROOT / "data" / "processed" / "system_retrieval_evaluation.json"
+HISTORICAL_OUTPUT = ROOT / "data" / "processed" / "system_retrieval_evaluation.json"
+OUTPUT_ROOT = ROOT / "data" / "processed" / "evaluations" / "system"
 
 
 def evaluate_retrieval(agent: KnowledgeAgent | None = None, *, write_output: bool = True) -> dict[str, Any]:
     dataset = json.loads(DATASET.read_text(encoding="utf-8"))
     agent = agent or KnowledgeAgent()
-    if agent.bm25 is None:
-        agent.load_documents()
+    # KnowledgeAgent is provider-backed; it has no local BM25 index. The
+    # load_documents compatibility method is intentionally a no-op.
     evaluated: list[dict[str, Any]] = []
     for case in dataset["cases"]:
         results = agent.search(case["question"], top_k=5)
@@ -65,8 +67,11 @@ def evaluate_retrieval(agent: KnowledgeAgent | None = None, *, write_output: boo
         "cases": evaluated,
     }
     if write_output:
-        OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-        OUTPUT.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        output = OUTPUT_ROOT / f"system_retrieval_evaluation_{stamp}_{uuid.uuid4().hex[:8]}.json"
+        report["output_path"] = str(output)
+        output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report
 
 

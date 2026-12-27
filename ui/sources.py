@@ -18,8 +18,10 @@ def _val(obj: Any, key: str, default: Any = None) -> Any:
 
 def render_sources_page(current_run: Any = None) -> None:
     """Render dynamic SourceRecord items and adapter status for the active run."""
-    st.markdown("### Live Scientific Sources & Provenance")
-    st.caption("Normalized multi-source records retrieved dynamically from PubChem, DailyMed, PubMed, Europe PMC, and FDA IID.")
+    st.markdown("### Scientific Sources & Provenance")
+    if current_run:
+        st.caption(f"Recorded sources · {_val(current_run, 'request_id', 'ID unavailable')}")
+        st.write(_val(current_run, "question", "Question unavailable"))
 
     if not current_run:
         st.info("No active research run selected. Submit a query in **New Research** or open a run from **Research History** to inspect its retrieved sources.")

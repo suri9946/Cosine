@@ -76,12 +76,14 @@ class ScriptedSession:
     def __init__(self, llm):
         self.llm = llm
         self.prompts = []
+        self.schemas = []
 
     def generate_json(self, prompt, schema, **kwargs):
         props = set(schema.get("properties", {}))
         kind = "plan" if "evidence_needs" in props else "assess" if "assessments" in props else \
             "action" if "action" in props else "arguments"
         self.prompts.append((kind, prompt))
+        self.schemas.append((kind, schema))
         if kind == "arguments":
             pending = self.llm.pending_arguments
             self.llm.pending_arguments = {}
@@ -96,7 +98,7 @@ class ScriptedSession:
         if isinstance(item, Exception):
             raise item
         item = item(prompt) if callable(item) else item
-        if kind == "action" and isinstance(item, dict) and "arguments" in item:
+        if kind == "action" and isinstance(item, dict) and "arguments" in item and "arguments" not in props:
             self.llm.pending_arguments = item["arguments"]
             item = {k: v for k, v in item.items() if k != "arguments"}
         return item
@@ -224,6 +226,46 @@ class ProviderBehaviour(unittest.TestCase):
         runtime, _ = make_runtime(FakeConnectors(pubmed=flaky))
         self.assertEqual(runtime.execute("pubmed_search", {"query": "aspirin fluorine"}).status, "ERROR")
         self.assertEqual(runtime.execute("pubmed_search", {"query": "aspirin fluorine"}).status, "OK")
+
+    def test_circuit_opens_after_repeated_connection_failures_without_caching_error(self):
+        def down(q):
+            raise ConnectionError("provider connection refused")
+        connectors = FakeConnectors(pubmed=down)
+        runtime, _ = make_runtime(connectors)
+        first = runtime.execute("pubmed_search", {"query": "aspirin fluorine study"})
+        second = runtime.execute("pubmed_search", {"query": "aspirin anti-inflammatory study"})
+        blocked = runtime.execute("pubmed_search", {"query": "aspirin mechanism study"})
+        self.assertEqual((first.status, second.status, blocked.status), ("ERROR", "ERROR", "CIRCUIT_OPEN"))
+        self.assertEqual(len([call for call in connectors.calls if call[0] == "pubmed"]), 2)
+        self.assertEqual(runtime.provider_requests, 2)
+        self.assertEqual(runtime.provider_circuit_status["pubmed"], "OPEN")
+        self.assertEqual(runtime.source_status["pubmed"], "ERROR")
+
+    def test_non_connection_error_does_not_open_provider_circuit(self):
+        state = {"calls": 0}
+        def malformed_once(query):
+            state["calls"] += 1
+            if state["calls"] == 1:
+                raise ValueError("invalid provider response")
+            return []
+        runtime, _ = make_runtime(FakeConnectors(pubmed=malformed_once))
+        first = runtime.execute("pubmed_search", {"query": "aspirin fluorine study"})
+        second = runtime.execute("pubmed_search", {"query": "aspirin anti-inflammatory study"})
+        self.assertEqual((first.status, second.status), ("ERROR", "EMPTY"))
+        self.assertEqual(runtime.provider_circuit_status["pubmed"], "CLOSED")
+        self.assertEqual(state["calls"], 2)
+
+    def test_only_connection_failures_are_eligible_for_bounded_retry(self):
+        def connection_error(q):
+            raise ConnectionError("down")
+        def invalid_response(q):
+            raise ValueError("bad json")
+        connection_runtime, _ = make_runtime(FakeConnectors(pubmed=connection_error))
+        connection_outcome = connection_runtime.execute("pubmed_search", {"query": "aspirin fluorine study"})
+        self.assertTrue(connection_runtime.retryable_connection_failure(connection_outcome))
+        response_runtime, _ = make_runtime(FakeConnectors(pubmed=invalid_response))
+        invalid_response = response_runtime.execute("pubmed_search", {"query": "aspirin fluorine study"})
+        self.assertFalse(response_runtime.retryable_connection_failure(invalid_response))
 
     def test_timeout_is_reported_and_bounded(self):
         def slow(q):
@@ -513,6 +555,8 @@ class ToolUsingAgentLoop(unittest.TestCase):
         model_calls = [c for c in history if c["initiated_by"] == "model"]
         self.assertEqual(model_calls[0]["status"], "OK")
         self.assertEqual({c["status"] for c in model_calls[1:]}, {"DUPLICATE_SUPPRESSED"})
+        successful = sum(c["status"] == "OK" for c in result.evidence_package.tool_call_history)
+        self.assertEqual(result.evidence_package.agent1_model["successful_provider_tool_action_count"], successful)
         self.assertEqual(sum(1 for c in self.conn.calls if c == ("pubmed", "aspirin fluorination anti-inflammatory")), 1)
 
     def test_hallucinated_record_ids_in_assessments_are_rejected(self):
@@ -586,6 +630,41 @@ class ToolUsingAgentLoop(unittest.TestCase):
 
 
 class PythonGapFill(unittest.TestCase):
+    def test_fallback_keeps_named_target_and_experimental_context_in_both_indexes(self):
+        question = "How does caffeine interact with adenosine receptors in mice?"
+        llm = ScriptedLLM(plan=[OllamaError("offline")], actions=[OllamaError("offline")])
+        conn = FakeConnectors()
+        result = run_agent(build_agent(llm, conn), query=question)
+        for provider in ("pubmed", "europepmc"):
+            self.assertTrue(any(name == provider and "adenosine receptor" in q and "mice" in q
+                                for name, q in conn.calls))
+        needs = result.evidence_package.retrieval_plan["evidence_needs"]
+        self.assertTrue(any("mice" in need["first_query"] and "adenosine receptor" in need["first_query"]
+                            for need in needs))
+
+    def test_missing_model_query_recovers_the_focused_plan_and_both_indexes(self):
+        question = "Does caffeine block adenosine receptors?"
+        query = "caffeine AND adenosine receptors"
+        plan = {"objective":question,"evidence_needs":[{"category":"direct","first_query":query,
+                 "why":"named receptor","preferred_tool":"pubmed_search"}]}
+        llm = ScriptedLLM(plan=[plan], actions=[call("pubmed_search")] * 3)
+        conn = FakeConnectors(lookup=lambda name: {"found":False})
+        result = run_agent(build_agent(llm, conn), query=question)
+        pkg = result.evidence_package
+        self.assertEqual(pkg.agent1_model["invalid_model_actions"], 1)
+        self.assertEqual(pkg.agent1_model["successful_model_tool_action_count"], 0)
+        self.assertIn(("pubmed", query), conn.calls)
+        self.assertTrue(any(tool == "europepmc" and "adenosine receptor" in terms for tool, terms in conn.calls))
+        self.assertTrue(all("adenosine receptor" in terms for tool, terms in conn.calls if "no effect" in terms))
+        self.assertFalse(any(tool == "fda_iid" for tool, _ in conn.calls))
+
+    def test_fallback_routes_explicit_excipient_to_label_and_iid(self):
+        llm = ScriptedLLM(plan=[OllamaError("offline")], actions=[OllamaError("offline")])
+        conn = FakeConnectors()
+        run_agent(build_agent(llm, conn), query="Does adding lactose as an excipient to aspirin tablets improve dissolution?")
+        self.assertIn(("dailymed", "aspirin"), conn.calls)
+        self.assertTrue(any(name == "fda_iid" and "lactose" in terms for name, terms in conn.calls))
+
     def test_stalled_model_gets_python_gap_fill_labelled_as_controller(self):
         same = call("pubmed_search", query="aspirin")
         llm = ScriptedLLM(plan=[PLAN], actions=[same, same, same, same, same])
@@ -713,13 +792,14 @@ class LiveRegressions(unittest.TestCase):
                 record = next(iter(runtime.records.values()))
                 self.assertEqual(record.relevance_category, "EXACT_DIRECT_EVIDENCE")
 
-    def test_arguments_are_requested_against_the_chosen_tools_own_schema(self):
+    def test_action_returns_arguments_in_one_schema_checked_response(self):
         llm = ScriptedLLM(plan=[PLAN], actions=[call("pubmed_search", query="aspirin fluorination")])
         agent = build_agent(llm, FakeConnectors(pubmed=search_map({"fluor": [DIRECT]})))
         run_agent(agent)
-        schema = llm.sessions[0].last_argument_schema
-        self.assertEqual(set(schema["properties"]), {"query", "max_results", "purpose"})  # no 'start', 'pmids', 'compound'
-        self.assertEqual(schema["required"], ["query"])
+        schema = next(schema for kind, schema in llm.sessions[0].schemas if kind == "action")
+        self.assertIn("arguments", schema["properties"])
+        self.assertEqual(schema["properties"]["arguments"]["properties"]["query"]["type"], "string")
+        self.assertNotIn("arguments", [kind for kind, _ in llm.sessions[0].prompts])
 
     def test_plan_that_returns_tool_names_as_queries_is_rejected(self):
         bad = {"objective": "o", "evidence_needs": [

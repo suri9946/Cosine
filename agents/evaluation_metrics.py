@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from collections import Counter
 from math import log2, sqrt
-from typing import Sequence
+import re
+from typing import Any, Sequence
 
 
 def wilson_interval(successes: int, trials: int, *, z: float = 1.959963984540054) -> tuple[float, float] | None:
@@ -128,4 +129,127 @@ def abstention_metrics(
         "abstention_accuracy": correct_abstentions / len(abstain_cases) if abstain_cases else None,
         "correct_abstentions": correct_abstentions,
         "gold_abstention_cases": len(abstain_cases),
+    }
+
+
+def operational_outcome_metrics(
+    *,
+    expected_abstention: Sequence[bool] | None,
+    predicted_abstention: Sequence[bool],
+    answered: Sequence[bool],
+    technical_failure: Sequence[bool],
+) -> dict[str, object]:
+    """Score execution behavior with explicit, separately reported denominators.
+
+    Abstention recall is conditioned on gold cases marked as requiring abstention;
+    over-abstention is conditioned on gold cases marked as answerable. Coverage is
+    the fraction of selected predictions containing a non-empty answer. Technical
+    failure rate is the fraction of selected executions with a recorded stage error.
+    """
+    n = len(predicted_abstention)
+    attempts = len(answered)
+    if len(technical_failure) != attempts:
+        raise ValueError("answer and technical-failure sequences must have equal length")
+    if expected_abstention is not None and len(expected_abstention) != n:
+        raise ValueError("gold abstention labels must match predictions")
+    gold_yes = [i for i, value in enumerate(expected_abstention or ()) if value is True]
+    gold_no = [i for i, value in enumerate(expected_abstention or ()) if value is False]
+    appropriate_hits = sum(bool(predicted_abstention[i]) for i in gold_yes)
+    over_abstentions = sum(bool(predicted_abstention[i]) for i in gold_no)
+    return {
+        "appropriate_abstention_recall": {
+            "status": "EVALUABLE" if expected_abstention is not None and gold_yes else "NOT_EVALUABLE",
+            "value": appropriate_hits / len(gold_yes) if gold_yes else None,
+            "numerator": appropriate_hits, "denominator": len(gold_yes),
+            "denominator_definition": "cases with expected_abstention_appropriate=true",
+        },
+        "over_abstention_rate": {
+            "status": "EVALUABLE" if expected_abstention is not None and gold_no else "NOT_EVALUABLE",
+            "value": over_abstentions / len(gold_no) if gold_no else None,
+            "numerator": over_abstentions, "denominator": len(gold_no),
+            "denominator_definition": "cases with expected_abstention_appropriate=false",
+        },
+        "answer_coverage": {
+            "status": "EVALUABLE" if attempts else "NOT_EVALUABLE",
+            "value": sum(bool(value) for value in answered) / attempts if attempts else None,
+            "numerator": sum(bool(value) for value in answered), "denominator": attempts,
+            "denominator_definition": "all selected execution attempts",
+        },
+        "technical_failure_rate": {
+            "status": "EVALUABLE" if attempts else "NOT_EVALUABLE",
+            "value": sum(bool(value) for value in technical_failure) / attempts if attempts else None,
+            "numerator": sum(bool(value) for value in technical_failure), "denominator": attempts,
+            "denominator_definition": "all selected execution attempts",
+        },
+    }
+
+
+def false_administrative_approval_metrics(
+    gold: Sequence[str] | None,
+    predicted: Sequence[str],
+    *,
+    approved_decisions: Sequence[str] = ("APPROVED", "APPROVED_WITH_LIMITATIONS"),
+) -> dict[str, object]:
+    """False approval among explicitly labeled, non-approved administrative cases."""
+    if gold is None:
+        return {"status": "NOT_EVALUABLE", "reason": "administrative decision labels are unannotated"}
+    if len(gold) != len(predicted):
+        raise ValueError("gold and predicted sequences must have equal length")
+    approved = set(approved_decisions)
+    eligible = [i for i, value in enumerate(gold) if value not in approved and value != "NOT_EVALUABLE"]
+    false_approvals = sum(1 for i in eligible if predicted[i] in approved)
+    return {
+        "status": "EVALUABLE" if eligible else "NOT_EVALUABLE",
+        "false_administrative_approval_rate": false_approvals / len(eligible) if eligible else None,
+        "false_administrative_approvals": false_approvals,
+        "gold_non_approved_administrative_cases": len(eligible),
+        "denominator_definition": "expert-labeled cases whose expected administrative decision is an explicit non-approved disposition (excluding NOT_EVALUABLE)",
+    }
+
+
+def operational_answer_metrics(
+    *,
+    question: str,
+    answer: str,
+    compound_formula: str | None,
+    evidence_retrieved: bool,
+    evidence_relevant: bool | None,
+    technical_failure: bool,
+    scientific_abstention: bool,
+    answer_approved: bool,
+) -> dict[str, Any]:
+    """Separate response presence, objective information checks, and human judgments.
+
+    Molecular-formula questions have a narrow structured-field check. Other
+    scientific question-answer correctness remains NOT_EVALUABLE unless a
+    future task-specific objective validator is defined.
+    """
+    generated = bool(str(answer or "").strip())
+    low_question = (question or "").casefold()
+    if "molecular formula" in low_question or "chemical formula" in low_question:
+        formula = str(compound_formula or "").strip()
+        present = bool(formula and re.search(rf"(?<![A-Za-z0-9]){re.escape(formula)}(?![A-Za-z0-9])", answer or "", re.I))
+        requested = {"value": present, "status": "OBJECTIVELY_CHECKED",
+                     "reason": "Requested molecular formula must exist in the retrieved structured identity field and response."}
+        answered = {"value": present, "status": "OBJECTIVELY_CHECKED"}
+    elif not generated:
+        requested = {"value": False, "status": "NO_RESPONSE"}
+        answered = {"value": False, "status": "NO_RESPONSE"}
+    else:
+        requested = {"value": None, "status": "NOT_EVALUABLE",
+                     "reason": "No objective task-specific validator is defined for this question."}
+        answered = {"value": None, "status": "NOT_EVALUABLE",
+                    "reason": "Scientific question completion requires human or validated task-specific review."}
+    return {
+        "response_generated": {"value": generated, "status": "DESCRIPTIVE"},
+        "requested_information_present": requested,
+        "question_answered": answered,
+        "evidence_retrieved": {"value": bool(evidence_retrieved), "status": "DESCRIPTIVE"},
+        "evidence_relevant": {
+            "value": evidence_relevant,
+            "status": "OBJECTIVELY_CHECKED" if evidence_relevant is not None else "NOT_EVALUABLE",
+        },
+        "technical_failure": {"value": bool(technical_failure), "status": "DESCRIPTIVE"},
+        "scientific_abstention": {"value": bool(scientific_abstention), "status": "DESCRIPTIVE"},
+        "answer_approved": {"value": bool(answer_approved), "status": "DESCRIPTIVE"},
     }

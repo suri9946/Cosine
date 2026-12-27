@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 import uuid
 from dataclasses import asdict, dataclass, field, fields, is_dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 from agents.agent0_router import ROUTER_VERSION, WORKFLOW_A, route_query
 from agents.agent1_research_agent import AGENT1_PROMPT_VERSION, ToolUsingResearchAgent
@@ -18,6 +19,7 @@ from agents.contracts import Agent3Input, Agent4Input
 from agents.chemistry_pharmacology_agent import AGENT2_PROMPT_VERSION, ChemistryPharmacologyAgent, InterpretationResult
 from agents.judge_agent import JUDGE_PROMPT_VERSION, JudgeAgent, RS_METHOD_VERSION
 from agents.knowledge_agent import KnowledgeAgent
+from agents.retrieval.question_focus import FOCUSED_LOOKUPS, format_lookup
 from agents.literature_verification_agent import LiteratureVerificationAgent
 from agents.model_runtime import ChemLLMRuntime, SerializedOllamaClient
 from agents.retrieval.source_record import (
@@ -52,6 +54,34 @@ def _config_value(value: Any, name: str, default: Any = None) -> Any:
     """Keep experiment metadata JSON-safe when tests inject dynamic mocks."""
     candidate = getattr(value, name, default)
     return candidate if isinstance(candidate, (str, int, float, bool)) or candidate is None else default
+
+
+def _has_provider_failure(source_status: Any, verification: Any) -> bool:
+    """Return whether an attempted provider operation failed technically.
+
+    Empty/no-match results remain non-failures. Provider errors are audited
+    separately from the scientific abstention and can coexist with it.
+    """
+    normalized_status = _plain(source_status)
+    if isinstance(normalized_status, dict) and any(
+        str(value).upper() in {"ERROR", "TIMEOUT", "FAILED"}
+        for value in normalized_status.values()
+    ):
+        return True
+
+    def has_error_map(value: Any) -> bool:
+        normalized = _plain(value)
+        if isinstance(normalized, dict):
+            for key, item in normalized.items():
+                if key == "provider_errors" and isinstance(item, dict) and item:
+                    return True
+                if has_error_map(item):
+                    return True
+        elif isinstance(normalized, list):
+            return any(has_error_map(item) for item in normalized)
+        return False
+
+    return has_error_map(verification)
 
 
 @dataclass(frozen=True)
@@ -102,11 +132,22 @@ class ResearchRun:
     verification_coverage: dict[str, Any] = field(default_factory=dict)
     evidence_gaps: list[str] = field(default_factory=list)
     experiment_config: dict[str, Any] = field(default_factory=dict)
+    final_execution_status: str | None = None
+    actual_answer_approved: bool = False
+    abstained: bool = False
+    technical_execution_failure: bool = False
+    execution_diagnostics: dict[str, Any] = field(default_factory=dict)
 
 
-def _format_workflow_a_answer(compound_name: str, compound_data: dict[str, Any], dailymed_data: dict[str, Any]) -> str:
+def _format_workflow_a_answer(compound_name: str, compound_data: dict[str, Any], dailymed_data: dict[str, Any],
+                              question: str = "") -> str:
     """Format a concise, source-grounded Research Assistant summary without Ollama."""
     lines: list[str] = []
+    if re.search(r"\b(?:molecular|chemical) formula\b", question, re.I):
+        formula = compound_data.get("molecular_formula")
+        if compound_data.get("found") and formula:
+            return f"**{compound_name.title()}** · molecular formula **{formula}** (PubChem CID {compound_data.get('cid')})."
+        return "The requested formula was unavailable in this run. Check the PubChem retrieval status."
     if compound_data.get("found"):
         lines.append(
             f"**{compound_name.title()}** (PubChem CID {compound_data.get('cid')}): "
@@ -118,9 +159,21 @@ def _format_workflow_a_answer(compound_name: str, compound_data: dict[str, Any],
             lines.append(f"IUPAC Name: {compound_data['iupac_name']}.")
         pharm = compound_data.get("pharmacology_notes") or []
         if pharm:
-            lines.append("Pharmacology Summary: " + " ".join(pharm[:2]))
+            complete = [sentence for note in pharm for sentence in re.split(r"(?<=\.)\s+", str(note))
+                        if sentence.endswith(".") and not sentence.endswith("...") and len(sentence) <= 450]
+            if complete:
+                lines.append("PubChem pharmacology excerpt — " + complete[0])
+        if question and not re.search(r"\b(?:label|dailyMed|indications?|warnings?|ingredients?|safety|dosage)\b", question, re.I):
+            return "\n\n".join(lines)
     else:
-        lines.append(f"No PubChem compound record was found for '{compound_name or 'the requested query'}'.")
+        pubchem_status = str(compound_data.get("status") or "UNAVAILABLE").upper()
+        if pubchem_status == "NOT_FOUND":
+            lines.append(f"No PubChem compound record was found for '{compound_name or 'the requested query'}'.")
+        else:
+            lines.append(
+                f"PubChem lookup did not complete successfully ({pubchem_status}) for "
+                f"'{compound_name or 'the requested query'}'; no absence conclusion can be drawn."
+            )
 
     dm_status = dailymed_data.get("label_status", "UNAVAILABLE")
     if dm_status == "AVAILABLE":
@@ -235,10 +288,79 @@ class ResearchOrchestrator:
 
         def finish(run: ResearchRun) -> ResearchRun:
             timings["total"] = round((time.perf_counter() - run_started) * 1000)
+            final_status = run.final_execution_status or run.status
+            answer_approved = bool(
+                final_status in {"APPROVED", "APPROVED_WITH_LIMITATIONS"}
+                and run.answer.strip() and not run.stage_errors
+            )
+            provider_technical_failure = _has_provider_failure(run.source_status, run.verification)
+            package = run.evidence_package if isinstance(run.evidence_package, Mapping) else {}
+            agent1 = package.get("agent1_model") if isinstance(package.get("agent1_model"), Mapping) else {}
+            agent2_raw = getattr(run.interpretation, "raw_response", None)
+            agent2_diag = agent2_raw.get("agent2_generation_diagnostics", {}) if isinstance(agent2_raw, Mapping) else {}
+            agent2_attempts = list(agent2_diag.get("attempts", [])) if isinstance(agent2_diag, Mapping) else []
+            agent4_raw = getattr(run.judgment, "raw_response", None)
+            agent4_invalid = bool(
+                getattr(run.judgment, "reasons", None)
+                and any("invalid" in str(reason).casefold() or "remained invalid" in str(reason).casefold()
+                        for reason in getattr(run.judgment, "reasons", []))
+            )
+            structured_failure = bool(
+            agent1.get("invalid_model_actions")
+            or agent1.get("schema_validation_failures")
+                or any(str(item.get("validation", "")).upper() in {"INVALID_JSON", "TRUNCATED", "PARTIAL_INVALID", "CONTRACT_INVALID"}
+                       for item in agent2_attempts if isinstance(item, Mapping))
+                or bool(agent2_diag.get("failure_reason"))
+                or agent4_invalid
+            )
+            model_inference_failure = bool(
+            agent1.get("model_failures")
+                or any(str(item.get("error") or item.get("status") or "").upper() in {"ERROR", "FAILED", "INFERENCE_FAILED"}
+                       for item in agent2_attempts if isinstance(item, Mapping))
+                or any(key in run.stage_errors for key in ("agent1", "agent2", "agent4"))
+            )
+            judge_truncated = (isinstance(agent4_raw, Mapping)
+                               and agent4_raw.get("done_reason") in {"length", "max_tokens"})
+            retrieval_truncated = any(
+                item.get("done_reason") in {"length", "max_tokens"}
+                for item in agent1.get("model_call_metrics") or [] if isinstance(item, Mapping)
+            )
+            output_truncated = judge_truncated or retrieval_truncated or bool(any(
+                str(item.get("validation", "")).upper() == "TRUNCATED"
+                or str(item.get("done_reason", "")).casefold() in {"length", "max_tokens"}
+                for item in agent2_attempts if isinstance(item, Mapping)
+            ))
+            deterministic_fallback = bool(
+                (run.judgment is not None and getattr(run.judgment, "model", None) is None)
+                or agent1.get("fallback_used")
+                or agent2_diag.get("fallback_used")
+            )
+            scientific_insufficiency = str(run.scientific_verdict or "").upper() in {
+                "INSUFFICIENT_EVIDENCE", "NOT_EVALUABLE", "VERIFICATION_UNAVAILABLE",
+            }
+            execution_diagnostics = {
+                "pipeline_completed": not bool(run.stage_errors),
+                "provider_failure": provider_technical_failure,
+                "model_inference_failure": model_inference_failure,
+                "structured_output_failure": structured_failure,
+                "output_truncated": output_truncated,
+                "retrieval_output_truncated": retrieval_truncated,
+                "judge_output_truncated": judge_truncated,
+                "deterministic_fallback_used": deterministic_fallback,
+                "degraded_execution": bool(structured_failure or model_inference_failure or deterministic_fallback or provider_technical_failure),
+                "scientific_insufficiency": scientific_insufficiency,
+                "answer_approved": answer_approved,
+            }
+            technical_failure = bool(run.stage_errors) or provider_technical_failure or model_inference_failure or structured_failure or output_truncated
             return self._audit(replace(
                 run,
                 stage_timings_ms=dict(timings),
                 experiment_config=dict(self.experiment_config),
+                final_execution_status=final_status,
+                actual_answer_approved=answer_approved,
+                abstained=final_status in {"ABSTAIN", "PARTIAL", "NEEDS_MORE_EVIDENCE"},
+                technical_execution_failure=technical_failure,
+                execution_diagnostics=execution_diagnostics,
             ))
 
         def notify(stage: str, status: str, details: Any = None) -> None:
@@ -283,7 +405,7 @@ class ResearchOrchestrator:
 
         errors: dict[str, str] = {}
         error_details: dict[str, Any] = {}
-        workflow_mode = "factual" if router_res.workflow == WORKFLOW_A else "hypothesis"
+        workflow_mode = "factual" if router_res.workflow == WORKFLOW_A else "investigation"
         execution_path: list[dict[str, Any]] = [
             {"stage": "agent0", "status": "completed", "workflow": router_res.workflow},
             {"stage": "routing", "status": "validated", "selected_mode": workflow_mode},
@@ -342,6 +464,9 @@ class ResearchOrchestrator:
                         "content": rec.content,
                         "compound_name": rec.compound_name,
                         "pmid": rec.pmid,
+                        "doi": rec.doi,
+                        "metadata": dict(rec.metadata),
+                        "run_id": request_id,
                         "pmc_id": rec.pmc_id,
                         "pubchem_cid": rec.pubchem_cid,
                         "spl_setid": rec.spl_setid,
@@ -353,6 +478,8 @@ class ResearchOrchestrator:
                         "relevance_category": getattr(rec, "relevance_category", "INDIRECT_MECHANISTIC_EVIDENCE"),
                         "stance": getattr(rec, "stance", "neutral"),
                         "experimental_model": getattr(rec, "experimental_model", ""),
+                        "study_type": getattr(rec, "study_type", ""),
+                        "species": getattr(rec, "species", ""),
                         "abstract_available": rec.metadata.get("abstract_available"),
                     }
                     for idx, rec in enumerate(retrieval_res.source_records, start=1)
@@ -471,10 +598,18 @@ class ResearchOrchestrator:
             for stage in ("agent2", "agent3", "agent4"):
                 notify(stage, "skipped", {"message": "Workflow A does not invoke scientific hypothesis agents."})
                 execution_path.append({"stage": stage, "status": "skipped", "reason": "workflow_a"})
-            answer_a = _format_workflow_a_answer(
-                common_kwargs["compound_name"], compound_data, dailymed_data
-            )
-            status_a = "COMPLETED" if (compound_data.get("found") or evidence) else "NEEDS_MORE_EVIDENCE"
+            if router_res.intent_type in FOCUSED_LOOKUPS:
+                answer_a, found = format_lookup(router_res.research_query, evidence)
+                status_a = "COMPLETED" if found else "NEEDS_MORE_EVIDENCE"
+            else:
+                answer_a = _format_workflow_a_answer(
+                    common_kwargs["compound_name"], compound_data, dailymed_data, question
+                )
+                status_a = "COMPLETED" if (compound_data.get("found") or evidence) else "NEEDS_MORE_EVIDENCE"
+            if re.search(r"\b(?:molecular|chemical) formula\b", question, re.I) and not (
+                compound_data.get("found") and compound_data.get("molecular_formula")
+            ):
+                status_a = "NEEDS_MORE_EVIDENCE"
             return finish(ResearchRun(
                 request_id, question, status_a, answer_a, assessment, evidence,
                 None, None, None, errors, None, **common_kwargs,
@@ -698,7 +833,7 @@ class ResearchOrchestrator:
                 interpretation, verification, None, errors, None,
                 score_breakdown=unavailable_score_breakdown,
                 scientific_verdict="NOT_EVALUABLE",
-                administrative_decision=final_state,
+                administrative_decision="NOT_EVALUABLE",
                 relevance_score_status="NOT_EVALUABLE",
                 decision_score_status="NOT_EVALUABLE",
                 evidence_gaps=[reason],
@@ -812,7 +947,9 @@ class ResearchOrchestrator:
             "timing_ms": timings["agent4"],
         })
         result = ResearchRun(
-            request_id, question, final_status, judgment.answer, assessment, evidence,
+            request_id, question, final_status,
+            judgment.answer if final_status in {"APPROVED", "APPROVED_WITH_LIMITATIONS"} else "",
+            assessment, evidence,
             interpretation, verification, judgment, errors, None,
             evidence_validation_score=getattr(judgment, "evidence_validation_score", None),
             answer_relevance_score=getattr(judgment, "answer_relevance_score", None),
@@ -821,7 +958,7 @@ class ResearchOrchestrator:
             decision_score=getattr(judgment, "decision_score", None),
             score_breakdown=getattr(judgment, "score_breakdown", None),
             scientific_verdict=getattr(judgment, "scientific_verdict", None),
-            administrative_decision=final_status,
+            administrative_decision=getattr(judgment, "administrative_decision", None) or judgment.status,
             relevance_score_status=getattr(judgment, "relevance_score_status", None),
             decision_score_status=getattr(judgment, "decision_score_status", None),
             rs_components=[_plain(item) for item in (getattr(judgment, "rs_components", []) or [])],

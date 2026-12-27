@@ -4,10 +4,12 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from agents.orchestrator import ResearchOrchestrator
+from agents.orchestrator import ResearchOrchestrator, _format_workflow_a_answer
 from agents.chemistry_pharmacology_agent import Agent2OutputInvalid, ChemistryPharmacologyAgent
 from agents.judge_agent import JudgeAgent
+from agents.knowledge_agent import KnowledgeAgent
 from agents.ollama_client import JUDGE_MODEL
+from agents.retrieval.source_record import EvidencePackage
 
 AUDIT_DIR = Path(__file__).resolve().parents[1] / "data" / "processed" / "orchestrator_test"
 
@@ -17,6 +19,20 @@ CLAIM = {"claim_id": "a2-1", "text": "Claim.", "claim_type": "finding", "evidenc
 
 
 class OrchestratorTests(unittest.TestCase):
+    def test_workflow_a_does_not_report_provider_error_as_compound_absence(self):
+        error_answer = _format_workflow_a_answer(
+            "paracetamol", {"found": False, "status": "ERROR"},
+            {"label_status": "ERROR", "message": "DailyMed request failed: ProxyError"},
+        )
+        not_found_answer = _format_workflow_a_answer(
+            "paracetamol", {"found": False, "status": "NOT_FOUND"},
+            {"label_status": "EMPTY_RESULTS", "message": "No label matched."},
+        )
+        self.assertIn("lookup did not complete successfully (ERROR)", error_answer)
+        self.assertIn("no absence conclusion can be drawn", error_answer)
+        self.assertNotIn("No PubChem compound record was found", error_answer)
+        self.assertIn("No PubChem compound record was found", not_found_answer)
+
     def test_experiment_seed_is_applied_to_all_local_model_clients(self):
         orchestrator = ResearchOrchestrator(random_seed=20261209)
         self.assertEqual(orchestrator.llm.client.seed, 20261209)
@@ -78,6 +94,68 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(agent4_input.evidence_package.run_id, result.request_id)
         self.assertEqual(agent4_input.agent3_findings.run_id, result.request_id)
 
+    def test_supported_verdict_with_needs_more_evidence_is_not_approved(self):
+        orchestrator, _, _, _, judge = self.setup_pipeline(AUDIT_DIR)
+        judge.evaluate.return_value = SimpleNamespace(
+            status="NEEDS_MORE_EVIDENCE", administrative_decision="NEEDS_MORE_EVIDENCE",
+            scientific_verdict="SUPPORTED", answer="Claim.",
+        )
+        result = orchestrator.run("question")
+        self.assertEqual(result.scientific_verdict, "SUPPORTED")
+        self.assertEqual(result.administrative_decision, "NEEDS_MORE_EVIDENCE")
+        self.assertEqual(result.final_execution_status, "NEEDS_MORE_EVIDENCE")
+        self.assertFalse(result.actual_answer_approved)
+        self.assertTrue(result.abstained)
+        self.assertFalse(result.technical_execution_failure)
+        payload = json.loads(Path(result.audit_path).read_text(encoding="utf-8"))
+        self.assertEqual(payload["scientific_verdict"], "SUPPORTED")
+        self.assertEqual(payload["administrative_decision"], "NEEDS_MORE_EVIDENCE")
+        self.assertFalse(payload["actual_answer_approved"])
+
+    def test_provider_failure_can_coexist_with_safe_scientific_abstention(self):
+        retriever = KnowledgeAgent()
+        def retrieval(question, **kwargs):
+            return SimpleNamespace(
+                compound_data={}, dailymed_data={"label_status": "SKIPPED"},
+                source_status={"pubmed": "ERROR"}, provider_timings=[], source_records=[], graph_data={},
+                evidence_package=EvidencePackage(
+                    original_hypothesis=question, router_extraction={}, compounds={}, run_id=kwargs["run_id"],
+                ),
+            )
+        retriever.retrieve_hypothesis = Mock(side_effect=retrieval)
+        retriever.assess_evidence = Mock(return_value={"status": "INSUFFICIENT_EVIDENCE"})
+        interpreter = Mock()
+        interpreter.interpret.return_value = SimpleNamespace(status="COMPLETED", claims=[], structured_summary={})
+        verifier = Mock()
+        verifier.verify.side_effect = lambda agent3_input, **kwargs: {
+            "status": "UNAVAILABLE", "run_id": agent3_input.run_id,
+            "original_hypothesis_search": {"status": "UNAVAILABLE", "provider_errors": {"PubMed": "ProxyError"}},
+            "counter_evidence_searches": [], "claims": [],
+        }
+        judge = Mock()
+        orchestrator = ResearchOrchestrator(retriever, interpreter, verifier, judge, audit_dir=AUDIT_DIR)
+
+        result = orchestrator.run("Ibuprofen inhibits prostaglandin synthesis via COX-2.")
+
+        self.assertEqual(result.status, "ABSTAIN")
+        self.assertTrue(result.abstained)
+        self.assertEqual(result.scientific_verdict, "NOT_EVALUABLE")
+        self.assertEqual(result.administrative_decision, "NOT_EVALUABLE")
+        self.assertEqual(result.source_status["pubmed"], "ERROR")
+        self.assertTrue(result.technical_execution_failure)
+        self.assertFalse(result.actual_answer_approved)
+        judge.evaluate.assert_not_called()
+        payload = json.loads(Path(result.audit_path).read_text(encoding="utf-8"))
+        self.assertTrue(payload["technical_execution_failure"])
+        self.assertTrue(payload["abstained"])
+        self.assertEqual(payload["scientific_verdict"], "NOT_EVALUABLE")
+
+    def test_empty_provider_result_is_not_a_technical_failure(self):
+        from agents.orchestrator import _has_provider_failure
+        self.assertFalse(_has_provider_failure({"pubmed": "EMPTY_RESULTS"}, {
+            "status": "INSUFFICIENT_EVIDENCE", "provider_errors": {},
+        }))
+
     def test_mocked_full_flow_audits_search_paths_scoring_and_scientific_checks(self):
         retriever = Mock()
         retriever.search.return_value = [{"evidence_id": "ev-1", "provider": "PubMed", "text": "Aspirin experimental study reports a measured cyclooxygenase endpoint."}]
@@ -127,13 +205,13 @@ class OrchestratorTests(unittest.TestCase):
                 "rationale": "The cited study supports this mechanism.", "evidence_ids": ["ev-1"],
                 "evidence_relations": [{"evidence_id": "ev-1", "relation": "RELEVANT_SUPPORTING", "rationale": "Direct mechanism passage."}],
             }],
-            "rs_components": [{
-                "component_id": component, "value": 4, "evidence_ids": ["ev-1"],
+            "rs_components": {component: {
+                "value": 4, "evidence_ids": ["ev-1"],
                 "rationale": "Direct source details are present.", "assessment_status": "ASSESSED",
             } for component in (
                 "objective_endpoint", "compound_identity", "modification_combination", "target_pathway",
                 "model_species_conditions", "measured_outcome", "claim_finding_correspondence",
-            )],
+            )},
             "scientific_audit": [{
                 "audit_item": item, "expected": "Study detail required by query", "observed": "Reported source detail",
                 "evidence_ids": ["ev-1"], "rationale": "Compared with the original source.", "status": "PASS",
@@ -216,6 +294,10 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(result.status, "NEEDS_MORE_EVIDENCE")
         self.assertEqual(result.stage_errors["agent3"], "TimeoutError")
         self.assertEqual(result.verification["status"], "FAILED")
+        self.assertEqual(result.administrative_decision, "APPROVED")
+        self.assertEqual(result.final_execution_status, "NEEDS_MORE_EVIDENCE")
+        self.assertFalse(result.actual_answer_approved)
+        self.assertTrue(result.technical_execution_failure)
 
     def test_agent2_error_fails_closed(self):
         orchestrator, _, interpreter, verifier, judge = self.setup_pipeline(AUDIT_DIR)

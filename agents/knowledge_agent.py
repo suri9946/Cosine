@@ -22,13 +22,16 @@ import requests
 
 from agents.agent0_router import (
     FORMULATION_CUES,
+    INTENT_CLASS_LOOKUP,
     INTENT_FORMULATION_CHANGE,
     COMMON_KNOWN_DRUGS,
     KNOWN_SYNONYMS,
     RouterResult,
     WORKFLOW_A,
     extract_all_compounds,
+    route_query,
 )
+from agents.retrieval.question_focus import FOCUSED_LOOKUPS, lookup_query, rank_lookup
 from agents.knowledge_graph import KnowledgeGraphEngine
 from agents.literature_verification_agent import LiteratureVerificationAgent
 from agents.retrieval.dailymed_connector import dailymed_to_source_records, get_drug_label
@@ -211,7 +214,7 @@ class KnowledgeAgent:
         )
         if workflow == WORKFLOW_A:
             sources = ["pubchem", "dailymed"]
-            if "toxicity" in lowered or "adverse" in lowered or "safety" in lowered:
+            if intent_type in FOCUSED_LOOKUPS or "toxicity" in lowered or "adverse" in lowered or "safety" in lowered:
                 sources.extend(["pubmed", "europepmc"])
             if needs_fda_iid:
                 sources.append("fda_inactive")
@@ -427,29 +430,7 @@ class KnowledgeAgent:
             prov_w = provider_weights.get(rec.provider, 1.0)
             exp_bonus = 0.25 if rec.experimental_model else 0.0
             score = round(cat_w * prov_w * (0.4 + overlap + 0.25 * comp_hits + 0.20 * ep_hits + exp_bonus), 4)
-            scored.append(
-                SourceRecord(
-                    record_id=rec.record_id,
-                    provider=rec.provider,
-                    source_url=rec.source_url,
-                    title=rec.title,
-                    content=rec.content,
-                    compound_name=rec.compound_name,
-                    pmid=rec.pmid,
-                    pmc_id=rec.pmc_id,
-                    pubchem_cid=rec.pubchem_cid,
-                    spl_setid=rec.spl_setid,
-                    retrieved_at=rec.retrieved_at,
-                    content_hash=rec.content_hash,
-                    relevance_score=score,
-                    evidence_tier=rec.evidence_tier,
-                    evidence_directness=rec.evidence_directness,
-                    relevance_category=cat,
-                    stance=rec.stance,
-                    experimental_model=rec.experimental_model,
-                    metadata=rec.metadata,
-                )
-            )
+            scored.append(replace(rec, relevance_score=score, relevance_category=cat))
         scored.sort(key=lambda r: r.relevance_score, reverse=True)
         return scored
 
@@ -489,6 +470,8 @@ class KnowledgeAgent:
                             compound_name=compound_label,
                             pmid=rec.pmid or None,
                             pmc_id=rec.pmcid or None,
+                            doi=getattr(rec, "doi", None) or None,
+                            max_content_chars=12000,
                             evidence_tier=tier,
                             evidence_directness=directness,
                             stance=stance,
@@ -529,6 +512,8 @@ class KnowledgeAgent:
                             compound_name=compound_label,
                             pmid=rec.pmid or None,
                             pmc_id=rec.pmcid or None,
+                            doi=getattr(rec, "doi", None) or None,
+                            max_content_chars=12000,
                             evidence_tier=tier,
                             evidence_directness=directness,
                             stance=stance,
@@ -682,6 +667,9 @@ class KnowledgeAgent:
         targets_pathways = list(router_dict.get("targets_pathways") or [])
         excipients = list(router_dict.get("excipients") or [])
         proposed_mod = router_dict.get("proposed_modification")
+        focused = workflow == WORKFLOW_A and intent_type in FOCUSED_LOOKUPS
+        research_query = router_dict.get("research_query") or (route_query(question).research_query if focused else {})
+        factual_query = lookup_query(research_query) if focused else ""
 
         selected = self._select_sources(question, intent_type, workflow)
         use_pm = "pubmed" in selected
@@ -697,12 +685,15 @@ class KnowledgeAgent:
         primary_dailymed_data: dict[str, Any] = {"label_status": "SKIPPED", "drug_name": resolved_primary}
 
         issued_literature_queries: set[str] = set()
+        on_activity = getattr(self.research_agent, "on_activity", None)
 
         def fetch_literature_once(query: str, compound_label: str, *, tier: str) -> list[SourceRecord]:
             normalized_query = " ".join((query or "").casefold().split())
             if not normalized_query or normalized_query in issued_literature_queries:
                 return []
             issued_literature_queries.add(normalized_query)
+            if callable(on_activity):
+                on_activity("searching PubMed and Europe PMC")
             return self._fetch_literature(
                 query, compound_label, tier=tier, source_status=source_status,
                 adapter_errors=adapter_errors, use_pubmed=use_pm,
@@ -715,6 +706,8 @@ class KnowledgeAgent:
             dm_data = {"label_status": "SKIPPED", "drug_name": comp}
 
             if "pubchem" in selected:
+                if callable(on_activity):
+                    on_activity("checking PubChem")
                 try:
                     comp_data = self._profile_call(
                         provider_timings, provider="pubchem", operation="compound_identity_lookup",
@@ -723,6 +716,13 @@ class KnowledgeAgent:
                     if comp_data.get("found"):
                         source_status["pubchem"] = "AVAILABLE"
                         raw_records.extend(pubchem_to_source_records(comp_data))
+                        if intent_type == INTENT_CLASS_LOOKUP and comp_data.get("atc_classification"):
+                            raw_records.append(make_source_record(
+                                provider="pubchem", compound_name=comp, pubchem_cid=comp_data.get("cid"),
+                                source_url=str(comp_data.get("pubchem_url") or "") + "#section=ATC-Code",
+                                title=f"PubChem ATC classification for {comp}",
+                                content=" | ".join(comp_data["atc_classification"]),
+                                metadata={"section": "atc_classification"}, evidence_tier="factual_reference"))
                     else:
                         source_status["pubchem"] = str(comp_data.get("status") or "NOT_FOUND").upper()
                 except Exception as exc:
@@ -730,6 +730,8 @@ class KnowledgeAgent:
                     adapter_errors["pubchem"] = f"{type(exc).__name__}: {exc}"
 
             if "dailymed" in selected:
+                if callable(on_activity):
+                    on_activity("checking DailyMed")
                 try:
                     dm_data = self._profile_call(
                         provider_timings, provider="dailymed", operation="drug_label_lookup",
@@ -753,11 +755,13 @@ class KnowledgeAgent:
                 primary_compound_data = comp_data
                 primary_dailymed_data = dm_data
 
-        # Workflow A may use a focused factual literature query for safety facts;
+        # Workflow A can request literature for a scoped factual question;
         # it never enters the hypothesis tiers or graph fallback.
         if use_pm or use_epmc:
             if workflow == WORKFLOW_A:
-                if intent_type == "TOXICITY_LOOKUP" and resolved_primary:
+                if focused and factual_query:
+                    raw_records.extend(fetch_literature_once(factual_query, resolved_primary, tier="factual_reference"))
+                elif intent_type == "TOXICITY_LOOKUP" and resolved_primary:
                     raw_records.extend(fetch_literature_once(
                         f'"{resolved_primary}" AND (toxicity OR adverse OR safety)',
                         resolved_primary, tier="factual_reference",
@@ -797,9 +801,15 @@ class KnowledgeAgent:
 
         # TIER 4: Evidence-Gap Controller & NetworkX Knowledge-Graph-Guided Fallback
         kg = self._kg_engine or KnowledgeGraphEngine(load_seed=True)
+        examined_count = len(raw_records)
+        if focused:
+            raw_records = rank_lookup(raw_records, research_query)
         kg.ingest_source_records(raw_records, compounds)
-        pre_ranked = self._rank_records(self._deduplicate(raw_records), question, compounds, endpoints, proposed_mod, workflow)
-        pre_cov = self._evaluate_coverage(pre_ranked, compounds, endpoints, proposed_mod, graph_fallback_triggered=False)
+        if focused:
+            pre_cov = EvidenceCoverage()
+        else:
+            pre_ranked = self._rank_records(self._deduplicate(raw_records), question, compounds, endpoints, proposed_mod, workflow)
+            pre_cov = self._evaluate_coverage(pre_ranked, compounds, endpoints, proposed_mod, graph_fallback_triggered=False)
 
         graph_paths: list[list[str]] = []
         graph_edges = []
@@ -846,13 +856,23 @@ class KnowledgeAgent:
                     ))
 
         deduped = self._deduplicate(raw_records)
-        all_ranked = self._rank_records(deduped, question, compounds, endpoints, proposed_mod, workflow)
+        all_ranked = deduped if focused else self._rank_records(deduped, question, compounds, endpoints, proposed_mod, workflow)
         # Filter out IRRELEVANT_EVIDENCE from downstream context
         filtered_ranked = [r for r in all_ranked if r.relevance_category != "IRRELEVANT_EVIDENCE"]
         ranked = filtered_ranked[:limit]
         # Preserve the coverage gate result computed before KG and similar-work
         # retrieval so secondary records cannot retroactively imply direct adequacy.
         final_cov = replace(pre_cov, graph_fallback_triggered=kg_triggered)
+        if focused:
+            matches = [r for r in ranked if r.metadata["lookup_role"] in {"interaction", "classification"}]
+            final_cov = EvidenceCoverage(
+                compounds_covered=list(compounds) if ranked else [],
+                compounds_missing=[] if ranked else list(compounds),
+                sufficiency_status="SUFFICIENT" if matches else "PARTIAL" if ranked else "INSUFFICIENT",
+                requirement_status={intent_type: "PASSAGE_FOUND" if matches else "MISSING"},
+                missing_information=[] if matches else ["No explicit passage for the requested relationship."],
+                requirement_evidence=[{"evidence_id": r.record_id, "passage": r.metadata["lookup_passage"]} for r in matches],
+                controller_version="factual_passage_v1")
         if workflow == WORKFLOW_A:
             kg_fallback_status = "SKIPPED_WORKFLOW_A"
         elif not self.enable_kg_fallback and pre_cov.sufficiency_status != "SUFFICIENT":
@@ -983,6 +1003,9 @@ class KnowledgeAgent:
             run_id=run_id,
             study_compounds=study_compounds,
             kg_fallback_status=kg_fallback_status,
+            retrieval_plan={"intent": intent_type, "literature_query": factual_query,
+                            "selected_sources": selected, "source_records_examined": examined_count}
+            if focused else {},
         )
 
         result = RetrievalResult(
@@ -1073,4 +1096,6 @@ class KnowledgeAgent:
             coverage = package.coverage
             assessment["coverage_status"] = coverage.sufficiency_status
             assessment["coverage_controller"] = coverage.controller_version or "legacy"
+            if coverage.controller_version == "factual_passage_v1" and coverage.sufficiency_status != "SUFFICIENT":
+                assessment.update(status="INSUFFICIENT_EVIDENCE", reason="No explicit source passage answered the requested relationship.")
         return assessment

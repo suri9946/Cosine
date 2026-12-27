@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from unittest.mock import DEFAULT, Mock
 
 from agents.contracts import Agent4Input
-from agents.judge_agent import ClaimJudgment, JudgeAgent, RSComponentAssessment
+from agents.judge_agent import ClaimJudgment, JudgeAgent, JudgeOutputInvalid, RSComponentAssessment, compare_agent1_agent3
 from agents.ollama_client import JUDGE_MODEL, OllamaUnavailable
 from agents.retrieval.source_record import EvidencePackage, make_source_record
 
@@ -62,17 +62,20 @@ def response(outcome="SUPPORTED", evidence_ids=None, audit_status="PASS"):
         "claims": [{
             "claim_id": "a2-1", "scientific_outcome": outcome,
             "rationale": "The source relation supports this assessment.",
-            "evidence_ids": evidence_ids if evidence_ids is not None else ["ev-1"],
+            "evidence_ids": evidence_ids if evidence_ids is not None else (
+                ["ev-1", "a3-1"] if outcome == "MIXED_EVIDENCE" else
+                ["a3-1"] if outcome == "CONTRADICTED" else ["ev-1"]
+            ),
             "evidence_relations": relations,
         }],
-        "rs_components": [{
-            "component_id": component_id, "value": 4, "evidence_ids": ["ev-1"],
+        "rs_components": {component_id: {
+            "value": 4, "evidence_ids": ["ev-1"],
             "rationale": "The source provides relevant information for this component.",
             "assessment_status": "ASSESSED",
         } for component_id in (
             "objective_endpoint", "compound_identity", "modification_combination", "target_pathway",
             "model_species_conditions", "measured_outcome", "claim_finding_correspondence",
-        )],
+        )},
         "scientific_audit": audit_items,
         "answer": "A supported statement.",
     }
@@ -85,6 +88,81 @@ class JudgeTests(unittest.TestCase):
         if client.chat._mock_return_value is DEFAULT and not client.chat.side_effect:
             client.chat.return_value = SimpleNamespace(model=JUDGE_MODEL, content=json.dumps(response(outcome, audit_status=audit_status)), raw={"done": True})
         return JudgeAgent(client).evaluate("question", EVIDENCE, SimpleNamespace(status="COMPLETED", claims=[claim]), verify or verification())
+
+    def test_current_handoff_requires_both_cited_and_distinct_agent3_support(self):
+        client = Mock()
+        payload = response()
+        claim = {"claim_id": "a2-1", "text": "A supported statement.", "claim_type": "finding",
+                 "evidence_ids": ["ev-1"]}
+        findings = verification()
+        check = {"claim_id": "a2-1", "status": "GROUNDED_IN_AGENT1_EVIDENCE"}
+        findings.agent1_evidence_checks = [check]
+        handoff = SimpleNamespace(agent3_findings=findings, agent2_claims=[claim])
+        def evaluate():
+            client.chat.return_value = SimpleNamespace(model=JUDGE_MODEL, content=json.dumps(payload), raw={"done": True})
+            return JudgeAgent(client)._evaluate_once(
+                "question", EVIDENCE, {"claims": [claim]}, findings,
+                evidence_package_context={"require_source_comparison": True,
+                                          "agent1_vs_agent3_comparison": compare_agent1_agent3(handoff)})
+        with self.assertRaisesRegex(JudgeOutputInvalid, "Incomplete Agent 1"):
+            evaluate()
+        row = payload["claims"][0]
+        row["evidence_ids"].append("a3-1")
+        row["evidence_relations"].append({"evidence_id": "a3-1", "relation": "RELEVANT_SUPPORTING",
+                                          "rationale": "The second source supports the statement."})
+        record = findings.claims[0].records[0]
+        record["rediscovered_agent1_source"] = True
+        findings.claims[0].supporting_records = [record]
+        comparison = compare_agent1_agent3(handoff)["claims"][0]
+        self.assertEqual(comparison["agent3_independent_record_ids"], [])
+        self.assertEqual(comparison["agent3_supporting"], 0)
+        with self.assertRaisesRegex(JudgeOutputInvalid, "independently retrieved"):
+            evaluate()
+        record["rediscovered_agent1_source"] = False
+        self.assertEqual(evaluate().status, "APPROVED")
+        check["status"] = "PARTIALLY_GROUNDED"
+        with self.assertRaisesRegex(JudgeOutputInvalid, "grounding"):
+            evaluate()
+
+    def test_judge_sees_verbatim_claim_near_end_of_long_passage(self):
+        client = Mock()
+        client.chat.return_value = SimpleNamespace(model=JUDGE_MODEL, content=json.dumps(response()), raw={})
+        claim = {"claim_id": "a2-1", "text": "A supported statement.", "claim_type": "finding",
+                 "evidence_ids": ["ev-1"]}
+        source = {**EVIDENCE[0], "text": "Context. " * 500 + claim["text"]}
+        JudgeAgent(client).evaluate("question", [source, EVIDENCE[1]], {"claims": [claim]}, verification())
+        prompt = json.loads(client.chat.call_args.args[1][1]["content"])
+        excerpt = next(item for item in prompt["local_evidence"] if item["evidence_id"] == "ev-1")
+        self.assertGreater(excerpt["excerpt_start"], 0)
+        self.assertIn(claim["text"], excerpt["text"])
+        self.assertTrue(excerpt["excerpt_truncated"])
+
+    def test_duplicate_publication_cannot_supply_an_independent_contradiction(self):
+        client = Mock()
+        payload = response("CONTRADICTED", evidence_ids=["ev-1", "a3-1"])
+        payload["claims"][0]["evidence_relations"].append({
+            "evidence_id": "ev-1", "relation": "RELEVANT_NEUTRAL", "rationale": "Cited source."})
+        client.chat.return_value = SimpleNamespace(model=JUDGE_MODEL, content=json.dumps(payload), raw={})
+        claim = {"claim_id": "a2-1", "text": "Statement in the cited report.", "claim_type": "finding",
+                 "evidence_ids": ["ev-1"]}
+        verified = verification()
+        verified.claims[0].records[0]["rediscovered_agent1_source"] = True
+        handoff = SimpleNamespace(agent3_findings=verified, agent2_claims=[claim])
+        records = [EVIDENCE[0], {**EVIDENCE[1], "abstract": "Background. " * 400 + claim["text"]},
+                   {"evidence_id": "extra", "text": "Context only."}]
+        with self.assertRaisesRegex(JudgeOutputInvalid, "distinct independently retrieved publication"):
+            JudgeAgent(client)._evaluate_once(
+                "question", records, {"claims": [claim]}, verified,
+                evidence_package_context={"require_source_comparison": True,
+                                          "agent1_vs_agent3_comparison": compare_agent1_agent3(handoff)})
+        schema = client.chat.call_args.kwargs["format"]["properties"]["claims"]["items"]["properties"]
+        for key in ("evidence_ids", "evidence_relations"):
+            self.assertEqual(schema[key]["minItems"], 2)
+            self.assertEqual(schema[key]["maxItems"], 2)
+        self.assertEqual(schema["evidence_ids"]["items"]["enum"], ["ev-1", "a3-1"])
+        prompt = json.loads(client.chat.call_args.args[1][1]["content"])
+        repeated = next(r for r in prompt["local_evidence"] if r["evidence_id"] == "a3-1")
+        self.assertIn(claim["text"], repeated["text"])
 
     def test_validated_supported_claim_and_audit_can_approve(self):
         client = Mock()
@@ -156,7 +234,7 @@ class JudgeTests(unittest.TestCase):
         payload = response()
         payload["claims"][0]["evidence_ids"] = ["ev-cited"]
         payload["claims"][0]["evidence_relations"] = [{"evidence_id": "ev-cited", "relation": "RELEVANT_SUPPORTING", "rationale": "Direct source."}]
-        for component in payload["rs_components"]:
+        for component in payload["rs_components"].values():
             component["evidence_ids"] = ["ev-cited"]
         for audit in payload["scientific_audit"]:
             if audit["status"] != "NOT_APPLICABLE":
@@ -203,14 +281,29 @@ class JudgeTests(unittest.TestCase):
     def test_incomplete_component_must_be_explicit_partial(self):
         client = Mock()
         payload = response()
-        payload["rs_components"][0]["assessment_status"] = "PARTIAL"
-        payload["rs_components"][0]["value"] = None
-        payload["rs_components"][0]["evidence_ids"] = []
+        first_component = payload["rs_components"]["objective_endpoint"]
+        first_component["assessment_status"] = "PARTIAL"
+        first_component["value"] = None
+        first_component["evidence_ids"] = []
         client.chat.return_value = SimpleNamespace(model=JUDGE_MODEL, content=json.dumps(payload), raw={})
         result = self.evaluate(client)
         self.assertEqual(result.status, "APPROVED")
         self.assertEqual(result.rs_components[0].assessment_status, "PARTIAL")
         self.assertIsNone(result.rs_components[0].value)
+
+    def test_fixed_named_component_schema_rejects_array_and_duplicate_ids(self):
+        client = Mock()
+        payload = response()
+        payload["rs_components"] = [
+            {"component_id": "compound_identity", "value": 4, "evidence_ids": ["ev-1"],
+             "rationale": "one", "assessment_status": "ASSESSED"},
+            {"component_id": "compound_identity", "value": 4, "evidence_ids": ["ev-1"],
+             "rationale": "duplicate", "assessment_status": "ASSESSED"},
+        ]
+        client.chat.return_value = SimpleNamespace(model=JUDGE_MODEL, content=json.dumps(payload), raw={})
+        result = self.evaluate(client)
+        self.assertNotEqual(result.status, "APPROVED")
+        self.assertTrue(any("RS components" in reason or "duplicate" in reason.lower() for reason in result.reasons))
 
     def test_python_ds_separates_partial_support_from_mixed_evidence(self):
         run_id = "score-run"

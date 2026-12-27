@@ -7,7 +7,7 @@ Renders:
 
 from typing import Any
 import streamlit as st
-from ui.theme import render_status_pill
+from ui.source_display import plain_passage, publication_ids, source_link
 
 
 def _val(item: Any, key: str, default: Any = None) -> Any:
@@ -16,42 +16,56 @@ def _val(item: Any, key: str, default: Any = None) -> Any:
     return getattr(item, key, default)
 
 
+def _render_links(record: Any) -> None:
+    links = [f"[{name}]({url})" for name, url in publication_ids(record)]
+    if not links:
+        link = source_link(record, "Source page")
+        if link.startswith("["):
+            links.append(link)
+    if links:
+        st.markdown(" | ".join(links))
+
+
 def render_evidence_panel(result: Any) -> None:
     """Render the dedicated scientific evidence & provenance panel."""
     evidence_list = _val(result, "evidence", []) or []
     verification = _val(result, "verification")
-    ext_claims = _val(verification, "claims", []) or []
+    ext_claims = list(_val(verification, "claims", []) or _val(verification, "claim_searches", []) or [])
+    original = _val(verification, "original_hypothesis_search")
+    if original:
+        ext_claims.insert(0, original)
+    elif _val(verification, "hypothesis_records"):
+        ext_claims.insert(0, {"path_type": "ORIGINAL_HYPOTHESIS", "records": _val(verification, "hypothesis_records")})
+    ext_claims.extend(_val(verification, "counter_evidence_searches", []) or [])
 
     st.markdown("### Evidence & Literature Inventory")
-    st.caption("Complete provenance record of local corpus extracts and external publication records.")
+    st.caption("Retrieved sources and separate verification searches. Repeated publications can occur across search paths.")
 
-    tab1, tab2 = st.tabs(["Local Ingested Sources (Corpus)", "External Literature Candidates (PubMed / Europe PMC)"])
+    tab1, tab2 = st.tabs(["Agent 1 retrieved sources", "Agent 3 literature candidates"])
 
     with tab1:
         if not evidence_list:
             st.info("No local evidence passages were retrieved for this research query.")
         else:
             for idx, ev in enumerate(evidence_list, 1):
-                eid = _val(ev, "evidence_id", "N/A")
+                eid = str(_val(ev, "evidence_id") or "N/A")
                 title = _val(ev, "source_title") or _val(ev, "source", "Unnamed Local Document")
-                authors = _val(ev, "authors", "")
-                year = _val(ev, "version_date", "")
+                metadata = _val(ev, "metadata") or {}
+                authors = _val(ev, "authors") or _val(metadata, "authors")
+                year = _val(ev, "version_date") or _val(metadata, "year")
                 page = _val(ev, "page")
                 section = _val(ev, "section", "")
-                url = _val(ev, "source_url", "")
-                pmid = _val(ev, "pmid", "")
-                doi = _val(ev, "doi", "")
                 text = _val(ev, "text", "")
-                ev_type = _val(ev, "evidence_type", "SUPPORTING_CONTEXT")
-                score = _val(ev, "hybrid_score") or _val(ev, "adjusted_score") or 0.0
-                extractor = _val(ev, "extractor", "Native Parser")
-                quality = _val(ev, "quality_status", "verified")
+                ev_type = _val(ev, "relevance_category") or _val(ev, "evidence_type") or "Unrecorded"
+                score = _val(ev, "relevance_score")
+                extractor = _val(ev, "extractor") or _val(metadata, "tool")
+                quality = _val(ev, "quality_status")
 
                 with st.expander(f"Source #{idx}: {title} (ID: {eid[:8]})", expanded=(idx == 1)):
                     c1, c2 = st.columns([3, 1])
                     with c1:
                         if authors:
-                            st.markdown(f"**Authors:** {authors}")
+                            st.write("Authors", ", ".join(map(str, authors)) if isinstance(authors, list) else authors)
                         meta_items = []
                         if year:
                             meta_items.append(f"**Date:** {year}")
@@ -62,24 +76,22 @@ def render_evidence_panel(result: Any) -> None:
                         if meta_items:
                             st.markdown(" • ".join(meta_items))
 
-                        link_row = []
-                        if pmid:
-                            link_row.append(f"PMID: [{pmid}](https://pubmed.ncbi.nlm.nih.gov/{pmid}/)")
-                        if doi:
-                            link_row.append(f"DOI: [{doi}](https://doi.org/{doi})")
-                        if url:
-                            link_row.append(f"[Official Source URL ↗]({url})")
-                        if link_row:
-                            st.markdown(" | ".join(link_row))
+                        _render_links(ev)
 
                     with c2:
-                        st.markdown(f"**Retrieval Score:** `{score:.4f}`")
+                        score_text = f"{score:.4f}" if isinstance(score, (int, float)) else "Unrecorded"
+                        st.write("Provider", _val(ev, "provider") or "Unrecorded")
+                        st.write("Relevance score", score_text)
                         st.markdown(f"**Classification:** `{ev_type}`")
-                        st.markdown(f"**Extractor:** `{extractor}`")
-                        st.markdown(f"**Integrity:** `{quality}`")
+                        if extractor:
+                            st.markdown(f"**Extractor** `{extractor}`")
+                        if quality:
+                            st.markdown(f"**Integrity** `{quality}`")
+                        if _val(metadata, "source_text_truncated"):
+                            st.warning("The saved passage was truncated.")
 
                     st.markdown("##### Extracted Source Passage")
-                    st.markdown(f"> *{text}*")
+                    st.text(plain_passage(text))
 
                     reason = _val(ev, "classification_reason")
                     if reason:
@@ -88,7 +100,8 @@ def render_evidence_panel(result: Any) -> None:
     with tab2:
         has_ext = False
         for ec in ext_claims:
-            cid = _val(ec, "claim_id", "")
+            cid = _val(ec, "claim_id") or "Original question"
+            st.markdown(f"**{_val(ec, 'path_type', 'CLAIM')}** · {cid} · {_val(ec, 'status', 'Unrecorded')}")
             query = _val(ec, "query", "")
             records = _val(ec, "records", []) or []
             errors = _val(ec, "provider_errors", {}) or {}
@@ -103,16 +116,12 @@ def render_evidence_panel(result: Any) -> None:
                 journal = _val(rec, "journal", "")
                 year = _val(rec, "year", "")
                 authors = _val(rec, "authors", "")
-                pmid = _val(rec, "pmid", "")
-                pmcid = _val(rec, "pmcid", "")
-                doi = _val(rec, "doi", "")
-                url = _val(rec, "source_url", "")
                 abstract = _val(rec, "abstract", "")
 
                 with st.expander(f"{provider}: {title}"):
                     st.markdown(f"**Associated Claim:** `{cid}` | **Query Used:** `{query}`")
                     if authors:
-                        st.markdown(f"**Authors:** {authors}")
+                        st.write("Authors", ", ".join(map(str, authors)) if isinstance(authors, list) else authors)
                     meta_row = []
                     if journal:
                         meta_row.append(f"**Journal:** {journal}")
@@ -121,21 +130,13 @@ def render_evidence_panel(result: Any) -> None:
                     if meta_row:
                         st.markdown(" • ".join(meta_row))
 
-                    link_row = []
-                    if pmid:
-                        link_row.append(f"PMID: [{pmid}](https://pubmed.ncbi.nlm.nih.gov/{pmid}/)")
-                    if pmcid:
-                        link_row.append(f"PMCID: [{pmcid}](https://www.ncbi.nlm.nih.gov/pmc/articles/{pmcid}/)")
-                    if doi:
-                        link_row.append(f"DOI: [{doi}](https://doi.org/{doi})")
-                    if url:
-                        link_row.append(f"[Repository Link ↗]({url})")
-                    if link_row:
-                        st.markdown(" | ".join(link_row))
+                    _render_links(rec)
+                    if _val(rec, "rediscovered_agent1_source"):
+                        st.caption("This search returned the cited publication again. It adds no independent confirmation.")
 
                     if abstract:
-                        st.markdown("##### Abstract Preview")
-                        st.markdown(f"> *{abstract[:800]}...*")
+                        st.markdown("##### Retrieved abstract")
+                        st.text(plain_passage(abstract))
 
         if not has_ext:
             st.info("No external literature records available for this query.")

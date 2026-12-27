@@ -39,7 +39,7 @@ class Agent2Tests(unittest.TestCase):
         claim_schema = schema["properties"]["claims"]["items"]["properties"]
         self.assertEqual(claim_schema["evidence_refs"]["items"]["enum"], ["E1"])
         self.assertIn("evidence_refs", schema["properties"]["claims"]["items"]["required"])
-        self.assertNotIn("maxLength", schema["properties"]["summary"])
+        self.assertEqual(schema["properties"]["summary"]["maxLength"], 1200)
 
     def test_exact_duplicate_claims_are_collapsed(self):
         payload = output() | {"claims": [output()["claims"][0], output()["claims"][0]]}
@@ -196,6 +196,24 @@ class Agent2Tests(unittest.TestCase):
         self.assertEqual(client.chat.call_count, 1)
         self.assertEqual(result.raw_response["agent2_generation_diagnostics"]["attempts"][0]["validation"], "VALID_EMPTY")
         self.assertEqual(result.structured_summary["model_output_state"], "VALID_EMPTY_CLAIMS")
+
+    def test_valid_empty_claims_do_not_turn_objective_into_fallback_finding(self):
+        client = Mock()
+        client.chat.return_value = SimpleNamespace(
+            model=CHEMLLM_MODEL,
+            content=json.dumps({"summary": "Objective only; no result established.", "claims": []}),
+            raw={"done": True},
+        )
+        evidence = [{
+            **EVIDENCE[0],
+            "text": "OBJECTIVE: Determine whether Device A changes throughput. "
+                    "BACKGROUND: Device A is widely used in industrial testing.",
+        }]
+        result = ChemistryPharmacologyAgent(client).interpret("Did Device A improve throughput?", evidence)
+        self.assertEqual(result.status, "INSUFFICIENT_EVIDENCE")
+        self.assertEqual(result.claims, [])
+        self.assertEqual(result.structured_summary["model_output_state"], "VALID_EMPTY_CLAIMS")
+        self.assertNotEqual(result.structured_summary.get("generation_mode"), "EXTRACTIVE_FROM_AGENT1_EVIDENCE")
 
     def test_agent2_refuses_cross_run_packages_and_unlisted_evidence(self):
         client = Mock()

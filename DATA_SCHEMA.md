@@ -42,17 +42,15 @@ Keep original JSON/SDF paths and hashes. Parsed derived record may contain CID, 
 
 Claims link one or more evidence IDs and identify claim class, source direction (supports/contradicts), date, and uncertainty. Graph nodes reference immutable source/evidence/chemical identifiers; graph edges carry provenance and extraction method. Model-extracted relationships are marked as extracted interpretation and require evidence review.
 
-## Agent 0 research plan (`cosin.research-plan.v1`)
+## Agent 0 query extraction
 
-`agents/research_planner.py` validates the Agent 0 plan with Pydantic. The plan is stored inside each new run's `router_result.research_plan` and includes the original query, run ID, workflow and intent, compounds and synonyms, explicit parent/modification/position, endpoints, mechanisms, experimental context, ambiguity, unresolved identities, retrieval concepts, model identifier, generation configuration, and prompt-template version.
-
-The LLM output cannot modify deterministic routing or chemical identity fields. Every model-contributed phrase used for retrieval must occur in the original query and is limited to six words. Model-derived concepts may add related-work searches only; they cannot increase direct-evidence coverage. Invalid output or a model failure is recorded and replaced with a deterministic plan. Workflow A does not invoke the planner model.
+Current Agent 0 behavior is implemented in `agents/agent0_router.py` as deterministic routing and a validated `cosin.research-query.v1` extraction object. `ResearchOrchestrator` records `agent0_llm_planning: false`; there is no active `agents/research_planner.py` planner or `cosin.research-plan.v1` audit field. Older planner descriptions in historical implementation logs refer to a prior design/implementation state and do not describe the current execution path.
 
 ## New run audit (`cosin.research-run.v1`)
 
-The top-level audit schema version is `cosin.research-run.v1`. It carries the stable per-run `request_id`, original `question`, `router_result.research_plan`, `experiment_config`, stage statuses/timings, evidence and source records, Agent 2 summary/claims, Agent 3 verification paths, Agent 4 judgment, deterministic scores, errors, and final decision. Historical audits are not migrated or rewritten.
+The top-level audit schema version is `cosin.research-run.v1`. It carries the stable per-run `request_id`, original `question`, deterministic `router_result` including `research_query`, `experiment_config`, stage statuses/timings, evidence and source records, Agent 2 summary/claims, Agent 3 verification paths, Agent 4 judgment, deterministic scores, errors, and final decision. Current audits separately record `scientific_verdict`, Judge `administrative_decision`, `final_execution_status`, `actual_answer_approved`, `abstained`, and `technical_execution_failure`. Historical audits are not migrated or rewritten.
 
-`experiment_config.models` records configured model IDs, prompt-template versions, generation bounds, context size where available, and RS method version. It also records whether Agent 0 planning, Agent 3 verification/counter-evidence, KG fallback, and Agent 4 were enabled for that run.
+`experiment_config.models` records configured model IDs, prompt-template versions, generation bounds, context size where available, and RS method version. It also records deterministic Agent 0 status, Agent 3 verification/counter-evidence, KG fallback, and Agent 4 flags for that run.
 
 ## Evaluation dataset schema (`cosin.evaluation-dataset.v1`)
 

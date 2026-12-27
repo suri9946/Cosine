@@ -16,6 +16,9 @@ ACCENT_SUBTLE = "#E6F4F1"
 
 # Status colors
 STATUS_COLORS = {
+    "NEEDS_REVISION": {"bg": "#FEF7E0", "border": "#FAD97C", "text": "#B06000", "label": "Needs Revision"},
+    "TIMEOUT": {"bg": "#FCE8E6", "border": "#F5A8A0", "text": "#C5221F", "label": "Timed Out"},
+    "NOT_RECORDED": {"bg": "#F1F3F4", "border": "#DADCE0", "text": "#5F6368", "label": "Not Recorded"},
     "APPROVED": {"bg": "#E6F4EA", "border": "#A8DAB5", "text": "#137333", "label": "Approved"},
     "APPROVED_WITH_LIMITATIONS": {"bg": "#FEF7E0", "border": "#FAD97C", "text": "#B06000", "label": "Approved with Limitations"},
     "NEEDS_MORE_EVIDENCE": {"bg": "#FEF7E0", "border": "#FAD97C", "text": "#B06000", "label": "Needs More Evidence"},
@@ -243,7 +246,7 @@ button[kind="secondary"]:hover {
 
 def render_status_pill(status: str, label_override: str | None = None) -> str:
     """Generate HTML for a refined scientific status badge."""
-    cfg = STATUS_COLORS.get(status, STATUS_COLORS["WAITING"])
+    cfg = STATUS_COLORS.get(str(status).upper(), STATUS_COLORS["NOT_RECORDED"])
     text = label_override or cfg["label"]
     return (
         f'<span class="status-pill" style="background-color: {cfg["bg"]}; '
