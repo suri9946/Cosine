@@ -139,15 +139,44 @@ class ResearchRun:
     execution_diagnostics: dict[str, Any] = field(default_factory=dict)
 
 
+# Compound properties a Workflow A question can ask for, mapped to the PubChem record field that answers
+# it. Ordered so the reply reads naturally when several are requested at once.
+_PROPERTY_FIELDS: tuple[tuple[str, str, str], ...] = (
+    (r"\b(?:molecular|chemical)\s+formula\b|\bformula\b", "molecular formula", "molecular_formula"),
+    (r"\bmolecular\s+weight\b|\bmolar\s+mass\b|\bmol\.?\s*wt\.?\b|\bmw\b", "molecular weight", "molecular_weight"),
+    (r"\b(?:canonical\s+)?smiles\b", "SMILES", "canonical_smiles"),
+    (r"\binchikey\b", "InChIKey", "inchikey"),
+    (r"\biupac(?:\s+name)?\b", "IUPAC name", "iupac_name"),
+    (r"\b(?:pubchem\s+)?cid\b", "PubChem CID", "cid"),
+)
+
+
+def _requested_properties(question: str) -> list[tuple[str, str]]:
+    """The compound properties this question explicitly asks for, as (label, record field).
+
+    Returns an empty list when the question names none, so the caller falls back to the full summary.
+    """
+    return [(label, field) for pattern, label, field in _PROPERTY_FIELDS
+            if re.search(pattern, question or "", re.I)]
+
+
 def _format_workflow_a_answer(compound_name: str, compound_data: dict[str, Any], dailymed_data: dict[str, Any],
                               question: str = "") -> str:
     """Format a concise, source-grounded Research Assistant summary without Ollama."""
     lines: list[str] = []
-    if re.search(r"\b(?:molecular|chemical) formula\b", question, re.I):
-        formula = compound_data.get("molecular_formula")
-        if compound_data.get("found") and formula:
-            return f"**{compound_name.title()}** · molecular formula **{formula}** (PubChem CID {compound_data.get('cid')})."
-        return "The requested formula was unavailable in this run. Check the PubChem retrieval status."
+    requested = _requested_properties(question)
+    if requested:
+        available = [(label, value) for label, key in requested
+                     if (value := compound_data.get(key)) not in (None, "")]
+        if compound_data.get("found") and available:
+            body = " · ".join(f"{label} **{value}{' g/mol' if label == 'molecular weight' else ''}**"
+                              for label, value in available)
+            missing = [label for label, key in requested if not compound_data.get(key)]
+            note = f" The requested {', '.join(missing)} was unavailable in this run." if missing else ""
+            return (f"**{compound_name.title()}** · {body} "
+                    f"(PubChem CID {compound_data.get('cid')}).{note}")
+        return (f"The requested {', '.join(label for label, _ in requested)} was unavailable in this run. "
+                "Check the PubChem retrieval status.")
     if compound_data.get("found"):
         lines.append(
             f"**{compound_name.title()}** (PubChem CID {compound_data.get('cid')}): "

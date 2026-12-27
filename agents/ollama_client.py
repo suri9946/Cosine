@@ -105,6 +105,7 @@ class OllamaClient:
         num_ctx: int | None = None,
         format: str | dict[str, Any] | None = None,
         verify_model: bool = True,
+        read_timeout: float | None = None,
     ) -> OllamaChatResponse:
         if not model.strip():
             raise ValueError("model must be a non-empty string")
@@ -143,7 +144,7 @@ class OllamaClient:
             payload["options"]["seed"] = self.seed
         if format is not None:
             payload["format"] = format
-        response = self._request_json("POST", "/api/chat", json=payload)
+        response = self._request_json("POST", "/api/chat", json=payload, read_timeout=read_timeout)
         if response.get("error"):
             raise OllamaRequestFailed(f"Ollama chat failed for configured model {model}.")
         message = response.get("message")
@@ -153,12 +154,18 @@ class OllamaClient:
             raise OllamaResponseInvalid("Ollama chat response did not contain message content.")
         return OllamaChatResponse(model=str(actual_model), content=content, raw=response)
 
-    def _request_json(self, method: str, path: str, **kwargs: Any) -> dict[str, Any]:
+    def _request_json(self, method: str, path: str, *, read_timeout: float | None = None,
+                      **kwargs: Any) -> dict[str, Any]:
+        timeout = self.timeout
+        if read_timeout is not None:
+            # A caller spending a bounded time budget may shorten (never lengthen) the read timeout, so one
+            # hung generation cannot outlive the budget it is drawing on.
+            timeout = (timeout[0], max(5.0, min(float(timeout[1]), float(read_timeout))))
         try:
             response = self.session.request(
                 method,
                 f"{self.base_url}{path}",
-                timeout=self.timeout,
+                timeout=timeout,
                 **kwargs,
             )
         except requests.Timeout as exc:

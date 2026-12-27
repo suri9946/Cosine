@@ -1,0 +1,120 @@
+{
+  "mode": "HISTORICAL_ANALYSIS",
+  "created_at": "2026-12-26T23:18:06.730330+05:30",
+  "runs": [
+    {
+      "experiment_id": "cosin-research-benchmark-v1_full_cosin_20261209T163735Z_926f1a87",
+      "run_id": "761b1680852b413b972cb5c2baa23620",
+      "case_id": "Q001",
+      "workflow": "A",
+      "total_seconds": 4.107,
+      "source_snapshot_sha256": "N/A",
+      "dataset_id": "cosin-research-benchmark-v1"
+    },
+    {
+      "experiment_id": "cosin-research-benchmark-v1_full_cosin_20261209T163747Z_9e003d6d",
+      "run_id": "061666d06d3f4c00a516ed9ceed57692",
+      "case_id": "Q006",
+      "workflow": "B",
+      "total_seconds": 48.965,
+      "source_snapshot_sha256": "N/A",
+      "dataset_id": "cosin-research-benchmark-v1"
+    },
+    {
+      "experiment_id": "cosin-research-benchmark-v1_full_cosin_20261226T100113Z_1ddc1352",
+      "run_id": "46cc0d7e1b16430bbac48e13b0dccce7",
+      "case_id": "Q001",
+      "workflow": "A",
+      "total_seconds": 25.28,
+      "source_snapshot_sha256": "39663013fdfe5524d0393c16961e24ee7565212a04c23ce1f25de19d654e76ea",
+      "dataset_id": "cosin-research-benchmark-v1"
+    },
+    {
+      "experiment_id": "cosin-research-benchmark-v1_full_cosin_20261226T100421Z_e64f7d1f",
+      "run_id": "6b11c2bccd0d47e2bab8051a5e16ccde",
+      "case_id": "Q003",
+      "workflow": "B",
+      "total_seconds": 385.903,
+      "source_snapshot_sha256": "39663013fdfe5524d0393c16961e24ee7565212a04c23ce1f25de19d654e76ea",
+      "dataset_id": "cosin-research-benchmark-v1"
+    },
+    {
+      "experiment_id": "cosin-research-benchmark-v1_full_cosin_20261226T112707Z_e04e4e97",
+      "run_id": "4b7f283ca7604aefb095228f40facb2f",
+      "case_id": "Q001",
+      "workflow": "A",
+      "total_seconds": 14.439,
+      "source_snapshot_sha256": "261f07efc0df7ea7b72188e014c59d176d986fbf25a22b640357feb6614eb411",
+      "dataset_id": "cosin-research-benchmark-v1"
+    },
+    {
+      "experiment_id": "cosin-research-benchmark-v1_full_cosin_20261226T112741Z_aaed8f46",
+      "run_id": "d2c48d535abf4c84b31b8c8bfc6b6c86",
+      "case_id": "Q003",
+      "workflow": "B",
+      "total_seconds": 266.471,
+      "source_snapshot_sha256": "261f07efc0df7ea7b72188e014c59d176d986fbf25a22b640357feb6614eb411",
+      "dataset_id": "cosin-research-benchmark-v1"
+    },
+    {
+      "experiment_id": "cosin-research-benchmark-v1_full_cosin_20261226T121204Z_5446b33b",
+      "run_id": "dd39b2a4a5704e6cafa64477f07d226e",
+      "case_id": "Q003",
+      "workflow": "B",
+      "total_seconds": 108.687,
+      "source_snapshot_sha256": "891066811f3452e768a59e4d2c46d0d50e013ff701286ec56676d35786266e67",
+      "dataset_id": "cosin-research-benchmark-v1"
+    }
+  ],
+  "scientific_label_status": "UNREVIEWED / NOT_EVALUABLE",
+  "model_configurations": [
+    {
+      "configuration": "B1 â€” Standalone ChemLLM",
+      "availability": "IMPLEMENTED_UNMEASURED / NO SAVED RUNS",
+      "attempted": 0,
+      "completed": 0,
+      "mean_latency_seconds": "N/A",
+      "reason": "Runner configuration is available; no saved matched run exists."
+    },
+    {
+      "configuration": "B2 â€” Basic RAG",
+      "availability": "IMPLEMENTED_UNMEASURED / NO SAVED RUNS",
+      "attempted": 0,
+      "completed": 0,
+      "mean_latency_seconds": "N/A",
+      "reason": "Runner configuration is available; no saved matched run exists."
+    },
+    {
+      "configuration": "B3 â€” Retrieval + interpretation",
+      "availability": "IMPLEMENTED_UNMEASURED / NO SAVED RUNS",
+      "attempted": 0,
+      "completed": 0,
+      "mean_latency_seconds": "N/A",
+      "reason": "Runner configuration is available; no saved matched run exists."
+    },
+    {
+      "configuration": "B4 â€” COSIN without KG fallback",
+      "availability": "IMPLEMENTED_UNMEASURED / NO SAVED RUNS",
+      "attempted": 0,
+      "completed": 0,
+      "mean_latency_seconds": "N/A",
+      "reason": "Runner configuration is available; no saved matched run exists."
+    },
+    {
+      "configuration": "B5 â€” COSIN without counter-evidence",
+      "availability": "IMPLEMENTED_UNMEASURED / NO SAVED RUNS",
+      "attempted": 0,
+      "completed": 0,
+      "mean_latency_seconds": "N/A",
+      "reason": "Runner configuration is available; no saved matched run exists."
+    },
+    {
+      "configuration": "B6 â€” Full COSIN",
+      "availability": "HISTORICAL_ANALYSIS",
+      "attempted": 7,
+      "completed": 2,
+      "mean_latency_seconds": 121.97885714285714,
+      "reason": "Historical development runs and live pilot runs are distinguished by experiment ID/mode."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "dataset_id": "cosin-research-benchmark-v1",
+  "dataset_status": "UNREVIEWED_SCAFFOLD",
+  "development_cases": [
+    "Q001",
+    "Q003",
+    "Q006"
+  ],
+  "checksum": "f87211ff73b364eb1c45a9ff171826d686856ac9b6d275c58dd4fdc5c86b34c3",
+  "expected_scientific_labels": "NOT_EVALUABLE",
+  "note": "Checksum verified from saved dry-run outputs; dataset includes development cases, not unseen evaluation."
+}

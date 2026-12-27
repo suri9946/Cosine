@@ -114,6 +114,7 @@ class ChemLLMSession:
         max_tokens: int = 600,
         num_ctx: int | None = None,
         temperature: float = 0.0,
+        read_timeout: float | None = None,
     ) -> dict[str, Any]:
         messages = [
             {"role": "system", "content": self.system_prompt},
@@ -127,9 +128,12 @@ class ChemLLMSession:
         if "action" in schema.get("properties", {}) and schema.get("oneOf"):
             output_format = {"oneOf": schema["oneOf"]}
         try:
+            chat_kwargs: dict[str, Any] = {}
+            if read_timeout is not None:
+                chat_kwargs["read_timeout"] = read_timeout
             response = self.runtime.client.chat(
                 self.runtime.model, messages, temperature=temperature, max_tokens=max_tokens,
-                num_ctx=num_ctx or self.runtime.num_ctx, format=output_format,
+                num_ctx=num_ctx or self.runtime.num_ctx, format=output_format, **chat_kwargs,
             )
         except Exception as exc:
             wall_ms = round((time.perf_counter() - started) * 1000)

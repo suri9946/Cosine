@@ -86,6 +86,9 @@ class ToolBudgets:
     max_duplicate_attempts: int = 4
     max_total_seconds: float = 420.0
     model_time_fraction: float = 0.5  # share of the total time the model-driven loop may use; Python gap-fill needs the rest
+    # Time the model loop may never consume. The deterministic fallback draws on it, so a run can only end
+    # with zero records because providers failed, never because the model wasted the budget.
+    fallback_reserve_seconds: float = 90.0
     provider_timeout_seconds: float = 45.0
     max_records: int = 60
     max_comparator_lookups: int = 2
@@ -99,6 +102,7 @@ class ToolBudgets:
             max_rounds=_env_number("COSIN_AGENT1_MAX_ROUNDS", cls.max_rounds, int),
             max_steps_per_round=_env_number("COSIN_AGENT1_MAX_STEPS_PER_ROUND", cls.max_steps_per_round, int),
             max_total_seconds=_env_number("COSIN_AGENT1_MAX_SECONDS", cls.max_total_seconds, float),
+            fallback_reserve_seconds=_env_number("COSIN_AGENT1_FALLBACK_RESERVE_SECONDS", cls.fallback_reserve_seconds, float),
             provider_timeout_seconds=_env_number("COSIN_AGENT1_PROVIDER_TIMEOUT_SECONDS", cls.provider_timeout_seconds, float),
         )
 
@@ -418,6 +422,8 @@ class ToolRuntime:
         self._record_keys: dict[str, str] = {}
         self._extra_provenance: dict[str, list[dict[str, Any]]] = {}
         self._cache: dict[tuple[str, str], ToolOutcome] = {}
+        # Elapsed seconds at which the fallback reserve was released; None while the model loop owns the clock.
+        self._reserve_released_at: float | None = None
         self._signatures: dict[str, list[tuple[frozenset[str], int]]] = {}
         self.identity: dict[str, dict[str, Any]] = {}
         self.comparator_identity: dict[str, dict[str, Any]] = {}
@@ -479,8 +485,24 @@ class ToolRuntime:
     def elapsed_seconds(self) -> float:
         return self._clock() - self._started
 
+    def deadline_seconds(self) -> float:
+        """The stage's current wall-clock ceiling.
+
+        Before the reserve is released the ceiling excludes it, so the model loop cannot spend it. Releasing
+        the reserve guarantees the fallback that slice even if the model overran its own share.
+        """
+        if self._reserve_released_at is None:
+            return max(0.0, self.budgets.max_total_seconds - self.budgets.fallback_reserve_seconds)
+        return max(self.budgets.max_total_seconds,
+                   self._reserve_released_at + self.budgets.fallback_reserve_seconds)
+
+    def release_fallback_reserve(self) -> None:
+        """Hand the reserved window to the deterministic fallback. Idempotent."""
+        if self._reserve_released_at is None:
+            self._reserve_released_at = self.elapsed_seconds()
+
     def time_remaining(self) -> float:
-        return max(0.0, self.budgets.max_total_seconds - self.elapsed_seconds())
+        return max(0.0, self.deadline_seconds() - self.elapsed_seconds())
 
     def budget_state(self) -> dict[str, Any]:
         return {

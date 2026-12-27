@@ -28,6 +28,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Any, Mapping
 
+from agents.evidence_ranker import focus_terms_from_context, lexical_relevance
 from agents.agent1_coverage import (
     CATEGORY_ORDER,
     LITERATURE_PROVIDERS,
@@ -294,7 +295,8 @@ class ToolUsingResearchAgent:
             fields["first_query"]["enum"] = self._trial_queries(runtime.ctx)
             fields["preferred_tool"]["enum"] = ["pubmed_search", "europepmc_search"]
             prompt += "\nChoose from the following scoped literature searches:\n" + "\n".join(fields["first_query"]["enum"])
-        data = session.generate_json(prompt, schema, max_tokens=1000)
+        data = session.generate_json(prompt, schema, max_tokens=1000,
+                                     read_timeout=self._model_read_timeout(runtime))
         needs = []
         plan_items = data.get("evidence_needs")
         if not isinstance(plan_items, list):
@@ -385,6 +387,10 @@ class ToolUsingResearchAgent:
     def _model_time_left(self, runtime: ToolRuntime) -> float:
         return self.budgets.max_total_seconds * self.budgets.model_time_fraction - runtime.elapsed_seconds()
 
+    def _model_read_timeout(self, runtime: ToolRuntime) -> float:
+        """Read timeout for one model request, so a hung generation cannot outlive its own budget."""
+        return max(5.0, min(self._model_time_left(runtime), runtime.time_remaining()))
+
     def _run_round(self, session: Any, runtime: ToolRuntime, brief: str, plan: dict[str, Any], round_index: int,
                    gaps: list[str], log: _ModelLog) -> tuple[int, bool]:
         """Returns (executed tool calls this round, model_unusable)."""
@@ -412,7 +418,8 @@ class ToolUsingResearchAgent:
                 log.calls += 1
                 if self.on_activity:
                     self.on_activity("selecting a retrieval tool")
-                action = session.generate_json(prompt, schema, max_tokens=320)
+                action = session.generate_json(prompt, schema, max_tokens=320,
+                                               read_timeout=self._model_read_timeout(runtime))
             except (OllamaError, ModelOutputInvalid, ValueError) as exc:
                 log.schema_validation_failures += 1
                 log.fail("action", exc)
@@ -492,7 +499,8 @@ class ToolUsingResearchAgent:
                 log.assessment_batches += 1
                 if self.on_activity:
                     self.on_activity("screening retrieved records")
-                data = session.generate_json(prompt, _ASSESS_SCHEMA, max_tokens=900)
+                data = session.generate_json(prompt, _ASSESS_SCHEMA, max_tokens=900,
+                                             read_timeout=self._model_read_timeout(runtime))
             except (OllamaError, ModelOutputInvalid, ValueError) as exc:
                 log.fail("assessment", exc)
                 log.schema_validation_failures += 1
@@ -654,6 +662,14 @@ class ToolUsingResearchAgent:
     @staticmethod
     def _rank(records: list[SourceRecord], ctx: QueryContext) -> list[SourceRecord]:
         question_tokens = KnowledgeAgent._tokenize(ctx.question)
+        # TF-IDF similarity to the question, which separates a paper that is about the question from one that
+        # merely repeats its common words. It only reorders within a category; the category itself is the
+        # coverage controller's decision and the primary sort key below.
+        similarity = lexical_relevance(
+            ctx.question,
+            {record.record_id: f"{record.title} {record.content}" for record in records},
+            focus_terms=focus_terms_from_context(ctx.compounds, ctx.endpoints, getattr(ctx, "modification", None)),
+        )
         scored: list[SourceRecord] = []
         for record in records:
             text = f"{record.title} {record.content}".casefold()
@@ -661,7 +677,8 @@ class ToolUsingResearchAgent:
             hits = sum(1 for c in ctx.compounds if c.casefold() in text)
             ep_hits = sum(1 for e in ctx.endpoints if e.casefold() in text)
             score = round(_CATEGORY_WEIGHT.get(record.relevance_category, 0.5) * _PROVIDER_WEIGHT.get(record.provider, 1.0)
-                          * (0.4 + overlap + 0.25 * hits + 0.20 * ep_hits + (0.25 if record.experimental_model else 0.0)), 4)
+                          * (0.4 + overlap + 0.25 * hits + 0.20 * ep_hits + (0.25 if record.experimental_model else 0.0)
+                             + 0.60 * similarity.get(record.record_id, 0.0)), 4)
             scored.append(replace(record, relevance_score=score))
         scored.sort(key=lambda r: (CATEGORY_ORDER.index(r.relevance_category), -r.relevance_score))
         return scored
@@ -842,6 +859,8 @@ class ToolUsingResearchAgent:
                     log.stop_reason = log.stop_reason or ("model_unusable" if unusable else "no_further_progress")
                     break
         model_calls_executed = sum(1 for o in runtime.history if o.executed and o.initiated_by == "model")
+        # Whatever the model did with its share, the deterministic searches get the reserved window.
+        runtime.release_fallback_reserve()
         if not model_calls_executed:
             mode = "DETERMINISTIC_FALLBACK"
             log.stop_reason = log.stop_reason or "model_selected_no_tool_calls"

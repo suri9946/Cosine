@@ -1,0 +1,7 @@
+﻿configuration,availability,attempted,completed,mean_latency_seconds,reason
+B1 â€” Standalone ChemLLM,IMPLEMENTED_UNMEASURED / NO SAVED RUNS,0,0,N/A,Runner configuration is available; no saved matched run exists.
+B2 â€” Basic RAG,IMPLEMENTED_UNMEASURED / NO SAVED RUNS,0,0,N/A,Runner configuration is available; no saved matched run exists.
+B3 â€” Retrieval + interpretation,IMPLEMENTED_UNMEASURED / NO SAVED RUNS,0,0,N/A,Runner configuration is available; no saved matched run exists.
+B4 â€” COSIN without KG fallback,IMPLEMENTED_UNMEASURED / NO SAVED RUNS,0,0,N/A,Runner configuration is available; no saved matched run exists.
+B5 â€” COSIN without counter-evidence,IMPLEMENTED_UNMEASURED / NO SAVED RUNS,0,0,N/A,Runner configuration is available; no saved matched run exists.
+B6 â€” Full COSIN,HISTORICAL_ANALYSIS,7,2,121.97885714285714,Historical development runs and live pilot runs are distinguished by experiment ID/mode.

@@ -1,0 +1,16 @@
+{
+  "historical_ablation": "full_cosin",
+  "model_ids": {
+    "agent1_agent2": "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
+    "agent4": "llama3.2:3b"
+  },
+  "baselines": {
+    "B1": "runner implemented; no saved matched run",
+    "B2": "runner implemented; no saved matched run",
+    "B3": "optional runner variant; no saved matched run",
+    "B4": "optional runner variant; no saved matched run",
+    "B5": "optional runner variant; no saved matched run",
+    "B6": "historical full_cosin; live matched run not performed"
+  },
+  "live_execution_performed": false
+}

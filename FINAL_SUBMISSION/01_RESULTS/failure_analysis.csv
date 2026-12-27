@@ -1,0 +1,8 @@
+﻿experiment_id,run_id,case_id,technical_failure,final_status,agent1_invalid_actions,agent2_state,agent2_truncated,agent4_status,note
+cosin-research-benchmark-v1_full_cosin_20261209T163735Z_926f1a87,761b1680852b413b972cb5c2baa23620,Q001,N/A,NEEDS_MORE_EVIDENCE,N/A,N/A,False,SKIPPED,See source run audit for preserved details.
+cosin-research-benchmark-v1_full_cosin_20261209T163747Z_9e003d6d,061666d06d3f4c00a516ed9ceed57692,Q006,N/A,ABSTAIN,N/A,INSUFFICIENT_EVIDENCE,False,SKIPPED,See source run audit for preserved details.
+cosin-research-benchmark-v1_full_cosin_20261226T100113Z_1ddc1352,46cc0d7e1b16430bbac48e13b0dccce7,Q001,True,COMPLETED,N/A,N/A,False,SKIPPED,See source run audit for preserved details.
+cosin-research-benchmark-v1_full_cosin_20261226T100421Z_e64f7d1f,6b11c2bccd0d47e2bab8051a5e16ccde,Q003,True,NEEDS_MORE_EVIDENCE,N/A,VALID_EMPTY,False,NEEDS_MORE_EVIDENCE,See source run audit for preserved details.
+cosin-research-benchmark-v1_full_cosin_20261226T112707Z_e04e4e97,4b7f283ca7604aefb095228f40facb2f,Q001,False,COMPLETED,N/A,N/A,False,SKIPPED,See source run audit for preserved details.
+cosin-research-benchmark-v1_full_cosin_20261226T112741Z_aaed8f46,d2c48d535abf4c84b31b8c8bfc6b6c86,Q003,False,NEEDS_REVISION,3,SEMANTIC_INVALID;TRUNCATED,True,NEEDS_REVISION,See source run audit for preserved details.
+cosin-research-benchmark-v1_full_cosin_20261226T121204Z_5446b33b,dd39b2a4a5704e6cafa64477f07d226e,Q003,True,ABSTAIN,3,SEMANTIC_INVALID;SEMANTIC_INVALID,False,SKIPPED,See source run audit for preserved details.

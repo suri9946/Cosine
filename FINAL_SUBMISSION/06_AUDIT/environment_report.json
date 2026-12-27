@@ -1,0 +1,35 @@
+{
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "project_environment": ".venv312",
+  "configured_models": {
+    "agent1_agent2": "hf.co/ceafgnigguh123/ChemLLM-7B-Chat-GGUF:Q4_K_M",
+    "agent4": "llama3.2:3b"
+  },
+  "dependency_versions": {
+    "streamlit": "1.66.1",
+    "requests": "2.34.2",
+    "pandas": "3.1.2",
+    "Pillow": "13.0.0",
+    "numpy": "2.5.4",
+    "openpyxl": "NOT_INSTALLED",
+    "xlsxwriter": "NOT_INSTALLED",
+    "reportlab": "NOT_INSTALLED"
+  },
+  "device_specification_as_user_reported": {
+    "machine": "HP Victus",
+    "ram_gb": 16,
+    "gpu": "NVIDIA RTX 4050",
+    "vram_gb": 6,
+    "measurement_status": "user-reported specification; live utilization not recorded"
+  },
+  "provider_availability": {
+    "PubChem": "reported available from normal Windows CMD; not checked during offline generation",
+    "PubMed": "reported available from normal Windows CMD; not checked during offline generation",
+    "Europe PMC": "reported available from normal Windows CMD; not checked during offline generation",
+    "DailyMed": "reported available from normal Windows CMD; not checked during offline generation",
+    "FDA IID": "reported endpoint HTTP 404; not required for unrelated cases"
+  },
+  "ollama_preflight": "local Ollama model listing succeeded in this Codex session; no model generation run during offline report generation",
+  "secrets": "excluded"
+}

@@ -1,0 +1,17 @@
+﻿metric,value,numerator,denominator,sample_size,units,measurement_source,missing_data_treatment,evaluation_mode
+attempted_queries,7,7,1,7,runs,saved prediction files,saved runs only,HISTORICAL_ANALYSIS
+execution_completed_status,0.2857142857142857,2,7,7,rate,saved prediction/audit,excluded; NOT_EVALUABLE if no observations,HISTORICAL_ANALYSIS
+response_generation_rate,0.42857142857142855,3,7,7,rate,saved prediction/audit,excluded; NOT_EVALUABLE if no observations,HISTORICAL_ANALYSIS
+technical_failure_rate,0.6,3,5,5,rate,saved prediction/audit,excluded; NOT_EVALUABLE if no observations,HISTORICAL_ANALYSIS
+degraded_execution_rate,1.0,1,1,1,rate,saved prediction/audit,excluded; NOT_EVALUABLE if no observations,HISTORICAL_ANALYSIS
+timeout_rate,0.0,0,7,7,rate,saved prediction/audit,excluded; NOT_EVALUABLE if no observations,HISTORICAL_ANALYSIS
+fallback_rate,1.0,2,2,2,rate,saved prediction/audit,excluded; NOT_EVALUABLE if no observations,HISTORICAL_ANALYSIS
+answer_coverage_nonempty_text,0.42857142857142855,3,7,7,rate,saved answer text; not requested-information correctness,excluded; NOT_EVALUABLE if no observations,HISTORICAL_ANALYSIS
+abstention_rate,0.4,2,5,5,rate,saved prediction/audit,excluded; NOT_EVALUABLE if no observations,HISTORICAL_ANALYSIS
+evidence_identifier_traceability,1.0,29,29,29,rate,saved evidence IDs/source URLs/PMID/DOI/CID,N/A when no evidence records,HISTORICAL_ANALYSIS
+Q001_source_record_agreement,1.0,1,1,1,rate,saved structured compound_formula compared with returned answer text,runs without a structured source formula excluded; no formula inferred from answer,HISTORICAL_ANALYSIS
+mean_retrieved_records,4.142857142857143,29,7,7,records/run,saved run audit evidence list,missing counts excluded,HISTORICAL_ANALYSIS
+mean_latency,121.97885714285714,N/A,7,7,seconds,saved stage_timings_ms.total,p95 withheld for n<20; other missing durations excluded,HISTORICAL_ANALYSIS
+median_latency,48.965,N/A,7,7,seconds,saved stage_timings_ms.total,p95 withheld for n<20; other missing durations excluded,HISTORICAL_ANALYSIS
+p95_latency,NOT_EVALUABLE,N/A,7,7,seconds,saved stage_timings_ms.total,p95 withheld for n<20; other missing durations excluded,HISTORICAL_ANALYSIS
+scientific_accuracy,NOT_EVALUABLE,N/A,N/A,0,rate,no independent expert labels,not scored,HISTORICAL_ANALYSIS

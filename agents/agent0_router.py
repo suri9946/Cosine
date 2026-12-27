@@ -123,8 +123,17 @@ SAFETY_CUES = (
     "lethal", "ld50", "interaction", "liver damage", "kidney damage",
 )
 
+# One requested compound property. Combined below so that any list of them joined by commas or "and"
+# ("formula and molecular weight", "formula, weight and SMILES") still reads as a single property lookup.
+_PROPERTY_TERM = (
+    r"(?:basic\s+)?(?:molecular\s+formula|chemical\s+formula|formula|molecular\s+weight|molar\s+mass|mol\.?\s*wt\.?|mw"
+    r"|canonical\s+smiles|smiles|inchikey|inchi|iupac(?:\s+name)?|structure|cid|pubchem\s+cid"
+    r"|pharmacological\s+properties|chemical\s+properties|physical\s+properties|properties)"
+)
+_PROPERTY_LIST = rf"{_PROPERTY_TERM}(?:\s*(?:,|and|&|/)\s*{_PROPERTY_TERM})*"
+
 LOOKUP_PATTERNS = (
-    r"^\s*what\s+is\s+(?:the\s+)?(?:molecular\s+formula(?:\s+and\s+(?:basic\s+)?structure)?|formula|molecular\s+weight|smiles|inchikey|iupac|structure|cid|pharmacological\s+properties|chemical\s+properties)\s+of\s+",
+    rf"^\s*what\s+(?:is|are)\s+(?:the\s+)?{_PROPERTY_LIST}\s+(?:of|for)\s+",
     r"^\s*what\s+are\s+(?:the\s+)?(?:pharmacological|chemical)\s+properties\s+of\s+",
     r"^\s*what\s+does\s+.+?\s+look\s+like\s*\??\s*$",
     r"^\s*(?:show|display|give|find|get)\s+(?:me\s+)?(?:the\s+)?(?:2d\s+)?(?:structure|formula|properties|smiles|summary|label)\s+(?:of|for)\s+",

@@ -1,0 +1,2 @@
+﻿case_id,field,source_record_value,provider,pubchem_cid,evidence_id,source_url,retrieved_at,run_id,evaluation_use
+Q001,molecular_formula,C9H8O4,PubChem,2244,b56877b0-2655-4988-8523-0232a8961ce9,https://pubchem.ncbi.nlm.nih.gov/compound/2244,2026-12-26T11:27:22.268538+00:00,4b7f283ca7604aefb095228f40facb2f,separate source-record agreement reference; not expert scientific validation

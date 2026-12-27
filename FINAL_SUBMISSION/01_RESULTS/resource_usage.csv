@@ -1,0 +1,8 @@
+﻿run_id,case_id,process_peak_ram_mb,gpu_peak_vram_mb,cpu_percent,measurement_mode,reason
+761b1680852b413b972cb5c2baa23620,Q001,N/A,N/A,N/A,HISTORICAL_ANALYSIS,Historical audits contain no process RAM/GPU telemetry.
+061666d06d3f4c00a516ed9ceed57692,Q006,N/A,N/A,N/A,HISTORICAL_ANALYSIS,Historical audits contain no process RAM/GPU telemetry.
+46cc0d7e1b16430bbac48e13b0dccce7,Q001,N/A,N/A,N/A,HISTORICAL_ANALYSIS,Historical audits contain no process RAM/GPU telemetry.
+6b11c2bccd0d47e2bab8051a5e16ccde,Q003,N/A,N/A,N/A,HISTORICAL_ANALYSIS,Historical audits contain no process RAM/GPU telemetry.
+4b7f283ca7604aefb095228f40facb2f,Q001,N/A,N/A,N/A,HISTORICAL_ANALYSIS,Historical audits contain no process RAM/GPU telemetry.
+d2c48d535abf4c84b31b8c8bfc6b6c86,Q003,N/A,N/A,N/A,HISTORICAL_ANALYSIS,Historical audits contain no process RAM/GPU telemetry.
+dd39b2a4a5704e6cafa64477f07d226e,Q003,N/A,N/A,N/A,HISTORICAL_ANALYSIS,Historical audits contain no process RAM/GPU telemetry.
